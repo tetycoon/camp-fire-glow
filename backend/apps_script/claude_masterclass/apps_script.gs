@@ -1571,6 +1571,41 @@ function getModeOfSessionDisplay(mode, amount) {
   return isOffline ? "Offline Session (In-Person Chennai)" : "Online Session (Live Online)";
 }
 
+
+/**
+ * Claude MasterClass Sheet Name Formatter
+ * Formats name strictly as: (Name)+(Claude)+(price)+(short date)
+ * e.g. (Janakiraman R)+(Claude)+(499)+(28 Nov)
+ */
+function extractBaseName(str) {
+  if (!str) return "Learner";
+  var cleaned = String(str).replace(/^'/, "").trim();
+  // Pattern 1: (Name)+(Claude)+(price)+(date)
+  var m1 = cleaned.match(/^\((.*?)\)\+\(Claude\)\+/i);
+  if (m1 && m1[1]) return m1[1].trim();
+  // Pattern 2: (Name) + (Claude) + ...
+  var m2 = cleaned.match(/^\((.*?)\)\s*\+\s*\(Claude\)/i);
+  if (m2 && m2[1]) return m2[1].trim();
+  // Pattern 3: Name + Claude + ...
+  var m3 = cleaned.match(/^(.*?)\s*[\+\-]\s*Claude/i);
+  if (m3 && m3[1]) return m3[1].trim();
+  return cleaned;
+}
+
+function formatClaudeSheetName(rawName, amount, dateObj) {
+  var baseName = extractBaseName(rawName);
+  var price = parseInt(amount) || 499;
+  var dt = new Date();
+  if (dateObj) {
+    try {
+      var parsed = dateObj instanceof Date ? dateObj : new Date(dateObj);
+      if (!isNaN(parsed.getTime())) dt = parsed;
+    } catch (e) {}
+  }
+  var shortDate = Utilities.formatDate(dt, "Asia/Kolkata", "dd MMM");
+  return "(" + baseName + ")+(Claude)+(" + price + ")+(" + shortDate + ")";
+}
+
 function saveToSheet(data, orderId) {
   if (!isClaudeRegistration(data)) return;
   const ss = getClaudeSpreadsheet();
@@ -1579,10 +1614,12 @@ function saveToSheet(data, orderId) {
   const modeTag = (data.mode || (parseInt(data.amount) >= 4000 ? "OFFLINE" : "ONLINE")).toUpperCase();
   const sessionModeDisplay = getModeOfSessionDisplay(data.mode, data.amount);
   const rzpTag = getRazorpayAccountTag(data);
+  const price = parseInt(data.amount) || 499;
+  const formattedSheetName = formatClaudeSheetName(data.name, price, new Date());
 
   sheet.appendRow([
-    new Date(), sanitizeCell(data.name), sanitizeCell(data.email), "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""), sanitizeCell(data.profession || "General"),
-    sessionModeDisplay, data.amount || 499, "INITIATED", orderId, "", "PENDING",
+    new Date(), sanitizeCell(formattedSheetName), sanitizeCell(data.email), "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""), sanitizeCell(data.profession || "General"),
+    sessionModeDisplay, price, "INITIATED", orderId, "", "PENDING",
     "NO", "NO", "NO", "NO", "NO", "NO", "NO", "NO", (data.promoCode || "CLAUDE") + " | MODE: " + modeTag + " | CERT: " + certTag + " | " + rzpTag
   ]);
 }
@@ -1701,7 +1738,9 @@ function processVerifiedClaudePayment(orderId, paymentId, isInternational, clien
 
     verifyPaymentWithRazorpayServer(cleanOrderId, cleanPaymentId, expectedAmountInr, isInternational);
 
-    const name = String(row[1] || (extraData && extraData.name) || "Learner").replace(/^'/, "");
+    const rawName = String(row[1] || (extraData && extraData.name) || "Learner").replace(/^'/, "");
+    const cleanName = extractBaseName(rawName);
+    const name = cleanName;
     const email = String(row[2] || (extraData && extraData.email) || "").replace(/^'/, "");
     const mode = (extraData && extraData.mode) || (expectedAmountInr >= 4000 ? "OFFLINE" : "ONLINE");
     const phoneClean = getLast10Digits(extraData && extraData.phone) || (row[3] ? row[3].toString().replace(/\D/g, '') : "");
@@ -1719,7 +1758,7 @@ function processVerifiedClaudePayment(orderId, paymentId, isInternational, clien
       let emailResult = { invoiceNumber: "TT/26-27/" + String(cleanPaymentId || cleanOrderId).replace(/[^A-Za-z0-9]/g, "").slice(-6).toUpperCase(), courseTitle: expectedAmountInr >= 4000 ? "Claude MasterClass 2026 (In-Person Workshop Chennai)" : "Claude MasterClass 2026 (Online Live Session)" };
       try {
         emailResult = sendMasterclassEmail(email, name, expectedAmountInr, mode, cleanPaymentId, cleanOrderId, phoneClean) || emailResult;
-        triggerWhatsAppCampaign(name, email, phoneClean);
+        triggerWhatsAppCampaign(cleanName, email, phoneClean, mode, expectedAmountInr);
       } catch (err) {
         writeToLogs("EMAIL_ERROR", err.message);
       }
@@ -1740,6 +1779,8 @@ function processVerifiedClaudePayment(orderId, paymentId, isInternational, clien
 
     const rzpTag = getRazorpayAccountTag(extraData || {});
     const isTestTx = isAuthorizedLiveTest(email, expectedAmountInr);
+    const finalFormattedName = formatClaudeSheetName(cleanName, expectedAmountInr, row[0]);
+    sheet.getRange(foundIndex + 1, 2).setValue(sanitizeCell(finalFormattedName));
     sheet.getRange(foundIndex + 1, 8).setValue(isTestTx ? "✅ TEST_VERIFIED (₹1)" : "✅ PAID");
     sheet.getRange(foundIndex + 1, 10).setValue(sanitizeCell(cleanPaymentId));
     sheet.getRange(foundIndex + 1, 11).setValue("SENT ✅");
@@ -2018,15 +2059,53 @@ function sendWhatsAppImage(to, imageUrl, caption) {
   }
 }
 
-function triggerWhatsAppCampaign(contactName, contactEmail, contactPhone) {
-  if (isNotificationSuppressed()) {
-    writeToLogs("WA_CAMPAIGN_SUPPRESSED", `Notification suppressed in environment: ${getAppEnvironment()} for ${contactEmail}`);
-    return;
+function triggerWhatsAppCampaign(contactName, contactEmail, contactPhone, mode, amount) {
+  if (isNotificationSuppressed() || isAuthorizedLiveTest(contactEmail, 1)) return;
+  const cleanTo = String(contactPhone || "").replace(/\D/g, "");
+  if (!cleanTo) return;
+  const toPhone = cleanTo.length === 10 ? ("91" + cleanTo) : cleanTo;
+  const numAmount = Number(amount) || 499;
+  const isOffline = (mode && mode.toString().toLowerCase() === 'offline') || numAmount >= 4000;
+  const groupLink = isOffline ? WHATSAPP_CONFIG.WA_GROUP_LINK_CLAUDE_OFFLINE : WHATSAPP_CONFIG.WA_GROUP_LINK_CLAUDE_ONLINE;
+
+  // 1. Send Official Poster Image
+  if (WHATSAPP_CONFIG.POSTER_URL) {
+    try {
+      sendWhatsAppImage(toPhone, WHATSAPP_CONFIG.POSTER_URL, "Claude 3.5 AI MasterClass & MCP Automation");
+    } catch (e) {
+      if (typeof writeToLogs === "function") writeToLogs("WA_IMAGE_ERROR", e.message);
+    }
   }
-  var url = "https://login.aifunnels.app/api/automations/6a43848a31b24/execute";
-  var payload = { "api_token": getScriptSecret("AIFUNNELS_API_TOKEN"), "contact_name": contactName, "contact_email": contactEmail, "contact_phone": contactPhone, "sf.p_name": contactName };
-  var options = { "method": "post", "contentType": "application/json", "payload": JSON.stringify(payload), "muteHttpExceptions": true };
-  try { UrlFetchApp.fetch(url, options); } catch(e) {}
+
+  // 2. Send Detailed Course Confirmation Message
+  let welcomeMsg = "Welcome, " + (contactName || "Learner") + "! 🤖 Your registration is confirmed for the Claude 3.5 AI MasterClass (" + (isOffline ? "In-Person Chennai Workshop" : "2-Day Live Online Session") + ").\n\n";
+  if (isOffline) {
+    welcomeMsg += "📍 Venue: Vestin Park Hotel, Egmore, Chennai\n";
+    welcomeMsg += "🕒 Time: 9:00 AM – 5:30 PM IST (Hotel Buffet Lunch & High Tea Included)\n\n";
+  } else {
+    welcomeMsg += "📅 Schedule: Every Saturday & Sunday\n";
+    welcomeMsg += "🕒 Time: 5:30 PM – 8:30 PM IST (Zoom Live Virtual)\n\n";
+  }
+  welcomeMsg += "📚 Key Focus: Claude 3.5 Sonnet Prompting, Custom Model Context Protocols (MCP), AI Coding & Full-Stack Automation.\n\n";
+  welcomeMsg += "📄 Note: Your official GST Tax Invoice has been sent to your registered email address.\n\n";
+  welcomeMsg += "👉 Please join our exclusive WhatsApp Community for live session links & code materials:\n" + groupLink + "\n\n";
+  welcomeMsg += "If you have any doubts, feel free to call or WhatsApp us at +91 70103 40494.";
+
+  try {
+    sendWhatsAppText(toPhone, welcomeMsg);
+  } catch (e) {
+    if (typeof writeToLogs === "function") writeToLogs("WA_TEXT_ERROR", e.message);
+  }
+
+  // 3. Gracefully trigger AIFunnels automation if API token is present
+  try {
+    const token = getOptionalScriptSecret("AIFUNNELS_API_TOKEN");
+    if (token) {
+      const url = "https://login.aifunnels.app/api/automations/6a43848a31b24/execute";
+      const payload = { "api_token": token, "contact_name": contactName, "contact_email": contactEmail, "contact_phone": toPhone, "sf.p_name": contactName };
+      UrlFetchApp.fetch(url, { method: "post", contentType: "application/json", payload: JSON.stringify(payload), muteHttpExceptions: true });
+    }
+  } catch (e) {}
 }
 
 function writeToLogs(event, data) {
@@ -2110,7 +2189,11 @@ function reconcilePendingPayments() {
 
     if (isStuck && effectivePayId.startsWith("pay_")) {
       const payId = effectivePayId;
-      const name = String(row[1] || "Learner").replace(/^'/, "");
+      const rawName = String(row[1] || "Learner").replace(/^'/, "");
+  const cleanName = extractBaseName(rawName);
+  const name = cleanName;
+  const formattedSheetName = formatClaudeSheetName(cleanName, expectedAmountInr, row[0]);
+  sheet.getRange(rowIndex, 2).setValue(sanitizeCell(formattedSheetName));
       const email = String(row[2] || "").replace(/^'/, "");
       const phoneClean = row[3] ? row[3].toString().replace(/\D/g, "") : "";
       const expectedAmountInr = Number(row[6]) || 499;
@@ -2128,7 +2211,7 @@ function reconcilePendingPayments() {
             if (emailRes && emailRes.invoiceNumber) {
               invoiceNo = emailRes.invoiceNumber;
             }
-            triggerWhatsAppCampaign(name, email, phoneClean);
+            triggerWhatsAppCampaign(cleanName, email, phoneClean, mode, expectedAmountInr);
           }
           sheet.getRange(i + 1, 11).setValue("SENT ✅");
         } catch (e) {
@@ -2198,7 +2281,11 @@ function menuMarkSelectedRowPaidAndSendInvoice() {
   }
 
   const row = sheet.getRange(rowIndex, 1, 1, 20).getValues()[0];
-  const name = String(row[1] || "Learner").replace(/^'/, "");
+  const rawName = String(row[1] || "Learner").replace(/^'/, "");
+  const cleanName = extractBaseName(rawName);
+  const name = cleanName;
+  const formattedSheetName = formatClaudeSheetName(cleanName, expectedAmountInr, row[0]);
+  sheet.getRange(rowIndex, 2).setValue(sanitizeCell(formattedSheetName));
   const email = String(row[2] || "").replace(/^'/, "");
   const phone = row[3] ? row[3].toString().replace(/\D/g, "") : "";
   const expectedAmountInr = Number(row[6]) || 499;
@@ -2391,11 +2478,13 @@ function saveLandingLeadFromRegistration(data, orderId) {
   const sheet = getLandingLeadsSheet(ss);
   const utm = data.utm || {};
   const cleanPhone = String(data.phone || "").replace(/[^\d+]/g, "");
+  const price = parseInt(data.amount) || 499;
+  const formattedSheetName = formatClaudeSheetName(data.name, price, new Date());
   
   sheet.appendRow([
     new Date(),
     orderId || ("lead_" + Utilities.getUuid().replace(/-/g, "").substring(0, 16)),
-    sanitizeCell(data.name || ""),
+    sanitizeCell(formattedSheetName),
     "'" + cleanPhone,
     sanitizeCell(data.email || ""),
     sanitizeCell(String(data.pageUrl || "https://course.techtycoon.in/claude_masterclass/#online").substring(0, 500)),
@@ -2540,9 +2629,10 @@ function recoverMissingRowsFromLogs() {
 
       const sessionDisplay = finalAmount >= 4000 ? "Offline Session (In-Person Chennai)" : "Online Session (Zoom Live)";
 
+      const formattedSheetName = formatClaudeSheetName(finalName, finalAmount, p.time || new Date());
       regSheet.appendRow([
         p.time || new Date(),
-        sanitizeCell(finalName),
+        sanitizeCell(formattedSheetName),
         sanitizeCell(finalEmail),
         "'" + String(finalPhone).replace(/[^\d+\-\s]/g, ""),
         sanitizeCell(finalProfession),
@@ -2580,9 +2670,10 @@ function recoverMissingRowsFromLogs() {
     if (finalAmount > 10000) finalAmount = finalAmount / 100;
     const sessionDisplay = finalAmount >= 4000 ? "Offline Session (In-Person Chennai)" : "Online Session (Zoom Live)";
 
+    const formattedInitName = formatClaudeSheetName(init.name || "Learner", finalAmount, init.time || new Date());
     regSheet.appendRow([
       init.time || new Date(),
-      sanitizeCell(init.name || ""),
+      sanitizeCell(formattedInitName),
       sanitizeCell(init.email || ""),
       "'" + String(init.phone || "").replace(/[^\d+\-\s]/g, ""),
       sanitizeCell(init.profession || "General"),
