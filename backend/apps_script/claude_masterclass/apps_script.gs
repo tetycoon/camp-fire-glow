@@ -94,22 +94,25 @@ function getClaudeSpreadsheet() {
 }
 
 function getRazorpayKeyId(isIntl) {
-  const env = getAppEnvironment();
   const secretKeyName = isIntl ? "RAZORPAY_KEY_ID_INTL" : "RAZORPAY_KEY_ID";
   const configuredKey = getOptionalScriptSecret(secretKeyName);
-  if (env === "staging") {
-    if (configuredKey && configuredKey.startsWith("rzp_live_")) {
-      throw new Error("LIVE_CREDENTIALS_IN_STAGING: Live Razorpay credentials cannot be used in staging environment.");
-    }
-    return configuredKey || (isIntl ? "rzp_test_intl_staging_dummy" : "rzp_test_staging_dummy");
+  if (configuredKey) return configuredKey;
+  if (isIntl) {
+    const mainKey = getOptionalScriptSecret("RAZORPAY_KEY_ID");
+    if (mainKey) return mainKey;
   }
-  if (env === "production") {
-    if (configuredKey && configuredKey.startsWith("rzp_test_")) {
-      throw new Error("TEST_CREDENTIALS_IN_PRODUCTION: Test Razorpay credentials cannot be used in production environment.");
-    }
-    return configuredKey || (isIntl ? "rzp_live_gfoS1OjC8tvWjP" : "rzp_live_T2CbVONQc6qrqj");
+  throw new Error("MISSING_SCRIPT_PROPERTY: " + secretKeyName + " is not configured in Script Properties.");
+}
+
+function getRazorpayKeySecret(isIntl) {
+  const secretKeyName = isIntl ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET";
+  const configuredSecret = getOptionalScriptSecret(secretKeyName);
+  if (configuredSecret) return configuredSecret;
+  if (isIntl) {
+    const mainSecret = getOptionalScriptSecret("RAZORPAY_KEY_SECRET");
+    if (mainSecret) return mainSecret;
   }
-  return configuredKey || (isIntl ? "rzp_test_intl_local" : "rzp_test_local");
+  throw new Error("MISSING_SCRIPT_PROPERTY: " + secretKeyName + " is not configured in Script Properties.");
 }
 
 function getRazorpayKeyIdIntl() {
@@ -1328,8 +1331,7 @@ function verifyRazorpayPaymentSignature(orderId, paymentId, signature, isIntl) {
   if (!/^[0-9a-f]{64}$/.test(cleanSignature)) return false;
 
   const payload = cleanOrderId + "|" + cleanPaymentId;
-  const primaryKey = isIntl ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET";
-  const secret = getScriptSecret(primaryKey);
+  const secret = getRazorpayKeySecret(isIntl);
   const expectedSig = computeHmacSha256Hex(payload, secret);
   if (constantTimeEquals(expectedSig, cleanSignature)) return true;
 
@@ -1357,8 +1359,8 @@ function verifyPaymentWithRazorpayServer(orderId, paymentId, expectedAmountInr, 
     throw new Error("INVALID_EXPECTED_AMOUNT: Expected course amount is invalid.");
   }
 
-  const keyId = isIntl ? getRazorpayKeyId(true) : getRazorpayKeyId(false);
-  const keySecret = getScriptSecret(isIntl ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET");
+  const keyId = getRazorpayKeyId(isIntl);
+  const keySecret = getRazorpayKeySecret(isIntl);
   const credentials = Utilities.base64Encode(keyId + ":" + keySecret);
   const url = "https://api.razorpay.com/v1/payments/" + encodeURIComponent(cleanPaymentId);
   const res = UrlFetchApp.fetch(url, {
@@ -1533,8 +1535,8 @@ function getRazorpayAccountTag(data) {
 
 function createRazorpayOrder(data) {
   const isIntl = Boolean(data.isInternational || (data.countryCode && data.countryCode !== '+91'));
-  const keyId = isIntl ? getRazorpayKeyId(true) : getRazorpayKeyId(false);
-  const keySecret = getScriptSecret(isIntl ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET");
+  const keyId = getRazorpayKeyId(isIntl);
+  const keySecret = getRazorpayKeySecret(isIntl);
 
   const credentials = Utilities.base64Encode(keyId + ":" + keySecret);
   const amount = parseInt(data.amount) || 499;
@@ -2137,9 +2139,14 @@ function markWhatsappClicked(orderId) {
 
 function fetchRazorpayPaymentForOrder(orderId, isIntl) {
   try {
-    const keyId = isIntl ? getRazorpayKeyId(true) : getRazorpayKeyId(false);
-    const keySecret = getOptionalScriptSecret(isIntl ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET");
-    if (!keySecret) return null;
+    let keyId = null;
+    let keySecret = null;
+    try {
+      keyId = getRazorpayKeyId(isIntl);
+      keySecret = getRazorpayKeySecret(isIntl);
+    } catch (e) {
+      return null;
+    }
     const credentials = Utilities.base64Encode(keyId + ":" + keySecret);
     const url = "https://api.razorpay.com/v1/orders/" + encodeURIComponent(orderId) + "/payments";
     const res = UrlFetchApp.fetch(url, {
