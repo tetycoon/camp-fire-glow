@@ -250,12 +250,12 @@ function updatePricesUI() {
 
 
 
-// Dynamic weekend calculation starting from November 14 & 15, 2026
+// Online batch schedule: December 12th & 13th, 2026 (Saturday & Sunday)
 function getUpcomingMasterclassWeekend() {
     const now = new Date();
 
-    // Baseline minimum Saturday: November 14, 2026 @ 5:30 PM IST (17:30)
-    const minSat = new Date(2026, 10, 14, 17, 30, 0); // Month 10 = November
+    // Baseline minimum Saturday: December 12, 2026 @ 5:30 PM IST (17:30)
+    const minSat = new Date(2026, 11, 12, 17, 30, 0); // Month 11 = December
 
     const day = now.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
     let daysUntilSat = (6 - day + 7) % 7;
@@ -292,18 +292,21 @@ function getUpcomingMasterclassWeekend() {
         return s[(v - 20) % 10] || s[v] || s[0];
     };
 
+    const satOrd = `${satDay}${getOrdinal(satDay)}`;
+    const sunOrd = `${sunDay}${getOrdinal(sunDay)}`;
+
     const isSameMonth = satM === sunM;
-    const shortRange = isSameMonth ? `${satM} ${satDay} & ${sunDay}` : `${satMShort} ${satDay} & ${sunMShort} ${sunDay}`;
-    const dateRange = isSameMonth ? `${satM} ${satDay} & ${sunDay}, ${year}` : `${satM} ${satDay} & ${sunM} ${sunDay}, ${year}`;
+    const shortRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}` : `${satMShort} ${satOrd} & ${sunMShort} ${sunOrd}`;
+    const dateRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}, ${year}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}, ${year}`;
     const fullDisplay = `${dateRange} (Saturday & Sunday)`;
 
     return {
         targetTimestamp: nextSat.getTime(),
-        satDateText: 'Day 1: Saturday',
-        sunDateText: 'Day 2: Sunday',
-        shortRange: 'Saturday & Sunday',
-        dateRange: 'Every Saturday & Sunday',
-        fullDisplay: 'Every Saturday & Sunday'
+        satDateText: `Day 1: Saturday, ${satM} ${satOrd}`,
+        sunDateText: `Day 2: Sunday, ${sunM} ${sunOrd}`,
+        shortRange: shortRange,
+        dateRange: dateRange,
+        fullDisplay: fullDisplay
     };
 }
 
@@ -554,7 +557,7 @@ function switchMasterclassMode(mode) {
         if (gridOnline) gridOnline.style.display = 'grid';
         if (gridOffline) gridOffline.style.display = 'none';
         
-        if (document.getElementById('nav-date-text')) document.getElementById('nav-date-text').innerText = 'Saturday & Sunday';
+        if (document.getElementById('nav-date-text')) document.getElementById('nav-date-text').innerText = weekend.shortRange;
         if (document.getElementById('nav-time-text')) document.getElementById('nav-time-text').innerText = '5:30 PM – 8:30 PM IST';
         if (document.getElementById('nav-reg-btn')) document.getElementById('nav-reg-btn').innerHTML = 'Register Now @ ₹499 <i class="fa-solid fa-arrow-right"></i>';
         if (document.getElementById('nav-reg-btn')) document.getElementById('nav-reg-btn').setAttribute('onclick', 'openPaymentModal(499)');
@@ -568,7 +571,7 @@ function switchMasterclassMode(mode) {
         
         if (document.getElementById('session-tag-el')) document.getElementById('session-tag-el').innerText = 'SESSION DETAILS';
         if (document.getElementById('venue-badge-el')) document.getElementById('venue-badge-el').innerHTML = '<i class="fa-solid fa-video"></i> Live Online';
-        if (document.getElementById('info-date-text')) document.getElementById('info-date-text').innerText = 'Every Saturday & Sunday';
+        if (document.getElementById('info-date-text')) document.getElementById('info-date-text').innerText = weekend.fullDisplay;
         if (document.getElementById('info-time-text')) document.getElementById('info-time-text').innerText = '5:30 PM – 8:30 PM IST';
         if (document.getElementById('info-venue-text')) document.getElementById('info-venue-text').innerText = 'Live Interactive Virtual Classroom';
 
@@ -578,18 +581,18 @@ function switchMasterclassMode(mode) {
         if (document.getElementById('pricing-title-el')) document.getElementById('pricing-title-el').innerText = 'Select your pass for the live batch';
         if (document.getElementById('pricing-desc-el')) document.getElementById('pricing-desc-el').innerText = 'Choose between the standard live interactive pass or the pass with recorded video access.';
 
-        if (document.getElementById('float-date-title')) document.getElementById('float-date-title').innerText = 'Saturday & Sunday';
-        if (document.getElementById('float-date-sub')) document.getElementById('float-date-sub').innerText = '5:30 PM IST';
+        if (document.getElementById('float-date-title')) document.getElementById('float-date-title').innerText = weekend.shortRange;
+        if (document.getElementById('float-date-sub')) document.getElementById('float-date-sub').innerText = 'Sat & Sun • 5:30 PM IST';
         if (document.getElementById('float-time-title')) document.getElementById('float-time-title').innerText = '5:30 PM – 8:30 PM';
         if (document.getElementById('float-time-sub')) document.getElementById('float-time-sub').innerText = 'IST';
         if (document.getElementById('float-cta-btn')) document.getElementById('float-cta-btn').innerHTML = 'Register Now @ ₹499 <i class="fa-solid fa-arrow-right"></i>';
         if (document.getElementById('float-cta-btn')) document.getElementById('float-cta-btn').setAttribute('onclick', 'openPaymentModal(999)');
 
         // Portal & Curriculum & Pricing dynamic updates
-        if (document.getElementById('portal-online-date')) document.getElementById('portal-online-date').innerText = 'Every Saturday & Sunday';
-        if (document.getElementById('curriculum-day1-title')) document.getElementById('curriculum-day1-title').innerText = 'Day 1: Saturday • 5:30 PM – 8:30 PM IST';
-        if (document.getElementById('curriculum-day2-title')) document.getElementById('curriculum-day2-title').innerText = 'Day 2: Sunday • 5:30 PM – 8:30 PM IST';
-        if (document.getElementById('pricing-online-date')) document.getElementById('pricing-online-date').innerHTML = '<i class="fa-solid fa-check text-terracotta"></i> 2-Day Live Online Session (Saturday & Sunday)';
+        if (document.getElementById('portal-online-date')) document.getElementById('portal-online-date').innerText = weekend.dateRange;
+        if (document.getElementById('curriculum-day1-title')) document.getElementById('curriculum-day1-title').innerText = `${weekend.satDateText} • 5:30 PM – 8:30 PM IST`;
+        if (document.getElementById('curriculum-day2-title')) document.getElementById('curriculum-day2-title').innerText = `${weekend.sunDateText} • 5:30 PM – 8:30 PM IST`;
+        if (document.getElementById('pricing-online-date')) document.getElementById('pricing-online-date').innerText = `2-Day Live Online Session (${weekend.shortRange})`;
 
         selectedPlan = 999;
     }
@@ -703,7 +706,7 @@ function selectPass(plan) {
             modalPill.innerHTML = '<i class="fa-regular fa-calendar"></i> Next Batch: Coming Soon (Dates to be announced)';
         } else {
             const weekend = getUpcomingMasterclassWeekend();
-            modalPill.innerHTML = '<i class="fa-regular fa-calendar"></i> Every Saturday & Sunday • 5:30 PM IST';
+            modalPill.innerHTML = `<i class="fa-regular fa-calendar"></i> ${weekend.shortRange} • 5:30 PM IST`;
         }
     }
 }

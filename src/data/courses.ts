@@ -59,7 +59,7 @@ export const courses: Course[] = [
     fees: "From ₹499",
     feeNote: "₹999 pass adds class recordings",
     duration: "2 Days · 3 hrs/day",
-    schedule: "Every Saturday & Sunday, 5:30 – 8:30 PM IST",
+    schedule: "December 12th & 13th, 2026 (Sat & Sun), 5:30 – 8:30 PM IST",
     format: "Online Live",
     image: "/images/antony_praveen.jpg",
     link: "/claude_masterclass/",

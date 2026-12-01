@@ -300,8 +300,8 @@ function isClaudeRegistration(data) {
 
 function getUpcomingMasterclassWeekend(nowDate) {
   const now = nowDate ? new Date(nowDate.getTime()) : new Date();
-  // Baseline minimum Saturday: November 14, 2026 @ 5:30 PM (17:30)
-  const minSat = new Date(2026, 10, 14, 17, 30, 0); // Month 10 = November
+  // Baseline minimum Saturday: December 12, 2026 @ 5:30 PM (17:30)
+  const minSat = new Date(2026, 11, 12, 17, 30, 0); // Month 11 = December
 
   const day = now.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
   let daysUntilSat = (6 - day + 7) % 7;
@@ -331,9 +331,16 @@ function getUpcomingMasterclassWeekend(nowDate) {
   const sunDay = nextSun.getDate();
   const year = nextSat.getFullYear();
 
+  const getOrd = function(n) {
+    const s = ["th", "st", "nd", "rd"];
+    const v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  };
+  const satOrd = getOrd(satDay);
+  const sunOrd = getOrd(sunDay);
   const isSameMonth = satM === sunM;
-  const shortRange = isSameMonth ? (satM + " " + satDay + " & " + sunDay) : (satMShort + " " + satDay + " & " + sunMShort + " " + sunDay);
-  const dateRange = isSameMonth ? (satM + " " + satDay + " & " + sunDay + ", " + year) : (satM + " " + satDay + " & " + sunM + " " + sunDay + ", " + year);
+  const shortRange = isSameMonth ? (satM + " " + satOrd + " & " + sunOrd) : (satMShort + " " + satOrd + " & " + sunMShort + " " + sunOrd);
+  const dateRange = isSameMonth ? (satM + " " + satOrd + " & " + sunOrd + ", " + year) : (satM + " " + satOrd + " & " + sunM + " " + sunOrd + ", " + year);
   const fullDisplay = dateRange + " (Saturday & Sunday)";
 
   return {
@@ -2085,7 +2092,7 @@ function triggerWhatsAppCampaign(contactName, contactEmail, contactPhone, mode, 
     welcomeMsg += "📍 Venue: Vestin Park Hotel, Egmore, Chennai\n";
     welcomeMsg += "🕒 Time: 9:00 AM – 5:30 PM IST (Hotel Buffet Lunch & High Tea Included)\n\n";
   } else {
-    welcomeMsg += "📅 Schedule: Every Saturday & Sunday\n";
+    welcomeMsg += "📅 Dates: " + getUpcomingMasterclassDates(false).dateText + "\n";
     welcomeMsg += "🕒 Time: 5:30 PM – 8:30 PM IST (Zoom Live Virtual)\n\n";
   }
   welcomeMsg += "📚 Key Focus: Claude 3.5 Sonnet Prompting, Custom Model Context Protocols (MCP), AI Coding & Full-Stack Automation.\n\n";

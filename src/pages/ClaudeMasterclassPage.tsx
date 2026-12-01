@@ -336,11 +336,11 @@ const ClaudeMasterclassPage: React.FC = () => {
 
 
 
-  // Dynamically compute the upcoming Saturday & Sunday dates starting from November 14 & 15, 2026
+  // Dynamically compute the upcoming Saturday & Sunday dates starting from December 12th & 13th, 2026
   const weekendInfo = useMemo(() => {
     const now = new Date();
-    // Baseline minimum Saturday: November 14, 2026 @ 5:30 PM (17:30)
-    const minSat = new Date(2026, 10, 14, 17, 30, 0); // Month 10 is November (0-indexed)
+    // Baseline minimum Saturday: December 12, 2026 @ 5:30 PM (17:30)
+    const minSat = new Date(2026, 11, 12, 17, 30, 0); // Month 11 is December (0-indexed)
     const currentDay = now.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
     let daysUntilSat = (6 - currentDay + 7) % 7;
     
@@ -374,21 +374,24 @@ const ClaudeMasterclassPage: React.FC = () => {
       return s[(v - 20) % 10] || s[v] || s[0];
     };
 
+    const satOrd = `${satDay}${getOrdinal(satDay)}`;
+    const sunOrd = `${sunDay}${getOrdinal(sunDay)}`;
+
     const isSameMonth = satM === sunM;
-    const formattedRange = isSameMonth ? `${satM} ${satDay} & ${sunDay}` : `${satM} ${satDay} & ${sunM} ${sunDay}`;
-    const shortRange = isSameMonth ? `${satShort} ${satDay} & ${sunDay}` : `${satShort} ${satDay} & ${monthNames[nextSun.getMonth()]} ${sunDay}`;
-    const dateRange = isSameMonth ? `${satM} ${satDay} & ${sunDay}, ${year}` : `${satM} ${satDay} & ${sunM} ${sunDay}, ${year}`;
+    const formattedRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}`;
+    const shortRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}` : `${satShort} ${satOrd} & ${monthNames[nextSun.getMonth()]} ${sunOrd}`;
+    const dateRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}, ${year}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}, ${year}`;
 
     return {
       targetTimestamp: nextSat.getTime(),
-      satDateText: 'Day 1: Saturday',
-      sunDateText: 'Day 2: Sunday',
-      rangeText: 'Saturday & Sunday',
-      shortRangeText: 'Saturday & Sunday',
-      dateRange: 'Every Saturday & Sunday',
+      satDateText: `Day 1: Saturday, ${satM} ${satOrd}`,
+      sunDateText: `Day 2: Sunday, ${sunM} ${sunOrd}`,
+      rangeText: formattedRange,
+      shortRangeText: shortRange,
+      dateRange,
       year,
-      fullDisplay: 'Every Saturday & Sunday',
-      badgeDisplay: 'Every Saturday & Sunday'
+      fullDisplay: `${dateRange} (Saturday & Sunday)`,
+      badgeDisplay: `${dateRange} (Saturday & Sunday)`
     };
   }, []);
 
@@ -1112,7 +1115,7 @@ const ClaudeMasterclassPage: React.FC = () => {
         <div className="text-center max-w-2xl mx-auto mb-14">
           <span className="text-[#D85A30] font-bold text-xs uppercase tracking-widest block mb-2">2-Day Live Roadmap</span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1F1E1C] tracking-tight">Structured Masterclass Curriculum</h2>
-          <p className="text-sm text-[#524F4A] mt-2">7 total hours of hands-on, live interactive training across Saturday and Sunday.</p>
+          <p className="text-sm text-[#524F4A] mt-2">6 total hours of hands-on, live interactive training on December 12th & 13th (Saturday & Sunday).</p>
         </div>
 
         <div className="space-y-8">
@@ -1123,7 +1126,7 @@ const ClaudeMasterclassPage: React.FC = () => {
               <div className="flex items-center gap-3">
                 <span className="bg-[#D85A30] text-white font-bold text-xs px-3 py-1 rounded-md uppercase">Day 1</span>
                 <div>
-                  <h3 className="font-bold text-base text-[#1F1E1C]">Day 1: Saturday • 5:30 PM – 8:30 PM IST</h3>
+                  <h3 className="font-bold text-base text-[#1F1E1C]">{weekendInfo.satDateText} • 5:30 PM – 8:30 PM IST</h3>
                   <span className="text-xs text-[#6E6B65]">Foundations, Prompt Architecture & Building Custom MCPs</span>
                 </div>
               </div>
@@ -1156,7 +1159,7 @@ const ClaudeMasterclassPage: React.FC = () => {
               <div className="flex items-center gap-3">
                 <span className="bg-[#6B4FBB] text-white font-bold text-xs px-3 py-1 rounded-md uppercase">Day 2</span>
                 <div>
-                  <h3 className="font-bold text-base text-[#1F1E1C]">Day 2: Sunday • 5:30 PM – 8:30 PM IST</h3>
+                  <h3 className="font-bold text-base text-[#1F1E1C]">{weekendInfo.sunDateText} • 5:30 PM – 8:30 PM IST</h3>
                   <span className="text-xs text-[#6E6B65]">Claude Code CLI, Website Construction & Live Projects</span>
                 </div>
               </div>
@@ -1409,7 +1412,7 @@ const ClaudeMasterclassPage: React.FC = () => {
             : [
               {
                 q: "When does the Claude Masterclass take place?",
-                a: "The masterclass runs Every Saturday & Sunday from 5:30 PM to 8:30 PM IST (3 hours per day, 6 total hours of live interactive training)."
+                a: "The next online masterclass takes place on December 12th & 13th, 2026 (Saturday & Sunday) from 5:30 PM to 8:30 PM IST (3 hours per day, 6 total hours of live interactive training)."
               },
               {
                 q: "What language will the training be conducted in?",
@@ -1457,7 +1460,7 @@ const ClaudeMasterclassPage: React.FC = () => {
           <div className="mb-4">
             <img src={techTycoonLogo} alt="Tech Tycoon" className="h-7 w-auto bg-white p-0.5 rounded mx-auto" style={{ height: '28px', maxHeight: '28px', width: 'auto', maxWidth: '140px', objectFit: 'contain' }} />
           </div>
-          <p className="text-[#8E8A83] max-w-md mx-auto">Conducted by TECH TYCOON Digital Solution LLP • Every Saturday & Sunday</p>
+          <p className="text-[#8E8A83] max-w-md mx-auto">Conducted by TECH TYCOON Digital Solution LLP • December 12th & 13th, 2026</p>
           <div className="flex justify-center gap-3 text-[11px] text-[#A09C94] underline flex-wrap">
             <button onClick={() => setIsTermsOpen(true)} className="hover:text-white transition-colors">Terms & Conditions</button>
             <span>•</span>
@@ -1875,7 +1878,7 @@ const ClaudeMasterclassPage: React.FC = () => {
             <div className="space-y-3 text-xs text-[#524F4A] leading-relaxed">
               <div>
                 <h4 className="font-bold text-[#1F1E1C] text-xs">1. Workshop Schedule & Access</h4>
-                <p className="mt-0.5">The Claude MasterClass is a 2-Day Live Virtual Session taking place Every Saturday & Sunday (5:30 PM – 8:30 PM IST). Access details and session meeting links are provided via the official WhatsApp group upon registration.</p>
+                <p className="mt-0.5">The Claude MasterClass is a 2-Day Live Virtual Session taking place on December 12th & 13th, 2026 (5:30 PM – 8:30 PM IST). Access details and session meeting links are provided via the official WhatsApp group upon registration.</p>
               </div>
 
               <div>
