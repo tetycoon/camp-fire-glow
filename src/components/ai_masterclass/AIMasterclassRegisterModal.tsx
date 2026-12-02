@@ -1,13 +1,19 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, Loader2, ShieldCheck, X, Search, MessageSquare, AlertCircle, Calendar, Building2 } from "lucide-react";
+import { CheckCircle2, Loader2, ShieldCheck, X, Search, MessageSquare, AlertCircle, Calendar, Building2, Briefcase, BookOpen, GraduationCap, Clock } from "lucide-react";
 import { useAIMasterclassRegisterModal } from "./AIMasterclassRegisterModalContext";
 import { RazorpayOptions } from "@/types/razorpay";
 import { getMasterclassDateStrings } from "../../lib/masterclassDateUtils";
 import { countryCodes } from "../../lib/countryCodes";
 import { calculateInclusiveGstBreakdown, isValidGstin, sanitizeTextInput, isAuthorizedTestEmail } from "../../lib/gstUtils";
-import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
+import { AI_MASTERCLASS_CONFIG, MASTERCLASS_TRACKS, MasterclassTrackId, getMasterclassTrack } from "./aiMasterclassConfig";
 
+const trackIconMap: Record<MasterclassTrackId, React.ElementType> = {
+    business: Building2,
+    professionals: Briefcase,
+    teachers: BookOpen,
+    students: GraduationCap,
+};
 
 const GOOGLE_SHEET_URL = AI_MASTERCLASS_CONFIG.LINKS.appsScriptUrl;
 
@@ -54,7 +60,8 @@ const AIMasterclassRegisterModal: React.FC = () => {
     const navigate = useNavigate();
     const purchaseTrackedRef = useRef(false);
     const leadTrackedRef = useRef(false);
-    const { isOpen, initialIncludePdfMaterial, closeRegisterModal } = useAIMasterclassRegisterModal();
+    const { isOpen, initialIncludePdfMaterial, selectedTrackId, setSelectedTrackId, closeRegisterModal } = useAIMasterclassRegisterModal();
+    const activeTrack = getMasterclassTrack(selectedTrackId);
     const { regularDate, orderedSlots, wednesdaySlot, fridaySlot, sundaySlot, nextSession } = getMasterclassDateStrings();
     const [preferredSlotId, setPreferredSlotId] = useState<"wednesday" | "friday" | "sunday">(nextSession.id);
     const selectedSlot = orderedSlots.find(s => s.id === preferredSlotId) || nextSession;
@@ -193,6 +200,19 @@ const AIMasterclassRegisterModal: React.FC = () => {
         const clientLeadId = "lead_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 9);
         const finalAmount = isTestEmail ? 100 : totalInPaise; // 100 paise (₹1) for test, else ₹117 * seatsCount
 
+        const trackScheduleSlot = activeTrack.scheduleFixed
+            ? "Every Friday Evening (5:30 PM - 8:30 PM IST)"
+            : "Upcoming Batch (Date Announced in WhatsApp)";
+        const trackSessionDate = activeTrack.scheduleFixed
+            ? "Every Friday Evening"
+            : "Date TBA (Announced in WhatsApp)";
+        const trackSessionTime = activeTrack.scheduleFixed
+            ? "Evening 5:30 PM - 8:30 PM IST"
+            : "To Be Announced";
+        const trackCourseName = includePdfMaterial
+            ? `AI Secrets Revealed Masterclass (${activeTrack.name}) + Resource Toolkit`
+            : `AI Secrets Revealed Masterclass (${activeTrack.name})`;
+
         try {
             const response = await fetch(GOOGLE_SHEET_URL, {
                 method: "POST",
@@ -208,7 +228,8 @@ const AIMasterclassRegisterModal: React.FC = () => {
                     fbclid: attribution.fbclid,
                     utm: attribution,
                     userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "",
-                    userType: sanitizeTextInput(form.profession || "Professional", 60),
+                    userType: sanitizeTextInput(activeTrack.name, 80),
+                    trackId: activeTrack.id,
                     pageUrl,
                     affiliateId: affiliateId || "",
                     leadSource: affiliateId ? `Affiliate (${affiliateId})` : "Direct",
@@ -217,15 +238,15 @@ const AIMasterclassRegisterModal: React.FC = () => {
                     phone: `${form.countryCode}${form.phone.replace(/\D/g, "")}`,
                     countryCode: form.countryCode, isInternational: form.countryCode !== "+91",
                     language: form.language,
-                    batch: `Masterclass 2026 (Live Online)` + (includePdfMaterial ? " + Resource Toolkit (₹499)" : ""),
-                    preferredSlot: "Tentative Every Friday (5:30 PM - 8:30 PM IST)",
+                    batch: `${activeTrack.name} (Live Online)` + (includePdfMaterial ? " + Resource Toolkit (₹499)" : ""),
+                    preferredSlot: trackScheduleSlot,
                     hasPdfMaterial: includePdfMaterial ? "YES" : "NO",
-                    course: includePdfMaterial ? "AI Secrets Revealed Masterclass + Resource Toolkit" : "AI Secrets Revealed Masterclass",
+                    course: trackCourseName,
                     baseAmount: isTestEmail ? 1 : (form.countryCode !== "+91" ? totalAmount : baseSessionAmount),
                     gstAmount: (isTestEmail || form.countryCode !== "+91") ? 0 : gstAmount,
                     amount: isTestEmail ? 1 : totalAmount,
-                    sessionDate: "Tentative Every Friday",
-                    sessionTime: "Evening 5:30 PM - 8:30 PM IST",
+                    sessionDate: trackSessionDate,
+                    sessionTime: trackSessionTime,
                     companyName: safeCompany,
                     gstin: safeGstin,
                     seats: seatsCount
@@ -286,7 +307,7 @@ const AIMasterclassRegisterModal: React.FC = () => {
                 amount: finalAmount,
                 currency: "INR",
                 name: AI_MASTERCLASS_CONFIG.ORGANIZATION_NAME,
-                description: `${includePdfMaterial ? "AI Secrets Revealed + Resource Toolkit" : "AI Secrets Revealed Masterclass"} — ${AI_MASTERCLASS_CONFIG.SCHEDULE.shortLabel} (${seatsCount} Seat${seatsCount > 1 ? "s" : ""}, Incl. 18% GST)`,
+                description: `${trackCourseName} — ${activeTrack.scheduleShort} (${seatsCount} Seat${seatsCount > 1 ? "s" : ""}, Incl. 18% GST)`,
                 prefill: {
                     name: safeName,
                     email: safeEmail,
@@ -294,12 +315,13 @@ const AIMasterclassRegisterModal: React.FC = () => {
                 },
                 notes: {
                     product_key: "ai_masterclass",
-                    course: includePdfMaterial ? "AI Secrets Revealed Masterclass + Session Material (PDF)" : "AI Secrets Revealed Masterclass",
+                    track: activeTrack.name,
+                    course: trackCourseName,
                     hasPdfMaterial: includePdfMaterial ? "YES" : "NO",
-                    batch: `Masterclass: ${form.profession || "Professional"} (${form.language})`,
-                    preferredSlot: AI_MASTERCLASS_CONFIG.SCHEDULE.fullLabel,
-                    sessionDate: "Tentative Every Friday",
-                    sessionTime: AI_MASTERCLASS_CONFIG.SCHEDULE.timeLabel,
+                    batch: `${activeTrack.name} (${form.language})`,
+                    preferredSlot: trackScheduleSlot,
+                    sessionDate: trackSessionDate,
+                    sessionTime: trackSessionTime,
                     gstin: safeGstin || "N/A",
                     company: safeCompany || "N/A",
                     affiliateId: affiliateId || "N/A",
@@ -331,9 +353,10 @@ const AIMasterclassRegisterModal: React.FC = () => {
                                 email: safeEmail,
                                 name: safeName,
                                 language: form.language,
-                                preferredSlot: "Tentative Every Friday (5:30 PM - 8:30 PM IST)",
-                                sessionDate: "Tentative Every Friday",
-                                sessionTime: "Evening 5:30 PM - 8:30 PM IST",
+                                userType: sanitizeTextInput(activeTrack.name, 80),
+                                preferredSlot: trackScheduleSlot,
+                                sessionDate: trackSessionDate,
+                                sessionTime: trackSessionTime,
                                 baseAmount: isTestEmail ? 1 : (form.countryCode !== "+91" ? totalAmount : baseSessionAmount),
                                 gstAmount: (isTestEmail || form.countryCode !== "+91") ? 0 : gstAmount,
                                 amount: isTestEmail ? 1 : totalAmount,
@@ -342,7 +365,7 @@ const AIMasterclassRegisterModal: React.FC = () => {
                                 affiliateId: affiliateId || "",
                                 leadSource: affiliateId ? `Affiliate (${affiliateId})` : "Direct",
                                 hasPdfMaterial: includePdfMaterial ? "YES" : "NO",
-                                course: includePdfMaterial ? "AI Secrets Revealed Masterclass + Session Material (PDF)" : "AI Secrets Revealed Masterclass"
+                                course: trackCourseName
                             })
                         });
                         const verifyData = await verifyRes.json();
@@ -426,7 +449,7 @@ const AIMasterclassRegisterModal: React.FC = () => {
                                 name: safeName,
                                 email: safeEmail,
                                 phone: `${form.countryCode}${form.phone.replace(/\D/g, "")}`,
-                                course: includePdfMaterial ? "AI Secrets Revealed Masterclass + Session Material (PDF)" : "AI Secrets Revealed Masterclass",
+                                course: trackCourseName,
                                 amount: totalAmount,
                                 hasPdfMaterial: includePdfMaterial ? "YES" : "NO"
                             }
@@ -487,7 +510,8 @@ const AIMasterclassRegisterModal: React.FC = () => {
                                 <span>Join Official WhatsApp Community</span>
                             </div>
                             <p className="text-xs text-slate-600">
-                                Schedule: <strong>Tentative Every Friday (5:30 PM - 8:30 PM IST)</strong><br />
+                                Track: <strong>{activeTrack.name}</strong><br />
+                                Schedule: <strong>{activeTrack.scheduleFixed ? `${activeTrack.scheduleDay} (${activeTrack.scheduleTime})` : "Upcoming Batch — Date Announced in WhatsApp"}</strong><br />
                                 Meeting link &amp; updates will be shared inside the community group.
                             </p>
                             <a
@@ -513,10 +537,6 @@ const AIMasterclassRegisterModal: React.FC = () => {
                             <p className="text-xs text-slate-500 mt-0.5 font-medium">
                                 {includePdfMaterial ? "Masterclass + Resource Toolkit Pass • Total ₹499 (Incl. 18% GST)" : "3-Hour Live Interactive Masterclass • Just ₹99 (Incl. 18% GST)"}
                             </p>
-                            
-                            <div className="mt-2 inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 text-blue-700 px-3 py-1 rounded-full text-xs font-bold tracking-wide">
-                                <span>💬 Tentative Every Friday (5:30 PM - 8:30 PM IST) • Details in WhatsApp</span>
-                            </div>
                             {affiliateId && (
                                 <div className="mt-1.5 inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide">
                                     <span>🏷️ Referral Code: #{affiliateId} Applied</span>
@@ -527,16 +547,78 @@ const AIMasterclassRegisterModal: React.FC = () => {
                         </div>
 
                         <form onSubmit={handleSubmit} className="space-y-3">
-                            {/* Live Session Schedule Information Card */}
+                            {/* Audience Field / Masterclass Track Selector */}
+                            <div className="space-y-1.5">
+                                <label className="text-[10px] font-bold text-slate-700 uppercase tracking-wider ml-0.5 block">
+                                    Select Your Field / Masterclass Track *
+                                </label>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    {MASTERCLASS_TRACKS.map((track) => {
+                                        const Icon = trackIconMap[track.id];
+                                        const selected = selectedTrackId === track.id;
+                                        return (
+                                            <button
+                                                key={track.id}
+                                                type="button"
+                                                onClick={() => setSelectedTrackId(track.id)}
+                                                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${
+                                                    selected
+                                                        ? "bg-blue-50/90 border-2 border-blue-600 shadow-2xs"
+                                                        : "bg-slate-50 border-slate-200 hover:bg-white hover:border-slate-300"
+                                                }`}
+                                            >
+                                                <div
+                                                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                                                        selected
+                                                            ? "bg-blue-600 text-white"
+                                                            : "bg-white border border-slate-200 text-slate-500"
+                                                    }`}
+                                                >
+                                                    <Icon className="w-3.5 h-3.5" />
+                                                </div>
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="text-xs font-bold text-slate-900 leading-tight">
+                                                        {track.name}
+                                                    </div>
+                                                    <div
+                                                        className={`text-[10px] font-semibold mt-0.5 ${
+                                                            track.scheduleFixed ? "text-emerald-700" : "text-amber-700"
+                                                        }`}
+                                                    >
+                                                        {track.scheduleFixed
+                                                            ? "Every Friday • 5:30–8:30 PM"
+                                                            : "Date Announced Soon"}
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* Dynamic Live Session Schedule Information Card */}
                             {AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN ? (
-                                <div className="p-3.5 rounded-xl bg-blue-50/90 border border-blue-200 text-slate-800 text-xs flex items-start gap-2.5">
-                                    <Calendar className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                                <div
+                                    className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 ${
+                                        activeTrack.scheduleFixed
+                                            ? "bg-blue-50/90 border-blue-200 text-slate-800"
+                                            : "bg-amber-50/80 border-amber-200 text-amber-950"
+                                    }`}
+                                >
+                                    {activeTrack.scheduleFixed ? (
+                                        <Calendar className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                                    ) : (
+                                        <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                                    )}
                                     <div>
                                         <p className="font-bold text-slate-900">
-                                            Live Session Schedule: {AI_MASTERCLASS_CONFIG.SCHEDULE.shortLabel}
+                                            Live Session Schedule:{" "}
+                                            {activeTrack.scheduleFixed
+                                                ? `${activeTrack.scheduleDay} (${activeTrack.scheduleTime})`
+                                                : "Upcoming Batch (Date To Be Announced)"}
                                         </p>
                                         <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed font-medium">
-                                            {AI_MASTERCLASS_CONFIG.SCHEDULE.communityNote}
+                                            {activeTrack.scheduleNote}
                                         </p>
                                     </div>
                                 </div>

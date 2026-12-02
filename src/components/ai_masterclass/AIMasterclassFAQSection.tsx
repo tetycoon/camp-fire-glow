@@ -1,37 +1,37 @@
 import React from "react";
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
 } from "../ui/accordion";
 import { HelpCircle } from "lucide-react";
 
 const faqs = [
     {
-        q: "When will the masterclass sessions be conducted?",
-        a: "Sessions are tentatively planned Every Friday evening (5:30 PM - 8:30 PM IST). Upcoming live session dates, reminders, and virtual classroom meeting links will be announced directly inside our exclusive WhatsApp Community right after registration."
+        q: "What are the 4 different AI Masterclass tracks available?",
+        a: "We offer 4 specialized 3-hour live masterclasses: (1) AI for Business (founders & entrepreneurs), (2) AI for Working Professionals (corporate employees & managers), (3) AI for Teachers (school/college educators & trainers), and (4) AI for Students — Career Guidance with AI (students & freshers). You can choose your exact field right inside the Register Now form.",
+    },
+    {
+        q: "When will each masterclass session be conducted?",
+        a: "The AI for Business masterclass is conducted Every Friday Evening (5:30 PM – 8:30 PM IST). For AI for Working Professionals, AI for Teachers, and AI for Students (Career Guidance with AI), batch dates are not fixed yet—once you register, the confirmed date, timing, and live classroom link will be announced inside our Official WhatsApp Community.",
     },
     {
         q: "Do I need technical or coding skills?",
-        a: "Not at all! This masterclass is specially designed for non-technical professionals, coaches, trainers, and business owners. If you can type an email, you can easily use ChatGPT and modern AI tools with our step-by-step practical frameworks."
+        a: "Not at all! All 4 masterclasses are designed for complete non-technical attendees—business owners, employees, teachers, and students alike. Everything is taught step-by-step in clear Tamil & English (Bilingual).",
     },
     {
         q: "How much does the masterclass cost and what packages are available?",
-        a: "We offer two options: (1) Standard Live Pass for ₹99 (inclusive of 18% GST), which grants full access to the 3-hour live interactive masterclass. (2) Complete Package for ₹499, which includes the live session plus our complete Resource Toolkit: Session PDF Material, 10+ AI Tool Kit, Multiple AI Agent Links, and 10+ Secret AI Websites delivered directly to your email."
+        a: "We offer two options valid for any of the 4 tracks: (1) Standard Live Pass for ₹99 (inclusive of 18% GST), which grants full access to the 3-hour live interactive session for your chosen field. (2) Complete Package for ₹499, which includes the live session plus our complete Resource Toolkit: Session PDF Material, 10+ AI Tool Kit, Multiple AI Agent Links, and 10+ Secret AI Websites.",
     },
     {
-        q: "How are the Resource Toolkit assets delivered?",
-        a: "When you choose the ₹499 Masterclass + Resource Toolkit pass, your complete asset bundle (Session PDF Material, 10+ AI Tool Kit, Multiple AI Agent Links, and 10+ Secret AI Websites) will be delivered directly to your registered email upon enrollment."
+        q: "How will I receive the confirmed session date and live meeting link?",
+        a: "Immediately after completing registration via Razorpay, you will receive access to our Official WhatsApp Community. All live classroom meeting links, schedule confirmations, and reminders are shared directly inside the community.",
     },
     {
-        q: "How will I receive the session schedule and meeting link after registering?",
-        a: "Immediately after completing your payment via Razorpay, you will be invited to join our official WhatsApp Community. All upcoming session schedule announcements, virtual classroom meeting links, and reminders will be posted directly inside the WhatsApp group."
+        q: "What if I have specific questions related to my business, job, teaching, or career?",
+        a: "Every 3-hour live masterclass includes a dedicated interactive Live Q&A segment where Antony Praveen answers questions tailored specifically to your field.",
     },
-    {
-        q: "What if I have questions during the session?",
-        a: "We have an interactive Live Q&A segment during the masterclass where you can ask your specific business automation and prompt engineering questions directly."
-    }
 ];
 
 const AIMasterclassFAQSection: React.FC = () => {
@@ -46,19 +46,29 @@ const AIMasterclassFAQSection: React.FC = () => {
                         FREQUENTLY ASKED QUESTIONS
                     </div>
                     <h2 className="text-4xl sm:text-5xl font-black text-slate-900 mb-6 tracking-tight">
-                        Got <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 bg-clip-text text-transparent">Questions?</span> We've Got Answers
+                        Got{" "}
+                        <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 bg-clip-text text-transparent">
+                            Questions?
+                        </span>{" "}
+                        We&apos;ve Got Answers
                     </h2>
                     <p className="text-slate-600 text-lg font-medium max-w-xl mx-auto">
-                        Everything you need to know about the AI Secrets Revealed Live Masterclass.
+                        Everything you need to know about our 4 specialized AI Masterclass tracks.
                     </p>
                 </div>
 
                 <div className="space-y-4">
                     <Accordion type="single" collapsible className="w-full space-y-4">
                         {faqs.map((faq, i) => (
-                            <AccordionItem key={i} value={`faq-${i}`} className="border border-slate-200/90 bg-slate-50/60 rounded-2xl px-6 sm:px-8 data-[state=open]:bg-white data-[state=open]:border-blue-300 data-[state=open]:shadow-xl transition-all duration-300">
+                            <AccordionItem
+                                key={i}
+                                value={`faq-${i}`}
+                                className="border border-slate-200/90 bg-slate-50/60 rounded-2xl px-6 sm:px-8 data-[state=open]:bg-white data-[state=open]:border-blue-300 data-[state=open]:shadow-xl transition-all duration-300"
+                            >
                                 <AccordionTrigger className="hover:no-underline py-6 text-left">
-                                    <span className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">{faq.q}</span>
+                                    <span className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                                        {faq.q}
+                                    </span>
                                 </AccordionTrigger>
                                 <AccordionContent className="pb-8 pt-2">
                                     <p className="text-slate-600 text-base sm:text-lg leading-relaxed font-medium">

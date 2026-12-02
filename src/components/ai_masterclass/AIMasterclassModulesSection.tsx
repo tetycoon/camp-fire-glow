@@ -1,76 +1,46 @@
 import React from "react";
-import { Sparkles, Terminal, Briefcase, BookOpen, CheckCircle2, Clock, ArrowRight } from "lucide-react";
+import {
+    BookOpen,
+    CheckCircle2,
+    Clock,
+    ArrowRight,
+    Building2,
+    Briefcase,
+    GraduationCap,
+    Calendar,
+} from "lucide-react";
 import { useAIMasterclassRegisterModal } from "./AIMasterclassRegisterModalContext";
-import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
+import {
+    AI_MASTERCLASS_CONFIG,
+    MASTERCLASS_TRACKS,
+    MasterclassTrackId,
+    getMasterclassTrack,
+} from "./aiMasterclassConfig";
 
-const modules = [
-    {
-        id: "module-1",
-        number: "01",
-        label: "Module 01",
-        duration: "45 Minutes",
-        icon: Sparkles,
-        title: "AI Fundamentals & Custom Executive Assistants",
-        desc: "Configure ChatGPT and Claude into a specialized 24/7 strategic business advisor aligned with your industry, brand tone, and operational standards.",
-        tools: ["ChatGPT", "Claude AI", "Custom AI Assistants"],
-        deliverable: "A calibrated AI business assistant tailored to your organization's domain.",
-        points: [
-            "Executive overview: How frontier AI models process complex business tasks",
-            "Configuring persistent Custom Instructions and organizational memory",
-            "Deploying specialized AI personas (Strategy, Copywriting, Client Operations)",
-            "Eliminating AI hallucinations and ensuring reliable, verifiable outputs",
-        ],
-    },
-    {
-        id: "module-2",
-        number: "02",
-        label: "Module 02",
-        duration: "60 Minutes",
-        icon: Terminal,
-        title: "Structured Prompt Engineering & Business Frameworks",
-        desc: "Master structured prompting architectures used by enterprise teams to produce executive reports, marketing funnels, and high-converting sales assets.",
-        tools: ["RTFC Framework", "Few-Shot Prompting", "Chain-of-Thought"],
-        deliverable: "50+ enterprise-ready prompt templates for marketing, sales, and operations.",
-        points: [
-            "The 4-part structured prompt architecture for consistent first-pass accuracy",
-            "Generating high-authority LinkedIn articles, video scripts, and campaign copy",
-            "Drafting persuasive B2B/B2C proposals, outreach sequences, and follow-ups",
-            "Iterative prompt refinement workflows for executive-level quality control",
-        ],
-    },
-    {
-        id: "module-3",
-        number: "03",
-        label: "Module 03",
-        duration: "75 Minutes",
-        icon: Briefcase,
-        title: "End-to-End AI Brand, Media & Presentation Automation",
-        desc: "Experience a live end-to-end build of a complete corporate digital presence—from brand identity and collateral to pitch decks and video assets.",
-        tools: ["Canva AI", "Gamma App", "ElevenLabs", "AI Video & Visuals"],
-        deliverable: "Complete digital brand kit: Identity, Collateral, Pitch Deck & Video Script.",
-        points: [
-            "Developing brand positioning, corporate naming, and value propositions",
-            "Designing professional marketing creatives and social media campaigns",
-            "Producing studio-grade AI voiceovers and promotional videos without a studio",
-            "Generating client-ready slide decks and business proposals in under 10 minutes",
-        ],
-    },
-];
+const trackIcons: Record<MasterclassTrackId, React.ElementType> = {
+    business: Building2,
+    professionals: Briefcase,
+    teachers: BookOpen,
+    students: GraduationCap,
+};
 
 const AIMasterclassModulesSection: React.FC = () => {
-    const { openRegisterModal } = useAIMasterclassRegisterModal();
+    const { openRegisterModal, selectedTrackId, setSelectedTrackId } = useAIMasterclassRegisterModal();
     const isOpen = AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN;
+    const activeTrack = getMasterclassTrack(selectedTrackId);
 
     return (
-        <section id="modules" className="py-20 sm:py-24 px-4 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/80 relative overflow-hidden">
-            {/* Ambient accent */}
+        <section
+            id="modules"
+            className="py-20 sm:py-24 px-4 bg-gradient-to-b from-white via-slate-50/60 to-white relative overflow-hidden"
+        >
             <div className="absolute top-1/3 left-10 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
 
             <div className="max-w-6xl mx-auto relative z-10">
-                <div className="text-center mb-16">
+                <div className="text-center mb-10">
                     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white rounded-md text-[11px] font-bold uppercase tracking-widest text-blue-700 border border-slate-200 shadow-2xs mb-4">
                         <BookOpen className="w-3.5 h-3.5 text-blue-600" />
-                        <span>Executive Syllabus &amp; Modules</span>
+                        <span>Field-Specific 3-Hour Syllabus</span>
                     </div>
                     <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight mb-4">
                         Structured{" "}
@@ -79,15 +49,67 @@ const AIMasterclassModulesSection: React.FC = () => {
                         </span>
                     </h2>
                     <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-                        Focused on practical implementation. Every module includes live workflow demonstrations, modern AI tools, and real business deliverables.
+                        Switch between the 4 specialized tracks below to preview the exact modules, AI tools, and practical deliverables for your field.
                     </p>
                 </div>
 
-                {/* Modules Stack */}
+                {/* 4-Track Tab Switcher */}
+                <div className="flex flex-wrap items-center justify-center gap-2.5 mb-8">
+                    {MASTERCLASS_TRACKS.map((track) => {
+                        const Icon = trackIcons[track.id];
+                        const isActive = track.id === activeTrack.id;
+                        return (
+                            <button
+                                key={track.id}
+                                type="button"
+                                onClick={() => setSelectedTrackId(track.id)}
+                                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer border ${
+                                    isActive
+                                        ? "bg-slate-900 text-white border-slate-900 shadow-md"
+                                        : "bg-white text-slate-700 border-slate-200 hover:border-blue-300 hover:text-blue-700"
+                                }`}
+                            >
+                                <Icon className={`w-4 h-4 ${isActive ? "text-blue-400" : "text-slate-500"}`} />
+                                <span>{track.name}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {/* Active Track Schedule Strip */}
+                <div
+                    className={`rounded-2xl p-4 sm:p-5 mb-8 border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
+                        activeTrack.scheduleFixed
+                            ? "bg-blue-50/70 border-blue-200"
+                            : "bg-amber-50/70 border-amber-200"
+                    }`}
+                >
+                    <div className="flex items-start gap-3">
+                        <Calendar
+                            className={`w-5 h-5 shrink-0 mt-0.5 ${
+                                activeTrack.scheduleFixed ? "text-blue-600" : "text-amber-600"
+                            }`}
+                        />
+                        <div>
+                            <div className="text-sm font-black text-slate-900">
+                                {activeTrack.name} —{" "}
+                                {activeTrack.scheduleFixed
+                                    ? `${activeTrack.scheduleDay} (${activeTrack.scheduleTime})`
+                                    : "Upcoming Batch (Date Announced Soon)"}
+                            </div>
+                            <p className="text-xs text-slate-600 mt-0.5">{activeTrack.scheduleNote}</p>
+                        </div>
+                    </div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 shrink-0">
+                        {activeTrack.audienceLabel}
+                    </span>
+                </div>
+
+                {/* Modules Stack for Active Track */}
                 <div className="space-y-6 mb-14">
-                    {modules.map((m) => (
+                    {activeTrack.modules.map((m) => (
                         <div
-                            key={m.id}
+                            key={`${activeTrack.id}-${m.number}`}
                             className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 hover:border-blue-400/40 shadow-[0_10px_30px_rgba(15,23,42,0.03)] hover:shadow-[0_20px_40px_rgba(15,23,42,0.08)] hover:-translate-y-0.5 transition-all duration-300"
                         >
                             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -155,7 +177,7 @@ const AIMasterclassModulesSection: React.FC = () => {
                                         </div>
                                         <div>
                                             <span className="text-[10px] font-bold text-blue-700 uppercase tracking-wider block">
-                                                Executive Outcome &amp; Deliverable:
+                                                Practical Outcome &amp; Deliverable:
                                             </span>
                                             <span className="text-xs font-bold text-slate-900">{m.deliverable}</span>
                                         </div>
@@ -170,10 +192,12 @@ const AIMasterclassModulesSection: React.FC = () => {
                 <div className="text-center">
                     {isOpen ? (
                         <button
-                            onClick={() => openRegisterModal({ includePdfMaterial: false })}
+                            onClick={() => openRegisterModal({ trackId: activeTrack.id, includePdfMaterial: false })}
                             className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm sm:text-base px-8 py-4 rounded-xl shadow-lg shadow-blue-600/25 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all inline-flex items-center gap-2 cursor-pointer"
                         >
-                            <span>Enroll in the Full 3-Hour Program — ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}</span>
+                            <span>
+                                Enroll in {activeTrack.name} — ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}
+                            </span>
                             <ArrowRight className="w-4 h-4 text-white" />
                         </button>
                     ) : (

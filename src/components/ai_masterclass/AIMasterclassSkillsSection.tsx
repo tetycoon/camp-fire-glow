@@ -5,32 +5,32 @@ const skills = [
     {
         icon: TrendingUp,
         title: "Custom AI Assistants",
-        desc: "Calibrate ChatGPT and Claude to your exact business context for instant operational leverage.",
+        desc: "Calibrate ChatGPT and Claude for your business, job role, classroom, or career goals.",
     },
     {
         icon: Target,
-        title: "AI Lead & Sales Workflows",
-        desc: "Build structured outreach, qualification, and follow-up systems that accelerate conversions.",
+        title: "Structured Prompt Mastery",
+        desc: "Use proven frameworks to get accurate emails, lesson plans, proposals, and study notes on the first try.",
     },
     {
         icon: Globe,
-        title: "Rapid Web & Funnel Copy",
-        desc: "Draft landing pages, product offers, and client-ready proposals in minutes instead of days.",
+        title: "Career, Resume & Funnel Copy",
+        desc: "Generate ATS resumes, project portfolios, client proposals, and landing copy in minutes.",
     },
     {
         icon: Video,
-        title: "AI Video & Voice Automation",
-        desc: "Produce crisp scripts, studio voiceovers, and promotional media without an external production crew.",
+        title: "AI Audio, Video & Media",
+        desc: "Produce crisp scripts, voiceovers, and engaging visual content without complex software.",
     },
     {
         icon: Palette,
-        title: "Brand & Deck Generation",
-        desc: "Create executive slide decks, visual creatives, and campaign assets with consistent brand quality.",
+        title: "Instant Decks & Visual Aids",
+        desc: "Build executive presentations, teaching slides, and seminar decks in under 10 minutes.",
     },
     {
         icon: Users,
-        title: "Digital AI Workforce",
-        desc: "Combine multiple specialized AI tools into repeatable daily workflows for yourself and your team.",
+        title: "Daily AI Productivity Stack",
+        desc: "Combine 10+ practical AI tools into repeatable daily workflows you can rely on immediately.",
     },
 ];
 
@@ -50,7 +50,7 @@ const AIMasterclassSkillsSection: React.FC = () => {
                         </span>
                     </h2>
                     <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-                        Hands-on, live, and zero fluff. Every competency is demonstrated step-by-step so you can apply it immediately the next morning.
+                        Hands-on, live, and zero coding required. Every competency is demonstrated step-by-step so you can apply it right away.
                     </p>
                 </div>
 

@@ -262,7 +262,14 @@ const ThankYou = () => {
                         <span>Join Official WhatsApp Community</span>
                     </div>
                     <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        Schedule: <strong>{isClaude ? "Every Saturday & Sunday (5:30 PM - 8:30 PM IST)" : "Tentative Every Friday (5:30 PM - 8:30 PM IST)"}</strong><br />
+                        Schedule:{" "}
+                        <strong>
+                            {isClaude
+                                ? "Every Saturday & Sunday (5:30 PM - 8:30 PM IST)"
+                                : /teacher|student|working professional/i.test(String(course))
+                                ? "Upcoming Batch — Date Announced in WhatsApp Community"
+                                : "Every Friday Evening (5:30 PM - 8:30 PM IST)"}
+                        </strong><br />
                         <span className="text-emerald-700 font-semibold block mt-1">
                             {isClaude ? "👉 Join our official WhatsApp group below to receive your confirmed session date & Live Zoom link!" : "Meeting link and session updates will be shared inside the community group."}
                         </span>

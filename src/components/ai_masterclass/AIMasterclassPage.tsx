@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { useSearchParams, useParams, useLocation } from "react-router-dom";
 import AIMasterclassNavbar from "./AIMasterclassNavbar";
 import AIMasterclassHeroSection from "./AIMasterclassHeroSection";
+import AIMasterclassTracksSection from "./AIMasterclassTracksSection";
 import AIMasterclassWhySection from "./AIMasterclassWhySection";
 import AIMasterclassModulesSection from "./AIMasterclassModulesSection";
 import AIMasterclassSkillsSection from "./AIMasterclassSkillsSection";
@@ -16,7 +17,7 @@ import { AIMasterclassRegisterModalProvider, useAIMasterclassRegisterModal } fro
 import AIMasterclassWhatsApp from "./AIMasterclassWhatsApp";
 import SocialProofToast from "../common/SocialProofToast";
 import AIMasterclassStickyBar from "./AIMasterclassStickyBar";
-import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
+import { AI_MASTERCLASS_CONFIG, MasterclassTrackId } from "./aiMasterclassConfig";
 
 const AIMasterclassUrlTrigger: React.FC = () => {
     const { openRegisterModal } = useAIMasterclassRegisterModal();
@@ -25,6 +26,16 @@ const AIMasterclassUrlTrigger: React.FC = () => {
     const location = useLocation();
 
     useEffect(() => {
+        // Optional track deep-link (?track=teachers | students | professionals | business)
+        const trackParam = (searchParams.get("track") || "").toLowerCase();
+        const validTrack: MasterclassTrackId | undefined =
+            trackParam === "business" ||
+            trackParam === "professionals" ||
+            trackParam === "teachers" ||
+            trackParam === "students"
+                ? trackParam
+                : undefined;
+
         // 1. Query parameter check (?ai=1000055, ?ref=..., ?affiliate=..., ?lead=...)
         let affiliateId =
             searchParams.get("ai") ||
@@ -67,7 +78,7 @@ const AIMasterclassUrlTrigger: React.FC = () => {
 
         if (shouldOpen) {
             const timer = setTimeout(() => {
-                openRegisterModal();
+                openRegisterModal(validTrack ? { trackId: validTrack } : undefined);
             }, 350);
             return () => clearTimeout(timer);
         }
@@ -97,6 +108,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                 <AIMasterclassNavbar />
                 <main>
                     <AIMasterclassHeroSection />
+                    <AIMasterclassTracksSection />
                     <AIMasterclassWhySection />
                     <AIMasterclassModulesSection />
                     <AIMasterclassSkillsSection />

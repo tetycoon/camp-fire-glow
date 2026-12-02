@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { Clock, ArrowRight, ShieldCheck } from "lucide-react";
 import { useAIMasterclassRegisterModal } from "./AIMasterclassRegisterModalContext";
-import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
+import { AI_MASTERCLASS_CONFIG, getMasterclassTrack } from "./aiMasterclassConfig";
 
 const AIMasterclassStickyBar: React.FC = () => {
-    const { openRegisterModal } = useAIMasterclassRegisterModal();
+    const { openRegisterModal, selectedTrackId } = useAIMasterclassRegisterModal();
     const [isVisible, setIsVisible] = useState(false);
     const isOpen = AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN;
+    const activeTrack = getMasterclassTrack(selectedTrackId);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -42,12 +43,12 @@ const AIMasterclassStickyBar: React.FC = () => {
                                     isOpen ? "text-emerald-700" : "text-amber-700"
                                 }`}
                             >
-                                {isOpen ? "LIVE EXECUTIVE COHORT OPEN" : "AI MASTERCLASS SESSIONS ON HOLD"}
+                                {isOpen ? "4 SPECIALIZED AI TRACKS OPEN" : "AI MASTERCLASS SESSIONS ON HOLD"}
                             </span>
                         </div>
                         <p className="text-sm font-bold text-slate-900 tracking-tight">
                             {isOpen
-                                ? `AI Secrets Revealed Masterclass • ${AI_MASTERCLASS_CONFIG.SCHEDULE.shortLabel}`
+                                ? "Business (Every Friday Eve) • Working Pros • Teachers • Students"
                                 : "Admissions Temporarily Paused • Sessions On Hold"}
                         </p>
                     </div>
@@ -58,7 +59,7 @@ const AIMasterclassStickyBar: React.FC = () => {
                         {isOpen ? (
                             <>
                                 <ShieldCheck className="w-4 h-4 text-blue-600" />
-                                <span>3-Hour Live Workshop • Tamil &amp; English</span>
+                                <span>Select Your Field Inside Register Now</span>
                             </>
                         ) : (
                             <>
@@ -77,7 +78,7 @@ const AIMasterclassStickyBar: React.FC = () => {
                                 isOpen ? "text-blue-700" : "text-amber-700"
                             }`}
                         >
-                            {isOpen ? "LIVE FRIDAY COHORT" : "ADMISSIONS PAUSED"}
+                            {isOpen ? "4 AI TRACKS • SELECT FIELD" : "ADMISSIONS PAUSED"}
                         </span>
                         <div className="flex items-baseline gap-1.5">
                             {isOpen ? (
@@ -99,10 +100,12 @@ const AIMasterclassStickyBar: React.FC = () => {
                     <div className="flex items-center gap-3">
                         {isOpen ? (
                             <button
-                                onClick={() => openRegisterModal({ includePdfMaterial: false })}
+                                onClick={() =>
+                                    openRegisterModal({ trackId: activeTrack.id, includePdfMaterial: false })
+                                }
                                 className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl shadow-md shadow-blue-600/25 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap"
                             >
-                                <span>Reserve Seat — ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}</span>
+                                <span>Register Now — ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}</span>
                                 <ArrowRight className="w-4 h-4 text-white" />
                             </button>
                         ) : (

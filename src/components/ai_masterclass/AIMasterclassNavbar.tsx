@@ -23,9 +23,9 @@ const AIMasterclassNavbar: React.FC = () => {
     };
 
     const navItems = [
+        { id: "tracks", label: "4 Tracks" },
         { id: "about", label: "Overview" },
         { id: "modules", label: "Curriculum" },
-        { id: "skills", label: "AI Stack" },
         { id: "trainer", label: "Lead Faculty" },
         { id: "pricing", label: "Pass & Fee" },
         { id: "faq", label: "FAQ" },
@@ -41,18 +41,18 @@ const AIMasterclassNavbar: React.FC = () => {
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                         </span>
-                        Live Admissions Open
+                        4 Specialized AI Tracks Open
                     </span>
                     <span className="hidden sm:inline text-slate-600">|</span>
                     <span className="inline-flex items-center gap-1.5 text-slate-200">
                         <Calendar className="w-3.5 h-3.5 text-blue-400" />
-                        <span>{AI_MASTERCLASS_CONFIG.SCHEDULE.shortLabel} • Tamil &amp; English Bilingual</span>
+                        <span>Business: Every Friday 5:30–8:30 PM IST • Other Tracks: Dates Announced Soon</span>
                     </span>
                     <button
                         onClick={() => openRegisterModal({ includePdfMaterial: false })}
                         className="text-blue-400 hover:text-blue-300 underline underline-offset-2 font-bold cursor-pointer ml-1"
                     >
-                        Book ₹99 Seat →
+                        Register Now →
                     </button>
                 </div>
             ) : (
@@ -120,7 +120,7 @@ const AIMasterclassNavbar: React.FC = () => {
                                     onClick={() => openRegisterModal({ includePdfMaterial: false })}
                                     className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-all duration-200 shadow-md shadow-blue-600/25 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
                                 >
-                                    <span>Enroll for ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}</span>
+                                    <span>Register Now — ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}</span>
                                     <ArrowRight className="w-4 h-4" />
                                 </button>
                             ) : (
@@ -140,7 +140,7 @@ const AIMasterclassNavbar: React.FC = () => {
                                     onClick={() => openRegisterModal({ includePdfMaterial: false })}
                                     className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm cursor-pointer"
                                 >
-                                    Enroll ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}
+                                    Register ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}
                                 </button>
                             ) : (
                                 <span className="bg-slate-200 text-slate-500 text-xs font-bold px-3 py-2 rounded-lg">
@@ -180,7 +180,7 @@ const AIMasterclassNavbar: React.FC = () => {
                                     }}
                                     className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-bold px-5 py-3.5 rounded-xl mt-3 shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 cursor-pointer"
                                 >
-                                    <span>Reserve Delegate Seat — ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}</span>
+                                    <span>Register Now — ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}</span>
                                     <ArrowRight className="w-4 h-4" />
                                 </button>
                             ) : (
