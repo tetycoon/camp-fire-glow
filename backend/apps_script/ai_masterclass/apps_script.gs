@@ -520,6 +520,11 @@ function doPost(e) {
     }
 
     if (body.paymentSuccess === true || body.action === "payment_success") {
+      const pCheck = isAiMasterclassPayload(body, null);
+      if (!pCheck.isMatch) {
+        writeToLogs("ISOLATION_SKIP", "Ignored foreign payment_success in ai_masterclass: " + pCheck.reason);
+        return createJsonResponse({ success: false, ignored: true, reason: pCheck.reason });
+      }
       const res = updatePaymentStatus(body);
       return createJsonResponse(res);
     }
@@ -1320,23 +1325,18 @@ function resolveAiMasterclassTrackInfo(selectedTrack, sessionDate, sessionTime) 
 }
 
 function sendMasterclassEmail(email, name, sessionDate, sessionTime, totalAmount, paymentId, orderId, phone, modeOrLang, selectedTrack) {
-  const isClaude = String(modeOrLang || "").toLowerCase().includes("claude");
-  const hasChatGptAddon = isClaude && (Number(totalAmount) >= 899 || String(modeOrLang || "").includes("ChatGPT") || String(modeOrLang || "").includes("Hacks"));
-  const chatGptDownloadUrl = "https://drive.google.com/uc?export=download&id=1Zu6GYAaZ-x5gb8xjyb3LwCW8q2oiBfCj";
-
-  const isUpscaleOffline = (Number(totalAmount) >= 4000) || String(modeOrLang || "").toLowerCase().includes("offline") || String(modeOrLang || "").toLowerCase().includes("chennai");
   const trackInfo = resolveAiMasterclassTrackInfo(selectedTrack, sessionDate, sessionTime);
-  const dateVal = sessionDate || (isUpscaleOffline ? "October 2nd week 2026 (Sunday)" : (trackInfo.isFixedFriday ? "Every Friday Evening" : "Date TBA (Announced in WhatsApp)"));
-  const timeVal = sessionTime || (isUpscaleOffline ? "9:00 AM – 5:30 PM IST" : (trackInfo.isFixedFriday ? "5:30 PM - 8:30 PM IST" : "To Be Announced"));
+  const dateVal = sessionDate || (trackInfo.isFixedFriday ? "Every Friday Evening" : "Date TBA (Announced in WhatsApp)");
+  const timeVal = sessionTime || (trackInfo.isFixedFriday ? "5:30 PM - 8:30 PM IST" : "To Be Announced");
   const isPdfMaterial = Number(totalAmount) === 499 || String(modeOrLang || "").includes("Material") || String(modeOrLang || "").includes("PDF") || String(modeOrLang || "").includes("PPT");
-  const courseTitle = isUpscaleOffline
-    ? "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)"
-    : (isPdfMaterial
-      ? `AI Secrets Revealed (${trackInfo.trackName}) + Resource Toolkit`
-      : `AI Secrets Revealed (${trackInfo.trackName})`);
-  const fdCourseName = isUpscaleOffline ? "UPSCALE: Offline AI Workshop (Chennai)" : `AI-Secret Revealed — ${trackInfo.trackName}`;
+  const courseTitle = isPdfMaterial
+    ? `AI Secrets Revealed (${trackInfo.trackName}) + Resource Toolkit`
+    : `AI Secrets Revealed (${trackInfo.trackName})`;
+  const fdCourseName = `AI-Secret Revealed — ${trackInfo.trackName}`;
   const waGroupLink = trackInfo.whatsappLink || WHATSAPP_CONFIG.WA_GROUP_LINK;
-  const platformText = isUpscaleOffline ? "Vestin Park Hotel, Egmore, Chennai (In-Person)" : "Online Live Classroom (Link will be shared in WhatsApp group)";
+  const platformText = "Online Live Classroom (Link will be shared in WhatsApp group)";
+  const hasChatGptAddon = false;
+  const isUpscaleOffline = false;
   
   // 1. Sync with FunnelsDone Private Integration API & get official Invoice Number
   let fdInvoiceNo = null;
@@ -1773,17 +1773,19 @@ function validateMasterclassAmount(data) {
 }
 
 function createRazorpayOrder(data) {
+  const pCheck = isAiMasterclassPayload(data, null);
+  if (!pCheck.isMatch) {
+    throw new Error("ISOLATION_REJECT: Cannot create order for foreign product (" + pCheck.reason + ")");
+  }
   const isInternational = Boolean(data.countryCode && data.countryCode !== "+91");
   const keyId = isInternational ? getRazorpayKeyId(true) : getRazorpayKeyId(false);
   const keySecret = getScriptSecret(isInternational ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET");
   const validAmount = validateMasterclassAmount(data);
-  const isClaude = String(data.course || data.batch || "").toLowerCase().includes("claude") || Number(validAmount) === 499 || Number(validAmount) === 899;
-  const hasChatGptAddon = isClaude && (Number(validAmount) >= 899 || String(data.addon || "").includes("ChatGPT") || String(data.hasPdfMaterial || "").toUpperCase() === "YES");
-  const isPdfMaterial = String(data.hasPdfMaterial || "").toUpperCase() === "YES" || Number(validAmount) === 499 || hasChatGptAddon;
-  let courseName = isPdfMaterial ? "AI Secrets Revealed Masterclass + Session Material (PDF)" : "AI Secrets Revealed Masterclass";
-  if (isClaude) {
-    courseName = hasChatGptAddon ? "250+ Ultimate Claude Skills + ChatGPT Hacks Bundle" : "250+ Ultimate Claude Skills";
-  }
+  const isPdfMaterial = String(data.hasPdfMaterial || "").toUpperCase() === "YES" || Number(validAmount) === 499;
+  const trackInfo = resolveAiMasterclassTrackInfo(data.userType || data.course, data.sessionDate, data.sessionTime);
+  const courseName = isPdfMaterial
+    ? "AI Secrets Revealed Masterclass (" + trackInfo.trackName + ") + Resource Toolkit"
+    : "AI Secrets Revealed Masterclass (" + trackInfo.trackName + ")";
   
   const credentials = Utilities.base64Encode(keyId + ":" + keySecret);
   const options = {
@@ -1794,6 +1796,7 @@ function createRazorpayOrder(data) {
       currency: "INR",
       notes: {
         product_key: "ai_masterclass",
+        track: trackInfo.trackName,
         course: courseName,
         has_pdf_material: isPdfMaterial ? "YES" : "NO",
         base_amount: data.baseAmount || (isPdfMaterial ? 422.88 : 83.90),
@@ -2003,6 +2006,11 @@ function validateLandingLead(data) {
 
 function saveRegistrationToLandingLeads(data, orderId) {
   try {
+    const pCheck = isAiMasterclassPayload(data, null);
+    if (!pCheck.isMatch) {
+      writeToLogs("LANDING_LEAD_ISOLATION_SKIP", "Prevented saveRegistrationToLandingLeads: " + pCheck.reason);
+      return;
+    }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = getLandingLeadsSheet(ss);
     const utm = data.utm || {};
@@ -2183,46 +2191,15 @@ function processVerifiedMasterclassPayment(orderId, paymentId, isInternational, 
       }
     }
 
-    // Support duplicates and delayed QR payment: Search by email if orderId was not matched directly
-    if (targetRowIndex === -1 && extraData && extraData.email) {
-      const cleanEmail = String(extraData.email).trim().toLowerCase();
-      for (let i = rows.length - 1; i >= 1; i--) {
-        const rowEmail = String(rows[i][2] || "").trim().toLowerCase();
-        const rowStatus = String(rows[i][layout.status] || rows[i][7] || "").trim();
-        if (rowEmail === cleanEmail && (rowStatus === "INITIATED" || rowStatus.indexOf("RECONCILIATION") !== -1 || rowStatus === "WAITING")) {
-          targetRowIndex = i;
-          break;
-        }
-      }
-    }
-
+    // STRICT SHEET ISOLATION: Never auto-create or match by email alone for unknown Order IDs.
+    // Prevents orders from other Google Sheets / Razorpay products from mingling into this sheet.
     if (targetRowIndex === -1) {
-      writeToLogs("ORDER_AUTO_RECOVER", "Order ID not found in sheet for order " + cleanOrderId + ". Creating new paid customer row.");
-      sheet.appendRow(buildRegSheetRow(layout, {
-        timestamp: new Date(),
-        name: sanitizeCell((extraData && extraData.name) || "Learner"),
-        email: sanitizeCell((extraData && extraData.email) || ""),
-        phone: "'" + String((extraData && extraData.phone) || "").replace(/[^\d+\-\s]/g, ""),
-        profession: "Professional",
-        language: "Online Session (Live)",
-        amount: clientSuppliedAmount || 117,
-        status: "INITIATED",
-        batch: sanitizeCell((extraData && extraData.batch) || ""),
-        sessionDate: sanitizeCell((extraData && extraData.sessionDate) || ""),
-        orderId: cleanOrderId,
-        paymentId: "",
-        emailStatus: "WAITING",
-        whatsappClicked: "NO",
-        reminder24h: "NO",
-        reminder2h: "NO",
-        reminder15m: "NO",
-        pageUrl: "",
-        sessionTime: sanitizeCell((extraData && extraData.sessionTime) || ""),
-        preferredSlot: sanitizeCell((extraData && extraData.preferredSlot) || "")
-      }));
-      SpreadsheetApp.flush();
-      targetRowIndex = sheet.getLastRow() - 1;
-      rows = sheet.getDataRange().getValues();
+      writeToLogs("ISOLATION_ORDER_NOT_FOUND", "Ignored payment for order " + cleanOrderId + " (not registered in AI Masterclass Sheet1).");
+      return {
+        success: false,
+        ignored: true,
+        error: "ORDER_NOT_FOUND: Order ID does not belong to AI Masterclass sheet."
+      };
     }
 
     const row = rows[targetRowIndex];
