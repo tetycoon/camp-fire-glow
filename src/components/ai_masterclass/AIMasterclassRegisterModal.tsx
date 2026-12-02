@@ -798,41 +798,6 @@ const AIMasterclassRegisterModal: React.FC = () => {
 
                             
 
-                            {/* Optional Corporate GST Invoice Toggle */}
-                            <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3">
-                                <label className="flex items-center gap-2 cursor-pointer select-none">
-                                    <input
-                                        type="checkbox"
-                                        checked={claimGst}
-                                        onChange={(e) => setClaimGst(e.target.checked)}
-                                        className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                                    />
-                                    <Building2 className="w-3.5 h-3.5 text-slate-500" />
-                                    <span className="text-[11px] font-bold text-slate-700">
-                                        Claim GST Business Invoice (Optional)
-                                    </span>
-                                </label>
-                                {claimGst && (
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5 pt-2.5 border-t border-slate-200/80">
-                                        <input
-                                            type="text"
-                                            value={companyName}
-                                            onChange={(e) => setCompanyName(e.target.value)}
-                                            placeholder="Legal Company Name"
-                                            className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-600 outline-none"
-                                        />
-                                        <input
-                                            type="text"
-                                            value={gstin}
-                                            onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                                            placeholder="15-Digit GSTIN"
-                                            maxLength={15}
-                                            className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono placeholder:text-slate-400 focus:border-blue-600 outline-none uppercase"
-                                        />
-                                    </div>
-                                )}
-                            </div>
-
                             <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg py-1 px-2.5 text-center font-medium">
                                 ⚠️ Note: We do not provide recorded sessions. Live attendance is required.
                             </div>
