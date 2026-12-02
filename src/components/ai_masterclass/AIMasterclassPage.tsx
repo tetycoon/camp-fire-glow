@@ -4,8 +4,10 @@ import AIMasterclassNavbar from "./AIMasterclassNavbar";
 import AIMasterclassHeroSection from "./AIMasterclassHeroSection";
 import AIMasterclassWhySection from "./AIMasterclassWhySection";
 import AIMasterclassModulesSection from "./AIMasterclassModulesSection";
+import AIMasterclassSkillsSection from "./AIMasterclassSkillsSection";
 import AIMasterclassTrainerSection from "./AIMasterclassTrainerSection";
 import TestimonialCarousel from "./TestimonialCarousel";
+import AIMasterclassBonusesSection from "./AIMasterclassBonusesSection";
 import AIMasterclassPricingSection from "./AIMasterclassPricingSection";
 import AIMasterclassFAQSection from "./AIMasterclassFAQSection";
 import AIMasterclassFooter from "./AIMasterclassFooter";
@@ -14,6 +16,7 @@ import { AIMasterclassRegisterModalProvider, useAIMasterclassRegisterModal } fro
 import AIMasterclassWhatsApp from "./AIMasterclassWhatsApp";
 import SocialProofToast from "../common/SocialProofToast";
 import AIMasterclassStickyBar from "./AIMasterclassStickyBar";
+import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
 
 const AIMasterclassUrlTrigger: React.FC = () => {
     const { openRegisterModal } = useAIMasterclassRegisterModal();
@@ -23,7 +26,11 @@ const AIMasterclassUrlTrigger: React.FC = () => {
 
     useEffect(() => {
         // 1. Query parameter check (?ai=1000055, ?ref=..., ?affiliate=..., ?lead=...)
-        let affiliateId = searchParams.get("ai") || searchParams.get("ref") || searchParams.get("affiliate") || searchParams.get("lead");
+        let affiliateId =
+            searchParams.get("ai") ||
+            searchParams.get("ref") ||
+            searchParams.get("affiliate") ||
+            searchParams.get("lead");
 
         // 2. Slug check (/ai=1000055 or /1000055)
         if (!affiliateId && slug) {
@@ -33,17 +40,30 @@ const AIMasterclassUrlTrigger: React.FC = () => {
         // 3. Fallback check for raw pathname containing /ai= or /ai_
         if (!affiliateId) {
             const match = location.pathname.match(/\/ai[=_]([a-zA-Z0-9_-]+)/i);
-            if (match && match[1] && match[1].toLowerCase() !== "masterclass" && match[1].toLowerCase() !== "masterclass2") {
+            if (
+                match &&
+                match[1] &&
+                match[1].toLowerCase() !== "masterclass" &&
+                match[1].toLowerCase() !== "masterclass2"
+            ) {
                 affiliateId = match[1];
             }
         }
-
-        const shouldOpen = false;
 
         if (affiliateId) {
             sessionStorage.setItem("ai_affiliate_id", affiliateId);
             localStorage.setItem("ai_affiliate_id", affiliateId);
         }
+
+        const shouldOpen =
+            AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN &&
+            (Boolean(affiliateId) ||
+                searchParams.get("popup") === "true" ||
+                searchParams.get("popup") === "open" ||
+                searchParams.get("register") === "true" ||
+                searchParams.get("open") === "true" ||
+                searchParams.get("form") === "true" ||
+                window.location.hash === "#register");
 
         if (shouldOpen) {
             const timer = setTimeout(() => {
@@ -60,12 +80,12 @@ interface AIMasterclassPageProps {
     showLeadGate?: boolean;
 }
 
-const AIMasterclassPage: React.FC<AIMasterclassPageProps> = ({ showLeadGate = false }) => {
+const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
     useEffect(() => {
-        document.title = "AI Secrets Revealed & Business Automation Masterclass | TECH TYCOON DIGITAL SOLUTION LLP";
-        if (typeof (window as any).fbq === 'function') {
-            (window as any).fbq('track', 'ViewContent', {
-                content_name: 'AI Secrets Revealed'
+        document.title = `${AI_MASTERCLASS_CONFIG.PROGRAM_FULL_NAME} | ${AI_MASTERCLASS_CONFIG.ORGANIZATION_NAME}`;
+        if (typeof (window as any).fbq === "function") {
+            (window as any).fbq("track", "ViewContent", {
+                content_name: "AI Secrets Revealed",
             });
         }
     }, []);
@@ -74,27 +94,24 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = ({ showLeadGate = fa
         <AIMasterclassRegisterModalProvider>
             <AIMasterclassUrlTrigger />
             <div className="min-h-screen bg-white text-slate-900 font-sans overflow-x-hidden relative pb-16">
-                {/* Admissions Paused Notification Banner */}
-                <div className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white py-2.5 px-4 text-center text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md relative z-[70]">
-                    <span className="flex items-center gap-1.5">
-                        <span className="inline-block w-2 h-2 rounded-full bg-amber-300 animate-ping" />
-                        <span>⚠️ Notice: AI Masterclass Live Sessions Are Currently Paused • Admissions On Hold</span>
-                    </span>
-                </div>
                 <AIMasterclassNavbar />
-                <AIMasterclassHeroSection />
-                <AIMasterclassWhySection />
-                <AIMasterclassModulesSection />
-                <AIMasterclassTrainerSection />
-                <TestimonialCarousel />
-                <AIMasterclassPricingSection />
-                <AIMasterclassFAQSection />
+                <main>
+                    <AIMasterclassHeroSection />
+                    <AIMasterclassWhySection />
+                    <AIMasterclassModulesSection />
+                    <AIMasterclassSkillsSection />
+                    <AIMasterclassTrainerSection />
+                    <TestimonialCarousel />
+                    <AIMasterclassBonusesSection />
+                    <AIMasterclassPricingSection />
+                    <AIMasterclassFAQSection />
+                </main>
                 <AIMasterclassFooter />
                 <AIMasterclassRegisterModal />
                 <AIMasterclassWhatsApp />
                 <SocialProofToast />
                 <AIMasterclassStickyBar />
-                            </div>
+            </div>
         </AIMasterclassRegisterModalProvider>
     );
 };

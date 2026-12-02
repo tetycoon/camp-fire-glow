@@ -414,34 +414,48 @@ function isAiMasterclassPayload(data, paymentEntity) {
     (paymentEntity && paymentEntity.description) || ""
   ).trim().toLowerCase();
 
-  // Explicit foreign products & sub-routes to block from entering AI Masterclass sheet
-  const foreignKeywords = [
-    "ai_filmmaking", "filmmaking", "video_generation", "ai-video",
-    "claude", "claude_masterclass", "claude-masterclass",
-    "ai_masterclass2", "ai-masterclass2", "masterclass2", "masterclass 2", "advanced_masterclass", "advanced-masterclass",
-    "academy", "pre_register", "preregister",
-    "bootcamp",
-    "upscale",
-    "ai_bgm", "aibgm",
-    "consulting", "1on1", "professionals", "professional"
+  // If a product key is specified and is not ai_masterclass, reject immediately
+  if (productKey && productKey !== "ai_masterclass" && productKey !== EXPECTED_PRODUCT_KEY) {
+    return { isMatch: false, reason: "Non-matching product key: " + productKey };
+  }
+
+  // Foreign URL path segments (checked against pageUrl)
+  const foreignUrlPaths = [
+    "/ai_filmmaking", "/ai-filmmaking", "/ai_video_generation", "/ai-video-generation",
+    "/claude_masterclass", "/claude-masterclass", "/claude_resources", "/claude-resources",
+    "/ai_masterclass2", "/ai-masterclass2", "/advanced_masterclass", "/advanced-masterclass",
+    "/academy", "/preregister", "/academy-preregister", "/academy_preregister",
+    "/bootcamp",
+    "/upscale",
+    "/ai_bgm", "/ai-bgm", "/aibgm",
+    "/consulting", "/consultation", "/1on1",
+    "/professionals", "/professional"
   ];
 
-  for (let i = 0; i < foreignKeywords.length; i++) {
-    const k = foreignKeywords[i];
-    if (productKey === k || productKey.indexOf(k) !== -1) {
-      return { isMatch: false, reason: "Belongs to " + k + " (product key: " + productKey + ")" };
-    }
-    if (pageUrl.indexOf("/" + k) !== -1 || pageUrl.indexOf("/" + k.replace(/_/g, "-")) !== -1) {
-      return { isMatch: false, reason: "Belongs to " + k + " (page URL: " + pageUrl + ")" };
-    }
-    if (course.indexOf(k) !== -1) {
-      return { isMatch: false, reason: "Belongs to " + k + " (course: " + course + ")" };
+  for (let i = 0; i < foreignUrlPaths.length; i++) {
+    const seg = foreignUrlPaths[i];
+    if (pageUrl.indexOf(seg) !== -1) {
+      return { isMatch: false, reason: "Belongs to foreign route " + seg + " (page URL: " + pageUrl + ")" };
     }
   }
 
-  // If a product key is specified and is not ai_masterclass, reject
-  if (productKey && productKey !== "ai_masterclass" && productKey !== EXPECTED_PRODUCT_KEY) {
-    return { isMatch: false, reason: "Non-matching product key: " + productKey };
+  // Unambiguous foreign course keywords (never matches "Masterclass 2026" or "Professional")
+  const foreignCourseKeywords = [
+    "ai_filmmaking", "filmmaking", "video generation",
+    "claude",
+    "ai_masterclass2", "ai-masterclass2", "masterclass2", "masterclass 2.0", "advanced masterclass", "advanced_masterclass",
+    "tech tycoon academy", "pre-register", "preregister",
+    "bootcamp",
+    "upscale",
+    "ai_bgm", "ai bgm", "aibgm",
+    "1-on-1 consulting", "1on1"
+  ];
+
+  for (let i = 0; i < foreignCourseKeywords.length; i++) {
+    const k = foreignCourseKeywords[i];
+    if (course.indexOf(k) !== -1) {
+      return { isMatch: false, reason: "Belongs to " + k + " (course: " + course + ")" };
+    }
   }
 
   return { isMatch: true };

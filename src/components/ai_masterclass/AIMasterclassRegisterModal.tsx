@@ -1,16 +1,15 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, Loader2, ShieldCheck, X, Search, MessageSquare, AlertCircle } from "lucide-react";
+import { CheckCircle2, Loader2, ShieldCheck, X, Search, MessageSquare, AlertCircle, Calendar, Building2 } from "lucide-react";
 import { useAIMasterclassRegisterModal } from "./AIMasterclassRegisterModalContext";
 import { RazorpayOptions } from "@/types/razorpay";
 import { getMasterclassDateStrings } from "../../lib/masterclassDateUtils";
 import { countryCodes } from "../../lib/countryCodes";
 import { calculateInclusiveGstBreakdown, isValidGstin, sanitizeTextInput, isAuthorizedTestEmail } from "../../lib/gstUtils";
-import GstPriceBreakdown from "../common/GstPriceBreakdown";
-import antonyImg from "@/assets/antony_full.jpg";
+import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
 
 
-const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec";
+const GOOGLE_SHEET_URL = AI_MASTERCLASS_CONFIG.LINKS.appsScriptUrl;
 
 
 function loadRazorpayScript(): Promise<boolean> {
@@ -286,8 +285,8 @@ const AIMasterclassRegisterModal: React.FC = () => {
                 order_id: result.orderId,
                 amount: finalAmount,
                 currency: "INR",
-                name: "TECH TYCOON DIGITAL SOLUTION LLP",
-                description: `${includePdfMaterial ? "AI Secrets Revealed + Session Material (PDF)" : "AI Secrets Revealed Masterclass"} — ${selectedSlot.timingLabel} on ${selectedSlot.dateString} (${seatsCount} Seats, Incl. 18% GST)`,
+                name: AI_MASTERCLASS_CONFIG.ORGANIZATION_NAME,
+                description: `${includePdfMaterial ? "AI Secrets Revealed + Resource Toolkit" : "AI Secrets Revealed Masterclass"} — ${AI_MASTERCLASS_CONFIG.SCHEDULE.shortLabel} (${seatsCount} Seat${seatsCount > 1 ? "s" : ""}, Incl. 18% GST)`,
                 prefill: {
                     name: safeName,
                     email: safeEmail,
@@ -296,17 +295,17 @@ const AIMasterclassRegisterModal: React.FC = () => {
                 notes: {
                     product_key: "ai_masterclass",
                     course: includePdfMaterial ? "AI Secrets Revealed Masterclass + Session Material (PDF)" : "AI Secrets Revealed Masterclass",
-                                        hasPdfMaterial: includePdfMaterial ? "YES" : "NO",
-                    batch: `Masterclass: ${form.profession} (${form.language})`,
-                    preferredSlot: selectedSlot.fullLabel,
-                    sessionDate: selectedSlot.regularDate,
-                    sessionTime: selectedSlot.timeSlot,
+                    hasPdfMaterial: includePdfMaterial ? "YES" : "NO",
+                    batch: `Masterclass: ${form.profession || "Professional"} (${form.language})`,
+                    preferredSlot: AI_MASTERCLASS_CONFIG.SCHEDULE.fullLabel,
+                    sessionDate: "Tentative Every Friday",
+                    sessionTime: AI_MASTERCLASS_CONFIG.SCHEDULE.timeLabel,
                     gstin: safeGstin || "N/A",
                     company: safeCompany || "N/A",
                     affiliateId: affiliateId || "N/A",
                 },
                 theme: {
-                    color: "#10b981",
+                    color: "#2563eb",
                 },
                 handler: async (response) => {
                     const paymentId = String(response?.razorpay_payment_id || "").trim();
@@ -529,15 +528,29 @@ const AIMasterclassRegisterModal: React.FC = () => {
 
                         <form onSubmit={handleSubmit} className="space-y-3">
                             {/* Live Session Schedule Information Card */}
-                            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs flex items-start gap-2.5">
-                                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                                <div>
-                                    <p className="font-bold text-amber-900">Live Session Schedule: Currently Paused</p>
-                                    <p className="text-[11px] text-amber-800 mt-0.5 leading-relaxed font-medium">
-                                        We are currently not conducting live AI Masterclass sessions. Checkouts and new registrations are temporarily on hold.
-                                    </p>
+                            {AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN ? (
+                                <div className="p-3.5 rounded-xl bg-blue-50/90 border border-blue-200 text-slate-800 text-xs flex items-start gap-2.5">
+                                    <Calendar className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                                    <div>
+                                        <p className="font-bold text-slate-900">
+                                            Live Session Schedule: {AI_MASTERCLASS_CONFIG.SCHEDULE.shortLabel}
+                                        </p>
+                                        <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed font-medium">
+                                            {AI_MASTERCLASS_CONFIG.SCHEDULE.communityNote}
+                                        </p>
+                                    </div>
                                 </div>
-                            </div>
+                            ) : (
+                                <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs flex items-start gap-2.5">
+                                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                                    <div>
+                                        <p className="font-bold text-amber-900">Live Session Schedule: Currently Paused</p>
+                                        <p className="text-[11px] text-amber-800 mt-0.5 leading-relaxed font-medium">
+                                            We are currently not conducting live AI Masterclass sessions. Checkouts and new registrations are temporarily on hold.
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <div className="space-y-1">
                                     <label className="text-[10px] font-bold text-slate-700 uppercase tracking-wider ml-0.5">Full Name</label>
@@ -703,6 +716,41 @@ const AIMasterclassRegisterModal: React.FC = () => {
 
                             
 
+                            {/* Optional Corporate GST Invoice Toggle */}
+                            <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3">
+                                <label className="flex items-center gap-2 cursor-pointer select-none">
+                                    <input
+                                        type="checkbox"
+                                        checked={claimGst}
+                                        onChange={(e) => setClaimGst(e.target.checked)}
+                                        className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                    />
+                                    <Building2 className="w-3.5 h-3.5 text-slate-500" />
+                                    <span className="text-[11px] font-bold text-slate-700">
+                                        Claim GST Business Invoice (Optional)
+                                    </span>
+                                </label>
+                                {claimGst && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5 pt-2.5 border-t border-slate-200/80">
+                                        <input
+                                            type="text"
+                                            value={companyName}
+                                            onChange={(e) => setCompanyName(e.target.value)}
+                                            placeholder="Legal Company Name"
+                                            className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-600 outline-none"
+                                        />
+                                        <input
+                                            type="text"
+                                            value={gstin}
+                                            onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                                            placeholder="15-Digit GSTIN"
+                                            maxLength={15}
+                                            className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono placeholder:text-slate-400 focus:border-blue-600 outline-none uppercase"
+                                        />
+                                    </div>
+                                )}
+                            </div>
+
                             <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg py-1 px-2.5 text-center font-medium">
                                 ⚠️ Note: We do not provide recorded sessions. Live attendance is required.
                             </div>
@@ -720,13 +768,30 @@ const AIMasterclassRegisterModal: React.FC = () => {
                                 </label>
                             </div>
 
-                            <button
-                                type="button"
-                                disabled
-                                className="w-full bg-slate-300 text-slate-500 font-bold text-sm sm:text-base py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed"
-                            >
-                                Admissions Currently Paused
-                            </button>
+                            {AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN ? (
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm sm:text-base py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-600/25 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 cursor-pointer disabled:opacity-70"
+                                >
+                                    {loading ? (
+                                        <>
+                                            <Loader2 className="animate-spin w-4 h-4" />
+                                            <span>Initiating Secure Checkout...</span>
+                                        </>
+                                    ) : (
+                                        `Proceed to Payment — ₹${totalAmount} (Incl. 18% GST)`
+                                    )}
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    disabled
+                                    className="w-full bg-slate-300 text-slate-500 font-bold text-sm sm:text-base py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed"
+                                >
+                                    Admissions Currently Paused
+                                </button>
+                            )}
 
                             <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-500 font-bold uppercase tracking-wider pb-1">
                                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Secured by Razorpay • 256-Bit SSL Encryption

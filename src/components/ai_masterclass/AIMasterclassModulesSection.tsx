@@ -1,6 +1,7 @@
 import React from "react";
 import { Sparkles, Terminal, Briefcase, BookOpen, CheckCircle2, Clock, ArrowRight } from "lucide-react";
 import { useAIMasterclassRegisterModal } from "./AIMasterclassRegisterModalContext";
+import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
 
 const modules = [
     {
@@ -11,14 +12,14 @@ const modules = [
         icon: Sparkles,
         title: "AI Fundamentals & Custom Executive Assistants",
         desc: "Configure ChatGPT and Claude into a specialized 24/7 strategic business advisor aligned with your industry, brand tone, and operational standards.",
-        tools: ["ChatGPT-4o", "Claude 3.5 Sonnet", "Custom Instructions"],
+        tools: ["ChatGPT", "Claude AI", "Custom AI Assistants"],
         deliverable: "A calibrated AI business assistant tailored to your organization's domain.",
         points: [
-            "Executive overview: How Large Language Models process complex business tasks",
+            "Executive overview: How frontier AI models process complex business tasks",
             "Configuring persistent Custom Instructions and organizational memory",
             "Deploying specialized AI personas (Strategy, Copywriting, Client Operations)",
-            "Eliminating AI hallucinations and ensuring reliable, verifiable outputs"
-        ]
+            "Eliminating AI hallucinations and ensuring reliable, verifiable outputs",
+        ],
     },
     {
         id: "module-2",
@@ -34,8 +35,8 @@ const modules = [
             "The 4-part structured prompt architecture for consistent first-pass accuracy",
             "Generating high-authority LinkedIn articles, video scripts, and campaign copy",
             "Drafting persuasive B2B/B2C proposals, outreach sequences, and follow-ups",
-            "Iterative prompt refinement workflows for executive-level quality control"
-        ]
+            "Iterative prompt refinement workflows for executive-level quality control",
+        ],
     },
     {
         id: "module-3",
@@ -45,40 +46,44 @@ const modules = [
         icon: Briefcase,
         title: "End-to-End AI Brand, Media & Presentation Automation",
         desc: "Experience a live end-to-end build of a complete corporate digital presence—from brand identity and collateral to pitch decks and video assets.",
-        tools: ["Canva AI", "Gamma App", "ElevenLabs", "Midjourney"],
+        tools: ["Canva AI", "Gamma App", "ElevenLabs", "AI Video & Visuals"],
         deliverable: "Complete digital brand kit: Identity, Collateral, Pitch Deck & Video Script.",
         points: [
             "Developing brand positioning, corporate naming, and value propositions",
             "Designing professional marketing creatives and social media campaigns",
             "Producing studio-grade AI voiceovers and promotional videos without a studio",
-            "Generating client-ready slide decks and business proposals in under 10 minutes"
-        ]
-    }
+            "Generating client-ready slide decks and business proposals in under 10 minutes",
+        ],
+    },
 ];
 
 const AIMasterclassModulesSection: React.FC = () => {
     const { openRegisterModal } = useAIMasterclassRegisterModal();
+    const isOpen = AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN;
 
     return (
         <section id="modules" className="py-20 sm:py-24 px-4 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/80 relative overflow-hidden">
-            {/* Background ambient lighting */}
+            {/* Ambient accent */}
             <div className="absolute top-1/3 left-10 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
 
             <div className="max-w-6xl mx-auto relative z-10">
                 <div className="text-center mb-16">
                     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white rounded-md text-[11px] font-bold uppercase tracking-widest text-blue-700 border border-slate-200 shadow-2xs mb-4">
                         <BookOpen className="w-3.5 h-3.5 text-blue-600" />
-                        <span>Executive Syllabus & Modules</span>
+                        <span>Executive Syllabus &amp; Modules</span>
                     </div>
                     <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight mb-4">
-                        Structured <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 bg-clip-text text-transparent">3-Hour Live Curriculum</span>
+                        Structured{" "}
+                        <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 bg-clip-text text-transparent">
+                            3-Hour Live Curriculum
+                        </span>
                     </h2>
                     <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-                        Focused on practical implementation. Every module includes live workflow demonstrations, enterprise tools, and downloadable templates.
+                        Focused on practical implementation. Every module includes live workflow demonstrations, modern AI tools, and real business deliverables.
                     </p>
                 </div>
 
-                {/* Modules Grid */}
+                {/* Modules Stack */}
                 <div className="space-y-6 mb-14">
                     {modules.map((m) => (
                         <div
@@ -110,11 +115,14 @@ const AIMasterclassModulesSection: React.FC = () => {
                                     {/* Tools Pill Bar */}
                                     <div className="pt-3 border-t border-slate-100">
                                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
-                                            Frameworks & Tools Covered:
+                                            Frameworks &amp; Tools Covered:
                                         </span>
                                         <div className="flex flex-wrap gap-1.5">
                                             {m.tools.map((t, idx) => (
-                                                <span key={idx} className="text-[11px] font-semibold text-slate-700 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-md">
+                                                <span
+                                                    key={idx}
+                                                    className="text-[11px] font-semibold text-slate-700 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-md"
+                                                >
                                                     {t}
                                                 </span>
                                             ))}
@@ -147,11 +155,9 @@ const AIMasterclassModulesSection: React.FC = () => {
                                         </div>
                                         <div>
                                             <span className="text-[10px] font-bold text-blue-700 uppercase tracking-wider block">
-                                                Executive Outcome & Deliverable:
+                                                Executive Outcome &amp; Deliverable:
                                             </span>
-                                            <span className="text-xs font-bold text-slate-900">
-                                                {m.deliverable}
-                                            </span>
+                                            <span className="text-xs font-bold text-slate-900">{m.deliverable}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -162,13 +168,22 @@ const AIMasterclassModulesSection: React.FC = () => {
 
                 {/* Bottom CTA */}
                 <div className="text-center">
-                    <button
-                        onClick={openRegisterModal}
-                        className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm sm:text-base px-8 py-4 rounded-xl shadow-lg shadow-blue-600/25 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all inline-flex items-center gap-2 cursor-pointer"
-                    >
-                        <span>Enroll in the Full 3-Hour Program — ₹99</span>
-                        <ArrowRight className="w-4 h-4 text-white" />
-                    </button>
+                    {isOpen ? (
+                        <button
+                            onClick={() => openRegisterModal({ includePdfMaterial: false })}
+                            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm sm:text-base px-8 py-4 rounded-xl shadow-lg shadow-blue-600/25 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all inline-flex items-center gap-2 cursor-pointer"
+                        >
+                            <span>Enroll in the Full 3-Hour Program — ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}</span>
+                            <ArrowRight className="w-4 h-4 text-white" />
+                        </button>
+                    ) : (
+                        <button
+                            disabled
+                            className="bg-slate-200 text-slate-500 font-bold text-sm sm:text-base px-8 py-4 rounded-xl cursor-not-allowed inline-flex items-center gap-2"
+                        >
+                            <span>Admissions Paused</span>
+                        </button>
+                    )}
                 </div>
             </div>
         </section>
