@@ -437,7 +437,7 @@ const AIMasterclassRegisterModal: React.FC = () => {
                         }
 
                         // Never place token in URL query params to prevent token leakage in history, logs, or Referer headers
-                        const thankYouUrl = `/thank-you?paymentId=${encodeURIComponent(paymentId)}&orderId=${encodeURIComponent(orderId)}`;
+                        const thankYouUrl = `/thank-you?paymentId=${encodeURIComponent(paymentId)}&orderId=${encodeURIComponent(orderId)}&track=${encodeURIComponent(activeTrack.id)}`;
                         navigate(thankYouUrl, {
                             state: {
                                 paymentId,
@@ -450,6 +450,8 @@ const AIMasterclassRegisterModal: React.FC = () => {
                                 email: safeEmail,
                                 phone: `${form.countryCode}${form.phone.replace(/\D/g, "")}`,
                                 course: trackCourseName,
+                                trackId: activeTrack.id,
+                                whatsappCommunity: activeTrack.whatsappCommunity,
                                 amount: totalAmount,
                                 hasPdfMaterial: includePdfMaterial ? "YES" : "NO"
                             }
@@ -515,13 +517,13 @@ const AIMasterclassRegisterModal: React.FC = () => {
                                 Meeting link &amp; updates will be shared inside the community group.
                             </p>
                             <a
-                                href="https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC"
+                                href={activeTrack.whatsappCommunity}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-xs transition-all cursor-pointer"
                             >
                                 <MessageSquare className="w-4 h-4" />
-                                <span>Join WhatsApp Community Now</span>
+                                <span>Join {activeTrack.shortName} WhatsApp Community</span>
                             </a>
                         </div>
                         <button onClick={handleClose} className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl transition-colors cursor-pointer text-xs">

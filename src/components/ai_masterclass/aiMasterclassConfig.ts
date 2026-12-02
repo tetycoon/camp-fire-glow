@@ -34,6 +34,7 @@ export interface MasterclassTrack {
     scheduleNote: string;
     outcomeHeadline: string;
     description: string;
+    whatsappCommunity: string;
     highlights: string[];
     tools: string[];
     modules: MasterclassTrackModule[];
@@ -54,6 +55,7 @@ export const MASTERCLASS_TRACKS: MasterclassTrack[] = [
         scheduleNote: "Weekly live cohort every Friday evening (5:30 PM – 8:30 PM IST). Joining link & reminders shared in our Official WhatsApp Community.",
         outcomeHeadline: "Save 20+ hours/week across marketing, branding & client acquisition",
         description: "Deploy structured, code-free AI workflows to scale marketing, generate high-converting proposals, build brand assets, and automate client follow-ups.",
+        whatsappCommunity: "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC",
         highlights: [
             "Custom AI Business Advisor calibrated to your brand",
             "Automated marketing copy, ad scripts & client proposals",
@@ -123,6 +125,7 @@ export const MASTERCLASS_TRACKS: MasterclassTrack[] = [
         scheduleNote: "The exact session date and timing for the AI for Working Professionals batch will be announced inside our Official WhatsApp Community after registration.",
         outcomeHeadline: "Cut 10+ hours of weekly office work & stand out as an AI-ready leader",
         description: "Accelerate daily corporate tasks—from executive emails, meeting summaries, and Excel/data insights to management presentations and workflow automation.",
+        whatsappCommunity: "https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N",
         highlights: [
             "Automate reports, executive summaries & meeting minutes",
             "Master AI for Excel formulas, data analysis & presentations",
@@ -192,6 +195,7 @@ export const MASTERCLASS_TRACKS: MasterclassTrack[] = [
         scheduleNote: "The exact session date and timing for the AI for Teachers batch will be announced inside our Official WhatsApp Community after registration.",
         outcomeHeadline: "Prepare engaging lessons, quizzes & teaching materials 5x faster",
         description: "Transform classroom preparation with AI—generate structured lesson plans, bilingual explanations, visual slides, question papers, and personalized worksheets effortlessly.",
+        whatsappCommunity: "https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS",
         highlights: [
             "Generate syllabus-aligned lesson plans & teaching scripts",
             "Create visual classroom slides, diagrams & storytelling aids",
@@ -261,6 +265,7 @@ export const MASTERCLASS_TRACKS: MasterclassTrack[] = [
         scheduleNote: "The exact session date and timing for the AI for Students (Career Guidance with AI) batch will be announced inside our Official WhatsApp Community after registration.",
         outcomeHeadline: "Discover your ideal career path, build job-ready skills & study smarter with AI",
         description: "Use AI as your personal career mentor and study coach—discover high-growth career paths, build ATS-winning resumes, practice mock interviews, and master future-proof AI skills.",
+        whatsappCommunity: "https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k",
         highlights: [
             "Personalized AI Career Mapping based on strengths & interests",
             "ATS-friendly resume, LinkedIn profile & project portfolio builder",

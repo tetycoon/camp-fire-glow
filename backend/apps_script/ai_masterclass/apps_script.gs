@@ -208,8 +208,12 @@ const WHATSAPP_CONFIG = {
   get PHONE_NUMBER_ID() { return getWhatsAppPhoneNumberId(); },
   PHONE_NUMBER: "917010340494", 
   SUPPORT_PHONE: "916379209689",
-  WA_GROUP_LINK: "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC", // AI Secrets Revealed Community Group
-  WA_COMMUNITY_LINK: "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC", // WhatsApp Community
+  WA_GROUP_LINK: "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC", // AI for Business (Default)
+  WA_COMMUNITY_LINK: "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC", // AI for Business
+  WA_GROUP_LINK_BUSINESS: "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC", // 1. Business
+  WA_GROUP_LINK_PROFESSIONALS: "https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N", // 2. Working Professional
+  WA_GROUP_LINK_STUDENTS: "https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k", // 3. Student (Career Guidance with AI)
+  WA_GROUP_LINK_TEACHERS: "https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS", // 4. Teachers
   WA_GROUP_LINK_CLAUDE_ONLINE: "https://chat.whatsapp.com/GgMP8b9Z5HIKn5duwqgnwU", // Claude Online Group
   WA_GROUP_LINK_CLAUDE_OFFLINE: "https://chat.whatsapp.com/DMp2tRRhjwN1fziYujeQhb", // Claude Offline Group
   POSTER_URL: "https://course.techtycoon.in/images/AI_Secrets_Revealed_Banner.png",
@@ -695,29 +699,23 @@ function handleWhatsAppIncoming(body) {
                              textReceived.includes("tech tycoon team");
 
   if (isAiMasterclassMsg) {
-    let sessionDate = "";
-    let sessionTime = "";
-    const match = rawText.match(/on\s+(.+?)\s+at\s+(.+)$/i);
-    if (match) {
-      sessionDate = match[1].trim();
-      sessionTime = match[2].trim();
-    }
-
-    if (!sessionDate || !sessionTime) {
-      sessionDate = "Tentative Every Friday";
-      sessionTime = "Evening 5:30 PM - 8:30 PM IST";
-    }
-
-    // Extract Order ID or Payment ID if present in the message
+    // Extract Order ID if present in the message
     const orderMatch = rawText.match(/(order_[A-Za-z0-9]+)/i);
     const extractedOrderId = orderMatch ? orderMatch[1] : "";
 
+    // Detect selected track from message text (4 tracks: Business, Working Professionals, Teachers, Students)
+    const trackInfo = resolveAiMasterclassTrackInfo(rawText, "", "");
+
+    const scheduleLine = trackInfo.isFixedFriday
+      ? "\uD83D\uDCC5 Schedule: Every Friday Evening (5:30 PM - 8:30 PM IST)"
+      : "\uD83D\uDCC5 Schedule: Upcoming Batch (Confirmed Date & Live Link Announced in WhatsApp Community)";
+
     // Send the official AI Secrets Revealed banner poster
-    sendWhatsAppImage(phone, WHATSAPP_CONFIG.POSTER_URL, "AI Secrets Revealed Masterclass 2026");
+    sendWhatsAppImage(phone, WHATSAPP_CONFIG.POSTER_URL, "AI Secrets Revealed Masterclass — " + trackInfo.trackName);
     
-    let welcomeMsg = "Welcome! \uD83C\uDF89 Your registration is confirmed for the AI Secrets Revealed Live Masterclass.\n\n";
-    welcomeMsg += "\uD83D\uDCC5 Schedule: Tentative Every Friday (5:30 PM - 8:30 PM IST)\n\n";
-    welcomeMsg += "Join our official WhatsApp Community for session links & updates:\n" + WHATSAPP_CONFIG.WA_GROUP_LINK + "\n\n";
+    let welcomeMsg = "Welcome! \uD83C\uDF89 Your registration is confirmed for *AI Secrets Revealed Masterclass (" + trackInfo.trackName + ")*.\n\n";
+    welcomeMsg += scheduleLine + "\n\n";
+    welcomeMsg += "Join your dedicated WhatsApp Community for session links & updates:\n" + trackInfo.whatsappLink + "\n\n";
     welcomeMsg += "Need help? WhatsApp / Call: +91 63792 09689";
     
     sendWhatsAppText(phone, welcomeMsg);
@@ -1271,18 +1269,73 @@ function syncInvoiceWithFunnelsDone(customerName, customerEmail, customerPhone, 
   }
 }
 
-function sendMasterclassEmail(email, name, sessionDate, sessionTime, totalAmount, paymentId, orderId, phone, modeOrLang) {
-  const isClaude = String(modeOrLang || "").toLowerCase().includes("claude") || Number(totalAmount) === 499 || Number(totalAmount) === 899;
+function resolveAiMasterclassTrackInfo(selectedTrack, sessionDate, sessionTime) {
+  const raw = String(selectedTrack || "").trim();
+  const lower = raw.toLowerCase();
+  const dateLower = String(sessionDate || "").toLowerCase();
+
+  if (lower.indexOf("teacher") !== -1) {
+    return {
+      trackName: "AI for Teachers",
+      isFixedFriday: false,
+      whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_TEACHERS,
+      scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in WhatsApp Community",
+      subjectTag: "AI for Teachers (Date Announced Soon)"
+    };
+  }
+  if (lower.indexOf("student") !== -1 || lower.indexOf("career guidance") !== -1) {
+    return {
+      trackName: "AI for Students (Career Guidance with AI)",
+      isFixedFriday: false,
+      whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_STUDENTS,
+      scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in WhatsApp Community",
+      subjectTag: "AI for Students — Career Guidance (Date Announced Soon)"
+    };
+  }
+  if (lower.indexOf("working professional") !== -1) {
+    return {
+      trackName: "AI for Working Professionals",
+      isFixedFriday: false,
+      whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_PROFESSIONALS,
+      scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in WhatsApp Community",
+      subjectTag: "AI for Working Professionals (Date Announced Soon)"
+    };
+  }
+  if (dateLower.indexOf("tba") !== -1 || dateLower.indexOf("announced") !== -1) {
+    return {
+      trackName: raw || "AI Secrets Revealed Masterclass",
+      isFixedFriday: false,
+      whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_BUSINESS,
+      scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in WhatsApp Community",
+      subjectTag: "Upcoming Batch (Date Announced Soon)"
+    };
+  }
+  return {
+    trackName: "AI for Business",
+    isFixedFriday: true,
+    whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_BUSINESS,
+    scheduleText: "Every Friday Evening (5:30 PM – 8:30 PM IST) — Link Shared in WhatsApp Community",
+    subjectTag: "AI for Business — Every Friday Evening"
+  };
+}
+
+function sendMasterclassEmail(email, name, sessionDate, sessionTime, totalAmount, paymentId, orderId, phone, modeOrLang, selectedTrack) {
+  const isClaude = String(modeOrLang || "").toLowerCase().includes("claude");
   const hasChatGptAddon = isClaude && (Number(totalAmount) >= 899 || String(modeOrLang || "").includes("ChatGPT") || String(modeOrLang || "").includes("Hacks"));
   const chatGptDownloadUrl = "https://drive.google.com/uc?export=download&id=1Zu6GYAaZ-x5gb8xjyb3LwCW8q2oiBfCj";
 
   const isUpscaleOffline = (Number(totalAmount) >= 4000) || String(modeOrLang || "").toLowerCase().includes("offline") || String(modeOrLang || "").toLowerCase().includes("chennai");
-  const dateVal = sessionDate || (isUpscaleOffline ? "October 2nd week 2026 (Sunday)" : "Tentative Every Friday");
-  const timeVal = sessionTime || (isUpscaleOffline ? "9:00 AM – 5:30 PM IST" : "Evening 5:30 PM - 8:30 PM IST");
+  const trackInfo = resolveAiMasterclassTrackInfo(selectedTrack, sessionDate, sessionTime);
+  const dateVal = sessionDate || (isUpscaleOffline ? "October 2nd week 2026 (Sunday)" : (trackInfo.isFixedFriday ? "Every Friday Evening" : "Date TBA (Announced in WhatsApp)"));
+  const timeVal = sessionTime || (isUpscaleOffline ? "9:00 AM – 5:30 PM IST" : (trackInfo.isFixedFriday ? "5:30 PM - 8:30 PM IST" : "To Be Announced"));
   const isPdfMaterial = Number(totalAmount) === 499 || String(modeOrLang || "").includes("Material") || String(modeOrLang || "").includes("PDF") || String(modeOrLang || "").includes("PPT");
-  const courseTitle = isUpscaleOffline ? "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)" : (isPdfMaterial ? "AI Secrets Revealed Masterclass + Session Material (PDF)" : "AI Secrets Revealed Masterclass");
-  const fdCourseName = isUpscaleOffline ? "UPSCALE: Offline AI Workshop (Chennai)" : "AI-Secret Revealed";
-  const waGroupLink = isUpscaleOffline ? "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC" : WHATSAPP_CONFIG.WA_GROUP_LINK;
+  const courseTitle = isUpscaleOffline
+    ? "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)"
+    : (isPdfMaterial
+      ? `AI Secrets Revealed (${trackInfo.trackName}) + Resource Toolkit`
+      : `AI Secrets Revealed (${trackInfo.trackName})`);
+  const fdCourseName = isUpscaleOffline ? "UPSCALE: Offline AI Workshop (Chennai)" : `AI-Secret Revealed — ${trackInfo.trackName}`;
+  const waGroupLink = trackInfo.whatsappLink || WHATSAPP_CONFIG.WA_GROUP_LINK;
   const platformText = isUpscaleOffline ? "Vestin Park Hotel, Egmore, Chennai (In-Person)" : "Online Live Classroom (Link will be shared in WhatsApp group)";
   
   // 1. Sync with FunnelsDone Private Integration API & get official Invoice Number
@@ -1313,7 +1366,9 @@ function sendMasterclassEmail(email, name, sessionDate, sessionTime, totalAmount
     return { invoiceNumber: fdInvoiceNo, courseTitle: courseTitle, suppressed: true };
   }
 
-  const subject = isUpscaleOffline ? `🎉 Registration Confirmed & GST Invoice: ${courseTitle} — ${dateVal}` : `🎉 Registration Confirmed & GST Invoice: ${courseTitle} (Tentative Every Friday)`;
+  const subject = isUpscaleOffline
+    ? `🎉 Registration Confirmed & GST Invoice: ${courseTitle} — ${dateVal}`
+    : `🎉 Registration Confirmed & GST Invoice: ${courseTitle} (${trackInfo.subjectTag})`;
   
   const htmlBody = `<!DOCTYPE html>
 <html>
@@ -1366,8 +1421,12 @@ function sendMasterclassEmail(email, name, sessionDate, sessionTime, totalAmount
               </div>` : ''}
               <table width="100%" style="background-color:#f1f5f9;border:1px solid #e2e8f0;border-radius:16px;margin-bottom:32px;">
                 <tr>
+                  <td style="padding:16px 20px;border-bottom:1px solid #e2e8f0;font-size:14px;color:#64748b;">🎯 Selected Track</td>
+                  <td style="padding:16px 20px;border-bottom:1px solid #e2e8f0;font-size:14px;color:#0f172a;font-weight:700;">${trackInfo.trackName}</td>
+                </tr>
+                <tr>
                   <td style="padding:16px 20px;border-bottom:1px solid #e2e8f0;font-size:14px;color:#64748b;">📅 Session Schedule</td>
-                  <td style="padding:16px 20px;border-bottom:1px solid #e2e8f0;font-size:14px;color:#0f172a;font-weight:700;">Tentative Every Friday (5:30 PM – 8:30 PM IST) — Announced in WhatsApp Community</td>
+                  <td style="padding:16px 20px;border-bottom:1px solid #e2e8f0;font-size:14px;color:#0f172a;font-weight:700;">${trackInfo.scheduleText}</td>
                 </tr>
                 <tr>
                   <td style="padding:16px 20px;font-size:14px;color:#64748b;">📍 Platform</td>
@@ -2200,6 +2259,7 @@ function processVerifiedMasterclassPayment(orderId, paymentId, isInternational, 
     const sessionTime = (extraData && extraData.sessionTime) || row[layout.sessionTime] || row[18] || "";
     const phoneClean = row[3] ? row[3].toString().replace(/\D/g, '') : "";
     const modeOrLang = row[5] || (extraData && (extraData.language || extraData.modeOfSession)) || "";
+    const selectedTrack = String(row[4] || (extraData && (extraData.userType || extraData.course)) || "").replace(/^'/, "").trim();
 
     // Partial Failure Recovery: Check if invoice was already created in FunnelsDone / PDF in a previous attempt
     let invRecord = null;
@@ -2213,9 +2273,11 @@ function processVerifiedMasterclassPayment(orderId, paymentId, isInternational, 
     if (!invRecord) {
       let emailResult = { invoiceNumber: null, courseTitle: "AI Secrets Revealed Masterclass" };
       try {
-        emailResult = sendMasterclassEmail(email, name, sessionDate, sessionTime, expectedAmountInr, cleanPaymentId, cleanOrderId, phoneClean, modeOrLang) || emailResult;
+        emailResult = sendMasterclassEmail(email, name, sessionDate, sessionTime, expectedAmountInr, cleanPaymentId, cleanOrderId, phoneClean, modeOrLang, selectedTrack) || emailResult;
         triggerWhatsAppCampaign(name, email, phoneClean);
-        createCalendarInvite(email, name, sessionDate, sessionTime);
+        if (String(sessionDate || "").toLowerCase().indexOf("tba") === -1 && String(sessionDate || "").toLowerCase().indexOf("announced") === -1) {
+          createCalendarInvite(email, name, sessionDate, sessionTime);
+        }
       } catch (err) {
         writeToLogs("EMAIL_OR_WA_ERROR", "Failed email/wa to " + email + ": " + err.message);
       }
@@ -2805,7 +2867,8 @@ function reconcileAiMasterclassRows() {
               writeToLogs("PDF_RECONCILE_WARN", pErr.message);
             }
 
-            const waGroupLink = isUpscaleOffline ? "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC" : WHATSAPP_CONFIG.WA_GROUP_LINK;
+            const recTrackInfo = resolveAiMasterclassTrackInfo(row[4], sessionDate, sessionTime);
+            const waGroupLink = isUpscaleOffline ? WHATSAPP_CONFIG.WA_GROUP_LINK_BUSINESS : recTrackInfo.whatsappLink;
             const platformText = isUpscaleOffline ? "Vestin Park Hotel, Egmore, Chennai (In-Person)" : "Online Live Classroom (Link will be shared in WhatsApp group)";
 
             const subject = `🎉 Registration Confirmed & GST Invoice: ${courseTitle} — ${sessionDate}`;

@@ -127,12 +127,29 @@ const ThankYou = () => {
         .join("\n");
 
     const waChatLink = `https://wa.me/917010340494?text=${encodeURIComponent(prefilledMessage)}`;
-    // Dedicated WhatsApp Community link per campaign
-    // https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC is strictly for AI Masterclass
-    const WA_COMMUNITY_LINK = isClaude 
-        ? "https://chat.whatsapp.com/GgMP8b9Z5HIKn5duwqgnwU" 
+    const trackParam = String(stateData.trackId || searchParams.get("track") || "").toLowerCase();
+    const courseLower = String(course).toLowerCase();
+    const isTeacherTrack = trackParam === "teachers" || courseLower.includes("teacher");
+    const isStudentTrack = trackParam === "students" || courseLower.includes("student") || courseLower.includes("career guidance");
+    const isWorkingProfTrack = trackParam === "professionals" || courseLower.includes("working professional");
+
+    // Dedicated WhatsApp Community link per campaign & AI Masterclass category:
+    // 1. Business -> https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC
+    // 2. Working Professional -> https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N
+    // 3. Student -> https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k
+    // 4. Teachers -> https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS
+    const WA_COMMUNITY_LINK = stateData.whatsappCommunity
+        ? String(stateData.whatsappCommunity)
+        : isClaude
+        ? "https://chat.whatsapp.com/GgMP8b9Z5HIKn5duwqgnwU"
         : isFilmmaking
         ? "https://chat.whatsapp.com/GuJIGDcfIIfDZHlG0MduvM"
+        : isTeacherTrack
+        ? "https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS"
+        : isStudentTrack
+        ? "https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k"
+        : isWorkingProfTrack
+        ? "https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N"
         : "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC";
 
     useEffect(() => {
@@ -266,7 +283,7 @@ const ThankYou = () => {
                         <strong>
                             {isClaude
                                 ? "Every Saturday & Sunday (5:30 PM - 8:30 PM IST)"
-                                : /teacher|student|working professional/i.test(String(course))
+                                : (isTeacherTrack || isStudentTrack || isWorkingProfTrack)
                                 ? "Upcoming Batch — Date Announced in WhatsApp Community"
                                 : "Every Friday Evening (5:30 PM - 8:30 PM IST)"}
                         </strong><br />
