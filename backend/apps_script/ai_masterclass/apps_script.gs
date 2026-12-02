@@ -2983,3 +2983,181 @@ function testSaveLandingLead() {
   const res = saveLandingLead();
   Logger.log("Result: " + JSON.stringify(res));
 }
+
+// ------------------------------------------------------------
+// 11. ONE-CLICK CLEANUP: REMOVE OTHER LANDING PAGE ROWS FROM SHEET1 & LANDING_LEADS
+// ------------------------------------------------------------
+
+/**
+ * Inspects a single spreadsheet row and determines whether it belongs to
+ * another landing page (Claude, Filmmaking, Upscale, Bootcamp, Academy,
+ * AI Masterclass 2.0, AI BGM, Consulting, Professionals, etc.).
+ * Never falsely flags valid AI Masterclass rows (Business, Working Professionals, Teachers, Students).
+ */
+function detectForeignSheetRow(row, pageUrlIdx, batchIdx, extraIndices) {
+  const pageUrlRaw = String((pageUrlIdx >= 0 && row[pageUrlIdx]) || "").trim().toLowerCase();
+  const pagePath = pageUrlRaw.split("?")[0].split("#")[0];
+
+  const foreignUrlPaths = [
+    "/ai_filmmaking", "/ai-filmmaking", "/ai_video_generation", "/ai-video-generation",
+    "/claude_masterclass", "/claude-masterclass", "/claude_resources", "/claude-resources",
+    "/ai_masterclass2", "/ai-masterclass2", "/advanced_masterclass", "/advanced-masterclass",
+    "/academy", "/preregister", "/academy-preregister", "/academy_preregister",
+    "/bootcamp",
+    "/upscale",
+    "/ai_bgm", "/ai-bgm", "/aibgm",
+    "/consulting", "/consultation", "/1on1",
+    "/professionals", "/professional"
+  ];
+
+  for (let i = 0; i < foreignUrlPaths.length; i++) {
+    if (pagePath.indexOf(foreignUrlPaths[i]) !== -1) {
+      return { isForeign: true, reason: "Foreign Page URL: " + foreignUrlPaths[i] };
+    }
+  }
+
+  // Combine batch/course/language/mode columns (excluding user name/email/phone)
+  const parts = [];
+  if (batchIdx >= 0 && row[batchIdx]) parts.push(String(row[batchIdx]));
+  if (Array.isArray(extraIndices)) {
+    for (let j = 0; j < extraIndices.length; j++) {
+      const idx = extraIndices[j];
+      if (idx >= 0 && row[idx]) parts.push(String(row[idx]));
+    }
+  }
+  const combined = parts.join(" | ").toLowerCase();
+
+  const foreignKeywords = [
+    "ai_filmmaking", "filmmaking", "video generation", "logo animation", "avatar creation",
+    "claude", "250+ ultimate claude",
+    "ai_masterclass2", "ai-masterclass2", "masterclass2", "masterclass 2.0", "advanced masterclass", "advanced_masterclass",
+    "tech tycoon academy", "pre-register", "preregister",
+    "bootcamp", "summer bootcamp",
+    "upscale", "offline ai workshop", "vestin park", "in-person workshop",
+    "ai_bgm", "ai bgm", "aibgm",
+    "1-on-1 consulting", "1on1"
+  ];
+
+  for (let i = 0; i < foreignKeywords.length; i++) {
+    if (combined.indexOf(foreignKeywords[i]) !== -1) {
+      return { isForeign: true, reason: "Foreign Course/Batch: " + foreignKeywords[i] };
+    }
+  }
+
+  return { isForeign: false, reason: "" };
+}
+
+/**
+ * Safe dry-run preview: logs all rows in Sheet1 & Landing_Leads that belong
+ * to other landing pages WITHOUT deleting anything yet.
+ */
+function previewForeignLandingPageRows() {
+  return cleanForeignLandingPageRows(true);
+}
+
+/**
+ * ONE-CLICK CLEANUP:
+ * Removes existing rows belonging to other landing pages from Sheet1 and Landing_Leads.
+ * Automatically backs up every removed row into a separate "Removed_Other_Pages_Backup" tab first.
+ *
+ * How to run:
+ * 1. Open Extensions -> Apps Script in your AI Masterclass Google Sheet.
+ * 2. Select "cleanForeignLandingPageRows" from the function dropdown at the top.
+ * 3. Click "Run" (▶) and check the Execution Log.
+ */
+function cleanForeignLandingPageRows(dryRun) {
+  const isDryRun = Boolean(dryRun);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  assertSpreadsheetIsolation(ss);
+
+  const backupTabName = "Removed_Other_Pages_Backup";
+  let backupSheet = null;
+  const ensureBackupSheet = function () {
+    if (isDryRun) return null;
+    if (!backupSheet) {
+      backupSheet = ss.getSheetByName(backupTabName) || ss.insertSheet(backupTabName);
+      if (backupSheet.getLastRow() === 0) {
+        backupSheet.appendRow(["Removed At", "Source Tab", "Reason", "Original Row Data..."]);
+        backupSheet.setFrozenRows(1);
+      }
+    }
+    return backupSheet;
+  };
+
+  const summary = {
+    dryRun: isDryRun,
+    sheet1Scanned: 0,
+    sheet1Removed: 0,
+    landingLeadsScanned: 0,
+    landingLeadsRemoved: 0,
+    samples: []
+  };
+
+  // 1. Clean Sheet1 (Registrations)
+  const regSheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
+  if (regSheet && regSheet.getLastRow() > 1) {
+    const layout = getRegSheetLayout(regSheet);
+    const values = regSheet.getDataRange().getValues();
+    summary.sheet1Scanned = values.length - 1;
+
+    // Iterate bottom-to-top so deleting rows never shifts remaining indices
+    for (let r = values.length - 1; r >= 1; r--) {
+      const row = values[r];
+      const check = detectForeignSheetRow(row, layout.pageUrl, layout.batch, [4, 5, layout.preferredSlot]);
+      if (check.isForeign) {
+        summary.sheet1Removed++;
+        if (summary.samples.length < 25) {
+          summary.samples.push({
+            tab: regSheet.getName(),
+            rowNumber: r + 1,
+            name: String(row[1] || ""),
+            email: String(row[2] || ""),
+            reason: check.reason
+          });
+        }
+        if (!isDryRun) {
+          const bSheet = ensureBackupSheet();
+          if (bSheet) bSheet.appendRow([new Date(), regSheet.getName(), check.reason].concat(row));
+          regSheet.deleteRow(r + 1);
+        }
+      }
+    }
+  }
+
+  // 2. Clean Landing_Leads tab
+  const leadsSheet = ss.getSheetByName(SHEET_NAME_LANDING_LEADS);
+  if (leadsSheet && leadsSheet.getLastRow() > 1) {
+    const leadValues = leadsSheet.getDataRange().getValues();
+    summary.landingLeadsScanned = leadValues.length - 1;
+
+    // LANDING_LEAD_HEADERS: [0:Timestamp, 1:Lead ID, 2:Full Name, 3:Phone, 4:Email, 5:Page URL, 6:UTM Source, 7:UTM Medium, 8:UTM Campaign, ...]
+    for (let r = leadValues.length - 1; r >= 1; r--) {
+      const row = leadValues[r];
+      const check = detectForeignSheetRow(row, 5, 8, []);
+      if (check.isForeign) {
+        summary.landingLeadsRemoved++;
+        if (summary.samples.length < 25) {
+          summary.samples.push({
+            tab: SHEET_NAME_LANDING_LEADS,
+            rowNumber: r + 1,
+            name: String(row[2] || ""),
+            email: String(row[4] || ""),
+            reason: check.reason
+          });
+        }
+        if (!isDryRun) {
+          const bSheet = ensureBackupSheet();
+          if (bSheet) bSheet.appendRow([new Date(), SHEET_NAME_LANDING_LEADS, check.reason].concat(row));
+          leadsSheet.deleteRow(r + 1);
+        }
+      }
+    }
+  }
+
+  if (!isDryRun) {
+    SpreadsheetApp.flush();
+    writeToLogs("FOREIGN_ROWS_CLEANED", JSON.stringify(summary));
+  }
+  Logger.log("Cleanup Summary: " + JSON.stringify(summary, null, 2));
+  return summary;
+}
