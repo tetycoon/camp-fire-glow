@@ -434,8 +434,10 @@ describe("Register Now Meta Lead & Purchase Tracking Suite", () => {
 
     expect(html).toContain("2155724311994078");
     expect(html).toContain("1077721348415196");
+    expect(html).toContain("1471178434042180");
     expect(html).toContain("fbq('init', '2155724311994078')");
     expect(html).toContain("fbq('init', '1077721348415196')");
+    expect(html).toContain("fbq('init', '1471178434042180')");
   });
 
   // 13: UTM parameters and lead attribution retention
