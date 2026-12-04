@@ -54,6 +54,7 @@ import AIBGMPage from "./pages/AIBGMPage";
 import ProfessionalPage from "./pages/ProfessionalPage";
 import ConsultingPage from "./pages/ConsultingPage";
 import AiFilmmakingPage from "./pages/AiFilmmakingPage";
+import AiTeacherPage from "./pages/AiTeacherPage";
 
 const DynamicRootPage = () => {
   const host = typeof window !== "undefined" ? window.location.hostname.toLowerCase() : "";
@@ -137,6 +138,10 @@ const App = () => (
           <Route path="/ai_masterclass/webinar-access" element={<WebinarAccess />} />
           <Route path="/ai_masterclass/:slug" element={<AIMasterclassPage />} />
           <Route path="/ai-masterclass/:slug" element={<AIMasterclassPage />} />
+          <Route path="/ai_teacher" element={<AiTeacherPage />} />
+          <Route path="/ai_teacher/" element={<AiTeacherPage />} />
+          <Route path="/ai-teacher" element={<AiTeacherPage />} />
+          <Route path="/ai-teacher/" element={<AiTeacherPage />} />
           
           <Route path="/advanced_masterclass" element={<AdvancedMasterclassRedirect />} />
           <Route path="/advanced_masterclass/" element={<AdvancedMasterclassRedirect />} />

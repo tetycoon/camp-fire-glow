@@ -56,12 +56,17 @@ function getTrackingAttribution(): Record<string, string> {
 
 const defaultCountry = countryCodes.find(c => c.code === "+91") || countryCodes[0];
 
-const AIMasterclassRegisterModal: React.FC = () => {
+interface AIMasterclassRegisterModalProps {
+    lockedTrackId?: MasterclassTrackId;
+}
+
+const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({ lockedTrackId }) => {
     const navigate = useNavigate();
     const purchaseTrackedRef = useRef(false);
     const leadTrackedRef = useRef(false);
     const { isOpen, initialIncludePdfMaterial, selectedTrackId, setSelectedTrackId, closeRegisterModal } = useAIMasterclassRegisterModal();
-    const activeTrack = getMasterclassTrack(selectedTrackId);
+    const effectiveTrackId = lockedTrackId || selectedTrackId;
+    const activeTrack = getMasterclassTrack(effectiveTrackId);
     const { regularDate, orderedSlots, wednesdaySlot, fridaySlot, sundaySlot, nextSession } = getMasterclassDateStrings();
     const [preferredSlotId, setPreferredSlotId] = useState<"wednesday" | "friday" | "sunday">(nextSession.id);
     const selectedSlot = orderedSlots.find(s => s.id === preferredSlotId) || nextSession;
@@ -202,13 +207,13 @@ const AIMasterclassRegisterModal: React.FC = () => {
 
         const trackScheduleSlot = activeTrack.scheduleFixed
             ? "Every Friday Evening (5:30 PM - 8:30 PM IST)"
-            : "Upcoming Batch (Date Announced in WhatsApp)";
+            : `${activeTrack.scheduleDay} (${activeTrack.scheduleTime})`;
         const trackSessionDate = activeTrack.scheduleFixed
             ? "Every Friday Evening"
-            : "Date TBA (Announced in WhatsApp)";
+            : activeTrack.scheduleDay;
         const trackSessionTime = activeTrack.scheduleFixed
             ? "Evening 5:30 PM - 8:30 PM IST"
-            : "To Be Announced";
+            : activeTrack.scheduleTime;
         const trackCourseName = includePdfMaterial
             ? `AI Secrets Revealed Masterclass (${activeTrack.name}) + Resource Toolkit`
             : `AI Secrets Revealed Masterclass (${activeTrack.name})`;
@@ -549,7 +554,8 @@ const AIMasterclassRegisterModal: React.FC = () => {
                         </div>
 
                         <form onSubmit={handleSubmit} className="space-y-3">
-                            {/* Audience Field / Masterclass Track Selector */}
+                            {/* Audience Field / Masterclass Track Selector (hidden when track is locked for dedicated landing page) */}
+                            {!lockedTrackId && (
                             <div className="space-y-1.5">
                                 <label className="text-[10px] font-bold text-slate-700 uppercase tracking-wider ml-0.5 block">
                                     Select Your Field / Masterclass Track *
@@ -557,7 +563,7 @@ const AIMasterclassRegisterModal: React.FC = () => {
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     {MASTERCLASS_TRACKS.map((track) => {
                                         const Icon = trackIconMap[track.id];
-                                        const selected = selectedTrackId === track.id;
+                                        const selected = effectiveTrackId === track.id;
                                         return (
                                             <button
                                                 key={track.id}
@@ -597,6 +603,7 @@ const AIMasterclassRegisterModal: React.FC = () => {
                                     })}
                                 </div>
                             </div>
+                            )}
 
                             {/* Dynamic Live Session Schedule Information Card */}
                             {AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN ? (
@@ -617,7 +624,7 @@ const AIMasterclassRegisterModal: React.FC = () => {
                                             Live Session Schedule:{" "}
                                             {activeTrack.scheduleFixed
                                                 ? `${activeTrack.scheduleDay} (${activeTrack.scheduleTime})`
-                                                : "Upcoming Batch (Date To Be Announced)"}
+                                                : `${activeTrack.scheduleDay} • ${activeTrack.scheduleTime}`}
                                         </p>
                                         <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed font-medium">
                                             {activeTrack.scheduleNote}

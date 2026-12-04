@@ -26,6 +26,8 @@ const spaRoutes = [
   'college',
   'ai-masterclass',
   'ai_masterclass',
+  'ai_teacher',
+  'ai-teacher',
   'ai_masterclass/webinar',
   'ai_masterclass/watch',
   'ai_masterclass/webinar-watch',
