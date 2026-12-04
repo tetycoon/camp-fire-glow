@@ -28,7 +28,7 @@
   <!-- ============ Fonts: two families only ============ -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" />
 
   <link rel="stylesheet" href="css/styles.css" />
 
@@ -76,6 +76,13 @@
       <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
       <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
       <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></symbol>
+      <symbol id="i-robot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16h5M2 12.5v3M22 12.5v3"/><circle cx="12" cy="3.5" r="1"/></symbol>
+      <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6"/></symbol>
+      <symbol id="i-growth" viewBox="0 0 24 24"><path d="M4 20V14M9.5 20v-8M15 20v-5M20.5 20V9"/><path d="M3.5 10.5L9 6l4 3 7-5.5M16 3.5h4v4"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14c2.7 0 4.5 1.9 4.5 4.8"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z"/></symbol>
+      <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M14 4c3-1.5 6-1 6-1s.5 3-1 6l-6 6-5-5 6-6z"/><path d="M8 10l-4 .5L2.5 13 7 14M14 16l-.5 4-2.5 1.5L10 17M15.5 8.5h.01M5 19c.5-2 1.5-3 3-3.5"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5-13-7.5z"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
       <symbol id="i-flip" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5"/></symbol>
       <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
@@ -134,52 +141,40 @@
                srcset="assets/hero-training-900.jpg 900w, assets/hero-training-1600.jpg 1600w"
                sizes="100vw" width="1600" height="900" fetchpriority="high" decoding="async" alt="" />
         </div>
+        <span class="hero-glow"></span>
       </div>
 
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow hero-anim"><span class="hero-rec" aria-hidden="true"></span> AI Powered Professional Development · For Teachers &amp; Professors</p>
+          <p class="hero-eyebrow hero-anim"><span class="hero-eyebrow-rule" aria-hidden="true"></span>Practical AI Training</p>
 
           <h1 class="hero-title" id="hero-title">
-            <span class="line"><span class="line-inner">Transform the Way You Teach</span></span>
-            <span class="line"><span class="line-inner text-gradient">with AI.</span></span>
+            <span class="line"><span class="line-inner">Teach <span class="hero-hl">Smarter.</span></span></span>
+            <span class="line"><span class="line-inner">Create More with <span class="hero-hl">AI.</span></span></span>
           </h1>
 
-          <p class="hero-sub hero-anim">Upgrade your teaching skills with the power of Artificial Intelligence. Learn how to use AI to create engaging lessons, prepare smart presentations, simplify academic work, and deliver better learning experiences.</p>
+          <p class="hero-sub hero-anim">Learn practical AI skills to transform your teaching and creativity.</p>
 
-          <h2 class="hero-label hero-anim" id="hero-learn">What You Will Learn</h2>
-          <ul class="hero-benefits hero-anim" aria-labelledby="hero-learn">
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> <span><strong>AI-Powered Teaching:</strong> Make everyday teaching smarter and more effective.</span></li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> <span><strong>Smart Lesson Planning:</strong> Create lesson plans and teaching materials in minutes.</span></li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> <span><strong>Presentation Creation:</strong> Build professional presentations with AI.</span></li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> <span><strong>Assessment &amp; Evaluation:</strong> Create quizzes, assignments, and learning activities.</span></li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> <span><strong>Academic Productivity:</strong> Save time and improve your daily professional workflow.</span></li>
+          <ul class="hero-points hero-anim">
+            <li><span class="hero-point-icon"><svg class="icon" aria-hidden="true"><use href="#i-robot"/></svg></span>AI Tools<br />Made Easy</li>
+            <li><span class="hero-point-icon"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg></span>Hands-On<br />Training</li>
+            <li><span class="hero-point-icon"><svg class="icon" aria-hidden="true"><use href="#i-growth"/></svg></span>Grow Your<br />Impact</li>
           </ul>
 
-          <!-- Each package card opens the registration popup with that option selected -->
-          <h2 class="hero-label hero-anim" id="hero-packages">Choose Your Learning Package</h2>
-          <div class="hero-fees hero-anim" role="group" aria-labelledby="hero-packages">
-            <button type="button" class="hero-fee" data-register data-package="class">
-              <span class="hero-fee-tag">Option 1</span>
-              <span class="hero-fee-price">₹299</span>
-              <span class="hero-fee-name">Class Only</span>
-            </button>
-            <button type="button" class="hero-fee hero-fee-featured" data-register data-package="class_doc">
-              <span class="hero-fee-tag">Option 2<span class="hero-fee-rec"> · Recommended</span></span>
-              <span class="hero-fee-price">₹799</span>
-              <span class="hero-fee-name">Class + Recorded Video Access + Practical Learning Document</span>
-            </button>
-          </div>
-
           <div class="hero-ctas hero-anim">
-            <a class="btn btn-primary btn-lg" href="#pricing" data-register>
-              Reserve Your Seat <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            <a class="btn btn-primary btn-lg" href="#pricing">
+              Explore Courses <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
             </a>
-            <a class="btn btn-ghost btn-lg" href="#pricing">
-              Compare Packages
-            </a>
+            <a class="btn btn-ghost btn-lg" href="#demo"><svg class="icon icon-play" aria-hidden="true"><use href="#i-play"/></svg> Watch Demo</a>
           </div>
         </div>
+
+        <ul class="hero-stats hero-anim" aria-label="Why teachers choose us">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span><strong>5K+</strong> Happy Learners</span></li>
+          <li><svg class="icon icon-star" aria-hidden="true"><use href="#i-star"/></svg><span><strong>4.8/5</strong> Course Rating</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg><span><strong>100%</strong> Practical Focus</span></li>
+          <li><svg class="icon icon-shield" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Trusted by</strong> Educators &amp; Professionals</span></li>
+        </ul>
       </div>
     </section>
 
@@ -684,7 +679,21 @@
           <p class="eyebrow">What happens in the session</p>
           <h2 class="section-title" id="session-title" data-title>Five practical steps. <span class="text-gradient">From first prompt to action plan.</span></h2>
           <p class="lead" data-reveal>No theory overload. You try everything yourself, on your own subject.</p>
-          <a class="btn btn-primary" href="#pricing" data-register data-reveal>Reserve My Seat <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          <!-- Teacher avatar stands beside this button. It is decorative, ignores the mouse and never blocks the click.
+               Set ONE source to switch it on (files go in assets/avatar/); with no source it stays hidden and loads nothing:
+                 data-glb   rigged 3D model with clips named idle / tap / point / welcome (Three.js, loaded only when needed)
+                 data-webm  transparent VP9 video (Chrome, Edge, Firefox) + data-mov HEVC-with-alpha video (Safari, iPhone)
+               data-tap-times: seconds when the stick touches the button (the button gives a tiny knock then).
+               data-mirror="true" flips the avatar if your file points to the right instead of the left.
+               Hidden on localhost unless the address ends in ?avatar -->
+          <div class="session-cta">
+            <a class="btn btn-primary" href="#pricing" data-register data-reveal>Reserve My Seat <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            <div class="teacher-avatar" id="teacher-avatar" aria-hidden="true"
+                 data-glb=""
+                 data-webm="" data-mov="" data-webm-hover="" data-mov-hover="" data-poster=""
+                 data-tap-times="" data-tap-times-hover=""
+                 data-mirror="false"></div>
+          </div>
         </div>
 
         <ol class="timeline" id="timeline">
@@ -980,6 +989,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <!-- Three.js for the optional 3D teacher avatar; nothing downloads unless js/avatar.js needs it -->
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
   <script src="js/main.js" defer></script>
+  <script src="js/avatar.js" defer></script>
 </body>
 </html>
