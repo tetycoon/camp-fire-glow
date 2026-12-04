@@ -520,6 +520,7 @@ describe("Register Now Meta Lead & Purchase Tracking Suite", () => {
             lockedTrackId="teachers"
             basePriceOverride={299}
             completePriceOverride={799}
+            hideGst={true}
           />
         </div>
       );
@@ -536,16 +537,20 @@ describe("Register Now Meta Lead & Purchase Tracking Suite", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open Teacher Register Form" }));
     await screen.findByText(/Live Session Schedule/i);
 
-    // Base live pricing is ₹299; toolkit option shows Total ₹799
-    expect(screen.getByRole("button", { name: /Proceed to Payment.*299/i })).toBeTruthy();
+    // Headline & button show ₹299 without GST; toolkit option shows Total ₹799
+    expect(screen.getByText(/Just ₹299$/i)).toBeTruthy();
+    expect(screen.queryByText(/GST/i)).toBeNull();
+    expect(screen.getByRole("button", { name: "Proceed to Payment — ₹299" })).toBeTruthy();
     expect(screen.getByText(/Total ₹799/i)).toBeTruthy();
 
-    // Toggling toolkit switches button to ₹799 and toggling back restores ₹299
+    // Toggling toolkit switches headline & button to ₹799 (still no GST) and toggling back restores ₹299
     const toolkitCheckbox = document.getElementById("pdf-material-opt-in") as HTMLInputElement;
     fireEvent.click(toolkitCheckbox);
-    expect(await screen.findByRole("button", { name: /Proceed to Payment.*799/i })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Proceed to Payment — ₹799" })).toBeTruthy();
+    expect(screen.getByText(/Masterclass \+ Resource Toolkit Pass • Total ₹799$/i)).toBeTruthy();
+    expect(screen.queryByText(/GST/i)).toBeNull();
     fireEvent.click(toolkitCheckbox);
-    expect(await screen.findByRole("button", { name: /Proceed to Payment.*299/i })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Proceed to Payment — ₹299" })).toBeTruthy();
 
     fireEvent.change(screen.getByPlaceholderText(/enter your name/i), { target: { value: "Prof. Meena" } });
     fireEvent.change(screen.getByPlaceholderText(/email@example\.com/i), { target: { value: "meena@college.edu" } });

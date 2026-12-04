@@ -60,12 +60,14 @@ interface AIMasterclassRegisterModalProps {
     lockedTrackId?: MasterclassTrackId;
     basePriceOverride?: number;
     completePriceOverride?: number;
+    hideGst?: boolean;
 }
 
 const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
     lockedTrackId,
     basePriceOverride,
     completePriceOverride,
+    hideGst = false,
 }) => {
     const navigate = useNavigate();
     const purchaseTrackedRef = useRef(false);
@@ -254,8 +256,9 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                     preferredSlot: trackScheduleSlot,
                     hasPdfMaterial: includePdfMaterial ? "YES" : "NO",
                     course: trackCourseName,
-                    baseAmount: isTestEmail ? 1 : (form.countryCode !== "+91" ? totalAmount : baseSessionAmount),
-                    gstAmount: (isTestEmail || form.countryCode !== "+91") ? 0 : gstAmount,
+                    baseAmount: isTestEmail ? 1 : (hideGst || form.countryCode !== "+91" ? totalAmount : baseSessionAmount),
+                    gstAmount: (isTestEmail || hideGst || form.countryCode !== "+91") ? 0 : gstAmount,
+                    noGst: hideGst,
                     amount: isTestEmail ? 1 : totalAmount,
                     sessionDate: trackSessionDate,
                     sessionTime: trackSessionTime,
@@ -327,7 +330,9 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                 amount: finalAmount,
                 currency: "INR",
                 name: AI_MASTERCLASS_CONFIG.ORGANIZATION_NAME,
-                description: `${trackCourseName} — ${activeTrack.scheduleShort} (${seatsCount} Seat${seatsCount > 1 ? "s" : ""}, Incl. 18% GST)`,
+                description: hideGst
+                    ? `${trackCourseName} — ${activeTrack.scheduleShort} (${seatsCount} Seat${seatsCount > 1 ? "s" : ""})`
+                    : `${trackCourseName} — ${activeTrack.scheduleShort} (${seatsCount} Seat${seatsCount > 1 ? "s" : ""}, Incl. 18% GST)`,
                 prefill: {
                     name: safeName,
                     email: safeEmail,
@@ -377,8 +382,9 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                                 preferredSlot: trackScheduleSlot,
                                 sessionDate: trackSessionDate,
                                 sessionTime: trackSessionTime,
-                                baseAmount: isTestEmail ? 1 : (form.countryCode !== "+91" ? totalAmount : baseSessionAmount),
-                                gstAmount: (isTestEmail || form.countryCode !== "+91") ? 0 : gstAmount,
+                                baseAmount: isTestEmail ? 1 : (hideGst || form.countryCode !== "+91" ? totalAmount : baseSessionAmount),
+                                gstAmount: (isTestEmail || hideGst || form.countryCode !== "+91") ? 0 : gstAmount,
+                                noGst: hideGst,
                                 amount: isTestEmail ? 1 : totalAmount,
                                 companyName: safeCompany,
                                 gstin: safeGstin,
@@ -476,6 +482,7 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                                 trackId: activeTrack.id,
                                 whatsappCommunity: activeTrack.whatsappCommunity,
                                 amount: totalAmount,
+                                noGst: hideGst,
                                 hasPdfMaterial: includePdfMaterial ? "YES" : "NO"
                             }
                         });
@@ -560,7 +567,9 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                                 Register <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Now</span>
                             </h2>
                             <p className="text-xs text-slate-500 mt-0.5 font-medium">
-                                {includePdfMaterial ? "Masterclass + Resource Toolkit Pass • Total ₹499 (Incl. 18% GST)" : "3-Hour Live Interactive Masterclass • Just ₹99 (Incl. 18% GST)"}
+                                {includePdfMaterial
+                                    ? `Masterclass + Resource Toolkit Pass • Total ₹${completeTotalPerSeat}${hideGst ? "" : " (Incl. 18% GST)"}`
+                                    : `3-Hour Live Interactive Masterclass • Just ₹${basePricePerSeat}${hideGst ? "" : " (Incl. 18% GST)"}`}
                             </p>
                             {affiliateId && (
                                 <div className="mt-1.5 inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide">
@@ -854,7 +863,9 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                                             <span>Initiating Secure Checkout...</span>
                                         </>
                                     ) : (
-                                        `Proceed to Payment — ₹${totalAmount} (Incl. 18% GST)`
+                                        hideGst
+                                            ? `Proceed to Payment — ₹${totalAmount}`
+                                            : `Proceed to Payment — ₹${totalAmount} (Incl. 18% GST)`
                                     )}
                                 </button>
                             ) : (

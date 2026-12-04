@@ -265,7 +265,7 @@ const AiTeacherHeroContent: React.FC = () => {
 
                                     <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-500 pt-1">
                                         <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                                        <span>Razorpay Verified • Inclusive of 18% GST</span>
+                                        <span>Razorpay Verified • Instant Confirmation</span>
                                     </div>
                                 </div>
                             </div>
@@ -301,6 +301,7 @@ const AiTeacherHeroContent: React.FC = () => {
                 lockedTrackId="teachers"
                 basePriceOverride={AI_TEACHER_PRICING.livePrice}
                 completePriceOverride={AI_TEACHER_PRICING.completePrice}
+                hideGst={true}
             />
         </div>
     );
