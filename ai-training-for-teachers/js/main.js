@@ -550,6 +550,50 @@
      The success view shows only after the server verifies the payment.
      --------------------------------------------------------- */
   function initRegister() {
+    var isAiTeacherEmbed = window.parent !== window && (
+      window.location.search.indexOf('embed=ai_teacher') !== -1 ||
+      (function () {
+        try {
+          var p = window.parent.location.pathname || '';
+          return p.indexOf('ai_teacher') !== -1 || p.indexOf('ai-teacher') !== -1;
+        } catch (err) {
+          return false;
+        }
+      })()
+    );
+
+    if (isAiTeacherEmbed) {
+      window.addEventListener('message', function (ev) {
+        if (ev.origin !== window.location.origin) return;
+        if (ev.data && ev.data.type === 'AI_TEACHER_MODAL_STATE') {
+          if (ev.data.open) {
+            if (lenis) lenis.stop();
+          } else {
+            if (lenis) lenis.start();
+          }
+        }
+      });
+
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-register], #pricing [data-package]');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        var pkg = btn.getAttribute('data-package') || '';
+        var payload = {
+          type: 'OPEN_AI_TEACHER_REGISTER',
+          package: pkg,
+          includePdfMaterial: pkg === 'class_doc'
+        };
+        try {
+          window.parent.postMessage(payload, window.location.origin);
+        } catch (err) {
+          window.parent.postMessage(payload, '*');
+        }
+      }, true);
+      return;
+    }
+
     var modal = $('#reg-modal');
     if (!modal || typeof modal.showModal !== 'function') return;
 
