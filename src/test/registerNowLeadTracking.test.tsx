@@ -8,6 +8,7 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 import AIMasterclassPage from "../components/ai_masterclass/AIMasterclassPage";
 import AIMasterclassRegisterModal from "../components/ai_masterclass/AIMasterclassRegisterModal";
 import { AIMasterclassRegisterModalProvider, useAIMasterclassRegisterModal } from "../components/ai_masterclass/AIMasterclassRegisterModalContext";
+import AiTeacherPage from "../pages/AiTeacherPage";
 import ThankYou from "../pages/ThankYou";
 
 const ROOT_DIR = path.resolve(__dirname, "../..");
@@ -574,5 +575,44 @@ describe("Register Now Meta Lead & Purchase Tracking Suite", () => {
         { eventID: mockLeadId }
       );
     });
+  });
+
+  // 16: /ai_teacher displays /ai-training-for-teachers website and opens unchanged Register Now modal
+  it("Requirement 16: AiTeacherPage embeds /ai-training-for-teachers and opens the unchanged ₹299/₹799 Register Now modal on postMessage", async () => {
+    render(
+      <MemoryRouter>
+        <AiTeacherPage />
+      </MemoryRouter>
+    );
+
+    const iframe = document.querySelector("iframe");
+    expect(iframe).toBeTruthy();
+    expect(iframe?.getAttribute("src")).toBe("/ai-training-for-teachers/index.html?embed=ai_teacher");
+
+    // Simulate clicking "Register for ₹299" inside the embedded page
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: window.location.origin,
+          data: { type: "OPEN_AI_TEACHER_REGISTER", package: "class", includePdfMaterial: false }
+        })
+      );
+    });
+
+    expect(await screen.findByText(/Just ₹299$/i)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Proceed to Payment — ₹299" })).toBeTruthy();
+    expect(screen.queryByText(/GST/i)).toBeNull();
+
+    // Simulate clicking "Register with Recording & Document - ₹799"
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: window.location.origin,
+          data: { type: "OPEN_AI_TEACHER_REGISTER", package: "class_doc", includePdfMaterial: true }
+        })
+      );
+    });
+
+    expect(await screen.findByRole("button", { name: "Proceed to Payment — ₹799" })).toBeTruthy();
   });
 });
