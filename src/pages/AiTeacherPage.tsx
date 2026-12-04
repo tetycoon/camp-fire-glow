@@ -301,7 +301,9 @@ const AiTeacherPage: React.FC = () => {
         document.title = "AI for Teachers & College Professors | TECH TYCOON DIGITAL SOLUTION LLP";
         if (typeof (window as any).fbq === "function") {
             (window as any).fbq("track", "ViewContent", {
-                content_name: "AI for Teachers & College Professors",
+                content_name: "AI Teacher Session",
+                value: AI_MASTERCLASS_CONFIG.PRICING.standardPrice,
+                currency: "INR",
             });
         }
     }, []);

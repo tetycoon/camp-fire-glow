@@ -279,14 +279,22 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
 
                 if (typeof (window as any).fbq === "function") {
                     try {
+                        const isAiTeacherFlow = effectiveTrackId === "teachers";
+                        const leadValue = isTestEmail ? 1 : totalAmount;
                         (window as any).fbq(
                             "track",
                             "Lead",
                             {
-                                content_name: includePdfMaterial
-                                    ? "AI Secrets Revealed Masterclass + Resource Toolkit"
-                                    : "AI Secrets Revealed Masterclass",
-                                content_category: "Masterclass Registration Form"
+                                content_name: isAiTeacherFlow
+                                    ? "AI Teacher Session"
+                                    : (includePdfMaterial
+                                        ? "AI Secrets Revealed Masterclass + Resource Toolkit"
+                                        : "AI Secrets Revealed Masterclass"),
+                                content_category: isAiTeacherFlow
+                                    ? "AI Teacher Session"
+                                    : "Masterclass Registration Form",
+                                value: leadValue,
+                                currency: "INR"
                             },
                             { eventID: leadEventId }
                         );
@@ -404,8 +412,11 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
 
                             // Meta Pixel Purchase
                             if (typeof (window as any).fbq === 'function') {
+                                const isAiTeacherFlow = effectiveTrackId === "teachers";
                                 (window as any).fbq('track', 'Purchase', {
-                                    content_name: includePdfMaterial ? 'AI Secrets Revealed Masterclass + Session Material (PDF)' : 'AI Secrets Revealed Masterclass',
+                                    content_name: isAiTeacherFlow
+                                        ? 'AI Teacher Session'
+                                        : (includePdfMaterial ? 'AI Secrets Revealed Masterclass + Session Material (PDF)' : 'AI Secrets Revealed Masterclass'),
                                     currency: 'INR',
                                     value: actualPaidAmount
                                 }, { eventID: paymentId });

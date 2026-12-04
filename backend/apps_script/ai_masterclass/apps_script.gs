@@ -1,11 +1,19 @@
 /**
  * AI SECRETS REVEALED MASTERCLASS — CENTRAL AUTOMATION SYSTEM
- * Technical logs go to "Logs" | Registrations go to "Sheet1"
+ * Technical logs go to "Logs" | General tracks go to "Sheet1" | AI for Teachers & /ai_teacher go to "ai_teacher"
  */
 
 const SHEET_NAME_REG = "Sheet1";
+const SHEET_NAME_AI_TEACHER = "ai_teacher";
 const SHEET_NAME_LOGS = "Logs";
 const SHEET_NAME_LANDING_LEADS = "Landing_Leads";
+const REG_SHEET_DEFAULT_HEADERS = [
+  "Column1", "Name", "Email", "Phone", "Profession", "Preferred Language",
+  "Amount", "Status", "batch", "sessionDate", "Order ID", "Invoice Number",
+  "FunnelsDone Status", "Whatsapp Clicked", "WhatsApp Sent (Welcome)",
+  "1-Day Reminder Sent", "60-Min Reminder Sent", "30-Min Reminder Sent",
+  "sessionTime", "preferredSlot"
+];
 const LANDING_LEAD_HEADERS = ["Timestamp", "Lead ID", "Full Name", "Phone", "Email", "Page URL", "UTM Source", "UTM Medium", "UTM Campaign", "GCLID", "FBCLID", "User Agent"];
 const EXPECTED_PRODUCT_KEY = "ai_masterclass";
 const CHATGPT_HACKS_DOWNLOAD_URL = "https://drive.google.com/uc?export=download&id=1Zu6GYAaZ-x5gb8xjyb3LwCW8q2oiBfCj";
@@ -323,8 +331,8 @@ function doGet(e) {
 
   if (params.action === 'getVerifiedInvoice') {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
-    return createJsonResponse(getVerifiedInvoiceRecord(sheet, params.paymentId, params.orderId, params.token, params.email || params.phone || params.contact));
+    const sheets = getAllRegistrationSheets(ss, false);
+    return createJsonResponse(getVerifiedInvoiceRecord(sheets, params.paymentId, params.orderId, params.token, params.email || params.phone || params.contact));
   }
 
   if (params.action === 'reconcile') {
@@ -350,35 +358,49 @@ function doGet(e) {
     }
     
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
-    repairMisalignedMasterclassRows(sheet);
-    const layout = getRegSheetLayout(sheet);
-    const values = sheet.getDataRange().getValues();
-    
+    const requestedTab = String(params.sheet || "").trim();
+    let targetSheets = getAllRegistrationSheets(ss, false);
+    if (requestedTab === SHEET_NAME_AI_TEACHER) {
+      const tSheet = ss.getSheetByName(SHEET_NAME_AI_TEACHER);
+      targetSheets = tSheet ? [tSheet] : [];
+    } else if (requestedTab === SHEET_NAME_REG) {
+      const mSheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
+      targetSheets = mSheet ? [mSheet] : [];
+    }
+
     const list = [];
-    for (let i = 1; i < values.length; i++) {
-      const row = values[i];
-      list.push({
-        timestamp: row[0] instanceof Date ? row[0].toISOString() : row[0],
-        name: row[1],
-        email: row[2],
-        phone: row[3],
-        profession: row[4],
-        language: row[5],
-        amount: row[6],
-        status: row[layout.status],
-        orderId: row[layout.orderId],
-        paymentId: row[layout.paymentId],
-        emailStatus: row[layout.emailStatus],
-        whatsappClicked: row[layout.whatsappClicked],
-        reminder24h: row[layout.reminder24h],
-        reminder2h: row[layout.reminder2h],
-        reminder15m: row[layout.reminder15m],
-        pageUrl: row[layout.pageUrl],
-        batch: row[layout.batch],
-        sessionDate: row[layout.sessionDate],
-        sessionTime: row[layout.sessionTime]
-      });
+    for (let sIdx = 0; sIdx < targetSheets.length; sIdx++) {
+      const sheet = targetSheets[sIdx];
+      repairMisalignedMasterclassRows(sheet);
+      const layout = getRegSheetLayout(sheet);
+      const values = sheet.getDataRange().getValues();
+      const sheetName = typeof sheet.getName === "function" ? sheet.getName() : SHEET_NAME_REG;
+      
+      for (let i = 1; i < values.length; i++) {
+        const row = values[i];
+        list.push({
+          sheetName: sheetName,
+          timestamp: row[0] instanceof Date ? row[0].toISOString() : row[0],
+          name: row[1],
+          email: row[2],
+          phone: row[3],
+          profession: row[4],
+          language: row[5],
+          amount: row[6],
+          status: row[layout.status],
+          orderId: row[layout.orderId],
+          paymentId: row[layout.paymentId],
+          emailStatus: row[layout.emailStatus],
+          whatsappClicked: row[layout.whatsappClicked],
+          reminder24h: row[layout.reminder24h],
+          reminder2h: row[layout.reminder2h],
+          reminder15m: row[layout.reminder15m],
+          pageUrl: row[layout.pageUrl],
+          batch: row[layout.batch],
+          sessionDate: row[layout.sessionDate],
+          sessionTime: row[layout.sessionTime]
+        });
+      }
     }
     
     list.reverse();
@@ -465,6 +487,99 @@ function isAiMasterclassPayload(data, paymentEntity) {
   return { isMatch: true };
 }
 
+function isAiTeacherRegistration(data, paymentEntity) {
+  const notes = (paymentEntity && paymentEntity.notes) || (data && data.notes) || {};
+  const trackId = String(
+    (data && (data.trackId || data.track_id || data.category)) ||
+    notes.trackId || notes.track_id || ""
+  ).trim().toLowerCase();
+
+  if (
+    trackId === "teachers" ||
+    trackId === "teacher" ||
+    trackId === "ai_teacher" ||
+    trackId === "ai-teacher"
+  ) {
+    return true;
+  }
+
+  const pageUrl = String(
+    (data && (data.pageUrl || data.page_url)) ||
+    notes.page_url || notes.pageUrl || ""
+  ).trim().toLowerCase();
+  const pagePath = pageUrl.split("?")[0].split("#")[0];
+  if (pagePath.indexOf("/ai_teacher") !== -1 || pagePath.indexOf("/ai-teacher") !== -1) {
+    return true;
+  }
+
+  const combined = [
+    data && data.userType,
+    data && data.profession,
+    data && data.track,
+    data && data.course,
+    data && data.batch,
+    notes.track,
+    notes.course,
+    notes.batch,
+    paymentEntity && paymentEntity.description
+  ].join(" | ").toLowerCase();
+
+  if (
+    combined.indexOf("ai for teacher") !== -1 ||
+    combined.indexOf("ai_teacher") !== -1 ||
+    combined.indexOf("ai-teacher") !== -1 ||
+    combined.indexOf("teachers & college professors") !== -1 ||
+    combined.indexOf("teacher") !== -1 ||
+    combined.indexOf("professor") !== -1
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+function getOrCreateAiTeacherSheet(ss) {
+  if (!ss) return null;
+  let sheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_TEACHER) : null;
+  if (!sheet && typeof ss.insertSheet === "function") {
+    sheet = ss.insertSheet(SHEET_NAME_AI_TEACHER);
+  }
+  if (sheet && typeof sheet.getLastRow === "function" && sheet.getLastRow() === 0 && typeof sheet.appendRow === "function") {
+    sheet.appendRow(REG_SHEET_DEFAULT_HEADERS);
+    if (typeof sheet.setFrozenRows === "function") {
+      sheet.setFrozenRows(1);
+    }
+  }
+  return sheet;
+}
+
+function getRegistrationTargetSheet(ss, data, paymentEntity) {
+  if (isAiTeacherRegistration(data, paymentEntity)) {
+    const teacherSheet = getOrCreateAiTeacherSheet(ss);
+    if (teacherSheet) return teacherSheet;
+  }
+  return (typeof ss.getSheetByName === "function" && ss.getSheetByName(SHEET_NAME_REG)) || (typeof ss.getSheets === "function" ? ss.getSheets()[0] : null);
+}
+
+function getAllRegistrationSheets(ss, preferTeacherFirst) {
+  if (!ss) return [];
+  const mainSheet = (typeof ss.getSheetByName === "function" && ss.getSheetByName(SHEET_NAME_REG)) || (typeof ss.getSheets === "function" ? ss.getSheets()[0] : null);
+  const teacherSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_TEACHER) : null;
+  const ordered = preferTeacherFirst ? [teacherSheet, mainSheet] : [mainSheet, teacherSheet];
+  const result = [];
+  const seenNames = {};
+  for (let i = 0; i < ordered.length; i++) {
+    const s = ordered[i];
+    if (!s) continue;
+    const name = typeof s.getName === "function" ? s.getName() : ("sheet_" + i);
+    if (!seenNames[name]) {
+      seenNames[name] = true;
+      result.push(s);
+    }
+  }
+  return result;
+}
+
 function doPost(e) {
   const rawData = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
   writeToLogs("RAW_WEBHOOK", rawData.substring(0, 500));
@@ -485,8 +600,8 @@ function doPost(e) {
 
     if (body.action === "getVerifiedInvoice") {
       const ss = SpreadsheetApp.getActiveSpreadsheet();
-      const sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
-      return createJsonResponse(getVerifiedInvoiceRecord(sheet, body.paymentId, body.orderId, body.token, body.email || body.phone || body.contact));
+      const sheets = getAllRegistrationSheets(ss, false);
+      return createJsonResponse(getVerifiedInvoiceRecord(sheets, body.paymentId, body.orderId, body.token, body.email || body.phone || body.contact));
     }
 
     if (body.action === "reconcile") {
@@ -713,7 +828,9 @@ function handleWhatsAppIncoming(body) {
 
     const scheduleLine = trackInfo.isFixedFriday
       ? "\uD83D\uDCC5 Schedule: Every Friday Evening (5:30 PM - 8:30 PM IST)"
-      : "\uD83D\uDCC5 Schedule: Upcoming Batch (Confirmed Date & Live Link Announced in WhatsApp Community)";
+      : (trackInfo.trackName === "AI for Teachers"
+        ? "\uD83D\uDCC5 Schedule: Date To Be Announced • 5:30 PM – 8:30 PM IST (Confirmed Date & Live Link Announced in WhatsApp Community)"
+        : "\uD83D\uDCC5 Schedule: Upcoming Batch (Confirmed Date & Live Link Announced in WhatsApp Community)");
 
     // Send the official AI Secrets Revealed banner poster
     sendWhatsAppImage(phone, WHATSAPP_CONFIG.POSTER_URL, "AI Secrets Revealed Masterclass — " + trackInfo.trackName);
@@ -1279,13 +1396,13 @@ function resolveAiMasterclassTrackInfo(selectedTrack, sessionDate, sessionTime) 
   const lower = raw.toLowerCase();
   const dateLower = String(sessionDate || "").toLowerCase();
 
-  if (lower.indexOf("teacher") !== -1) {
+  if (lower.indexOf("teacher") !== -1 || lower.indexOf("professor") !== -1) {
     return {
       trackName: "AI for Teachers",
       isFixedFriday: false,
       whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_TEACHERS,
-      scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in WhatsApp Community",
-      subjectTag: "AI for Teachers (Date Announced Soon)"
+      scheduleText: "Session Date: To Be Announced • Timing: 5:30 PM – 8:30 PM IST (Confirmed Date & Live Link Announced in Teachers WhatsApp Community)",
+      subjectTag: "AI for Teachers (5:30 PM – 8:30 PM IST)"
     };
   }
   if (lower.indexOf("student") !== -1 || lower.indexOf("career guidance") !== -1) {
@@ -1718,30 +1835,35 @@ function getVerifiedInvoiceRecord(sheet, paymentId, orderId, token, userContact)
   } catch (e) {}
 
   if (!invRecord && sheet) {
-    const layout = getRegSheetLayout(sheet);
-    const rows = sheet.getDataRange().getValues();
-    for (let i = rows.length - 1; i >= 1; i--) {
-      const rowOrdId = String(rows[i][layout.orderId] || rows[i][8] || "").trim();
-      const rowPayId = String(rows[i][layout.paymentId] || rows[i][9] || "").trim().replace(/^'/, "");
-      const rowStatus = String(rows[i][layout.status] || rows[i][7] || "").trim();
-      if (rowOrdId === cleanOrdId && rowPayId === cleanPayId && (rowStatus === "✅ PAID" || rowStatus.indexOf("✅") !== -1)) {
-        const amt = Number(rows[i][6]) || 117;
-        const courseTitle = amt >= 4000 ? "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)" : "AI Secrets Revealed Masterclass";
-        invRecord = {
-          verified: false,
-          status: "UNCERTAIN_INVOICE_PENDING",
-          paymentId: cleanPayId,
-          orderId: cleanOrdId,
-          invoiceNumber: null,
-          needsReconciliation: true,
-          invoiceDate: Utilities.formatDate(new Date(), "Asia/Kolkata", "dd MMM yyyy"),
-          customerName: String(rows[i][1] || "Learner").replace(/^'/, ""),
-          customerEmail: String(rows[i][2] || "").replace(/^'/, ""),
-          customerPhone: String(rows[i][3] || "").replace(/^'/, ""),
-          courseName: courseTitle,
-          totalAmountPaid: amt
-        };
-        break;
+    const sheetsToScan = Array.isArray(sheet) ? sheet : [sheet];
+    for (let sIdx = 0; sIdx < sheetsToScan.length && !invRecord; sIdx++) {
+      const scanSheet = sheetsToScan[sIdx];
+      if (!scanSheet || typeof scanSheet.getDataRange !== "function") continue;
+      const layout = getRegSheetLayout(scanSheet);
+      const rows = scanSheet.getDataRange().getValues();
+      for (let i = rows.length - 1; i >= 1; i--) {
+        const rowOrdId = String(rows[i][layout.orderId] || rows[i][8] || "").trim();
+        const rowPayId = String(rows[i][layout.paymentId] || rows[i][9] || "").trim().replace(/^'/, "");
+        const rowStatus = String(rows[i][layout.status] || rows[i][7] || "").trim();
+        if (rowOrdId === cleanOrdId && rowPayId === cleanPayId && (rowStatus === "✅ PAID" || rowStatus.indexOf("✅") !== -1)) {
+          const amt = Number(rows[i][6]) || 117;
+          const courseTitle = amt >= 4000 ? "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)" : "AI Secrets Revealed Masterclass";
+          invRecord = {
+            verified: false,
+            status: "UNCERTAIN_INVOICE_PENDING",
+            paymentId: cleanPayId,
+            orderId: cleanOrdId,
+            invoiceNumber: null,
+            needsReconciliation: true,
+            invoiceDate: Utilities.formatDate(new Date(), "Asia/Kolkata", "dd MMM yyyy"),
+            customerName: String(rows[i][1] || "Learner").replace(/^'/, ""),
+            customerEmail: String(rows[i][2] || "").replace(/^'/, ""),
+            customerPhone: String(rows[i][3] || "").replace(/^'/, ""),
+            courseName: courseTitle,
+            totalAmountPaid: amt
+          };
+          break;
+        }
       }
     }
   }
@@ -1797,6 +1919,8 @@ function createRazorpayOrder(data) {
       notes: {
         product_key: "ai_masterclass",
         track: trackInfo.trackName,
+        track_id: data.trackId || (isAiTeacherRegistration(data, null) ? "teachers" : ""),
+        page_url: String(data.pageUrl || "").substring(0, 250),
         course: courseName,
         has_pdf_material: isPdfMaterial ? "YES" : "NO",
         base_amount: data.baseAmount || (isPdfMaterial ? 422.88 : 83.90),
@@ -1942,7 +2066,9 @@ function saveToSheet(data, orderId) {
     return;
   }
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
+  assertSpreadsheetIsolation(ss);
+  const isTeacher = isAiTeacherRegistration(data, null);
+  let sheet = getRegistrationTargetSheet(ss, data, null);
   repairMisalignedMasterclassRows(sheet);
   const layout = getRegSheetLayout(sheet);
   const validAmount = validateMasterclassAmount(data);
@@ -1951,12 +2077,12 @@ function saveToSheet(data, orderId) {
     name: sanitizeCell(data.name),
     email: sanitizeCell(data.email),
     phone: "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""),
-    profession: sanitizeCell(data.userType || "Professional"),
+    profession: sanitizeCell(data.userType || (isTeacher ? "AI for Teachers" : "Professional")),
     language: sanitizeCell(data.modeOfSession || data.language || "Online Session (Live)"),
     amount: validAmount,
     status: "INITIATED",
-    batch: sanitizeCell(data.batch || ""),
-    sessionDate: sanitizeCell(data.sessionDate || ""),
+    batch: sanitizeCell(data.batch || (isTeacher ? "AI for Teachers (Live Online)" : "")),
+    sessionDate: sanitizeCell(data.sessionDate || (isTeacher ? "To Be Announced" : "")),
     orderId: orderId,
     paymentId: "",
     emailStatus: "WAITING",
@@ -1965,8 +2091,8 @@ function saveToSheet(data, orderId) {
     reminder2h: "NO",
     reminder15m: "NO",
     pageUrl: sanitizeCell(data.pageUrl || ""),
-    sessionTime: sanitizeCell(data.sessionTime || ""),
-    preferredSlot: sanitizeCell(data.preferredSlot || "")
+    sessionTime: sanitizeCell(data.sessionTime || (isTeacher ? "5:30 PM – 8:30 PM IST" : "")),
+    preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : ""))
   }));
 }
 
@@ -2157,44 +2283,60 @@ function processVerifiedMasterclassPayment(orderId, paymentId, isInternational, 
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     assertSpreadsheetIsolation(ss);
-    const sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
-    repairMisalignedMasterclassRows(sheet);
-    const layout = getRegSheetLayout(sheet);
-    let rows = sheet.getDataRange().getValues();
+    const preferTeacherFirst = isAiTeacherRegistration(extraData, null);
+    const candidateSheets = getAllRegistrationSheets(ss, preferTeacherFirst);
 
+    let sheet = null;
+    let layout = null;
+    let rows = null;
     let targetRowIndex = -1;
-    for (let i = 1; i < rows.length; i++) {
-      const rowPayId = String(rows[i][layout.paymentId] || rows[i][9] || "").trim().replace(/^'/, "");
-      const rowStatus = String(rows[i][layout.status] || rows[i][7] || "").trim();
-      if (rowPayId && rowPayId === cleanPaymentId) {
-        if (rowStatus === "✅ PAID" || rowStatus.indexOf("PAID") !== -1 || rowStatus.indexOf("TEST_VERIFIED") !== -1) {
-          const existingInv = props ? props.getProperty("VERIFIED_INV_" + cleanPaymentId) : null;
-          const parsedInv = existingInv ? JSON.parse(existingInv) : null;
-          const invoiceToken = issueInvoiceToken(cleanPaymentId, cleanOrderId);
-          return {
-            success: true,
-            alreadyProcessed: true,
-            paymentId: cleanPaymentId,
-            orderId: cleanOrderId,
-            invoiceNumber: parsedInv ? parsedInv.invoiceNumber : null,
-            invoiceToken: invoiceToken,
-            invoice: parsedInv
-          };
-        } else {
-          // Found matching row with payment ID that was stuck (e.g. in reconciliation)
+
+    for (let sIdx = 0; sIdx < candidateSheets.length; sIdx++) {
+      const currentSheet = candidateSheets[sIdx];
+      repairMisalignedMasterclassRows(currentSheet);
+      const currentLayout = getRegSheetLayout(currentSheet);
+      const currentRows = currentSheet.getDataRange().getValues();
+
+      for (let i = 1; i < currentRows.length; i++) {
+        const rowPayId = String(currentRows[i][currentLayout.paymentId] || currentRows[i][9] || "").trim().replace(/^'/, "");
+        const rowStatus = String(currentRows[i][currentLayout.status] || currentRows[i][7] || "").trim();
+        if (rowPayId && rowPayId === cleanPaymentId) {
+          if (rowStatus === "✅ PAID" || rowStatus.indexOf("PAID") !== -1 || rowStatus.indexOf("TEST_VERIFIED") !== -1) {
+            const existingInv = props ? props.getProperty("VERIFIED_INV_" + cleanPaymentId) : null;
+            const parsedInv = existingInv ? JSON.parse(existingInv) : null;
+            const invoiceToken = issueInvoiceToken(cleanPaymentId, cleanOrderId);
+            return {
+              success: true,
+              alreadyProcessed: true,
+              paymentId: cleanPaymentId,
+              orderId: cleanOrderId,
+              invoiceNumber: parsedInv ? parsedInv.invoiceNumber : null,
+              invoiceToken: invoiceToken,
+              invoice: parsedInv
+            };
+          } else {
+            // Found matching row with payment ID that was stuck (e.g. in reconciliation)
+            sheet = currentSheet;
+            layout = currentLayout;
+            rows = currentRows;
+            targetRowIndex = i;
+            break;
+          }
+        }
+        if (String(currentRows[i][currentLayout.orderId] || currentRows[i][8] || "").trim() === cleanOrderId) {
+          sheet = currentSheet;
+          layout = currentLayout;
+          rows = currentRows;
           targetRowIndex = i;
-          break;
         }
       }
-      if (String(rows[i][layout.orderId] || rows[i][8] || "").trim() === cleanOrderId) {
-        targetRowIndex = i;
-      }
+      if (targetRowIndex !== -1) break;
     }
 
     // STRICT SHEET ISOLATION: Never auto-create or match by email alone for unknown Order IDs.
-    // Prevents orders from other Google Sheets / Razorpay products from mingling into this sheet.
-    if (targetRowIndex === -1) {
-      writeToLogs("ISOLATION_ORDER_NOT_FOUND", "Ignored payment for order " + cleanOrderId + " (not registered in AI Masterclass Sheet1).");
+    // Prevents orders from other Google Sheets / Razorpay products from mingling into Sheet1 or ai_teacher.
+    if (targetRowIndex === -1 || !sheet) {
+      writeToLogs("ISOLATION_ORDER_NOT_FOUND", "Ignored payment for order " + cleanOrderId + " (not registered in AI Masterclass Sheet1 or ai_teacher).");
       return {
         success: false,
         ignored: true,
@@ -2236,7 +2378,8 @@ function processVerifiedMasterclassPayment(orderId, paymentId, isInternational, 
     const sessionTime = (extraData && extraData.sessionTime) || row[layout.sessionTime] || row[18] || "";
     const phoneClean = row[3] ? row[3].toString().replace(/\D/g, '') : "";
     const modeOrLang = row[5] || (extraData && (extraData.language || extraData.modeOfSession)) || "";
-    const selectedTrack = String(row[4] || (extraData && (extraData.userType || extraData.course)) || "").replace(/^'/, "").trim();
+    const isTeacherTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_TEACHER;
+    const selectedTrack = String(row[4] || (extraData && (extraData.userType || extraData.course)) || (isTeacherTab ? "AI for Teachers" : "")).replace(/^'/, "").trim();
 
     // Partial Failure Recovery: Check if invoice was already created in FunnelsDone / PDF in a previous attempt
     let invRecord = null;
@@ -2503,7 +2646,7 @@ function updatePaymentStatusFromWebhook(orderId, paymentId, email, proxySignatur
     }
   }
 
-  const result = processVerifiedMasterclassPayment(cleanOrderId, cleanPaymentId, undefined, undefined, { email: email });
+  const result = processVerifiedMasterclassPayment(cleanOrderId, cleanPaymentId, undefined, undefined, { email: email, notes: (paymentEntity && paymentEntity.notes) || {} });
 
   // 5. Mark event processed ONLY after successful execution without uncertain invoice
   if (props && cleanEventId && result && result.success !== false && result.uncertainInvoice !== true) {
@@ -2610,16 +2753,19 @@ function createJsonResponse(data) {
 function markWhatsappChatted(orderId, phone) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
-    const layout = getRegSheetLayout(sheet);
-    const data = sheet.getDataRange().getValues();
+    const sheets = getAllRegistrationSheets(ss, true);
     const cleanPhone = phone ? String(phone).replace(/\D/g, '').slice(-10) : "";
-    for (let i = 1; i < data.length; i++) {
-      const rowOrder = String(data[i][layout.orderId] || data[i][8] || "").trim();
-      const rowPhone = String(data[i][layout.phone] || data[i][3] || "").replace(/\D/g, '').slice(-10);
-      if ((orderId && rowOrder === orderId) || (cleanPhone && rowPhone && rowPhone === cleanPhone)) {
-        sheet.getRange(i + 1, layout.whatsappClicked + 1).setValue("CHATTED ✅");
-        break;
+    for (let sIdx = 0; sIdx < sheets.length; sIdx++) {
+      const sheet = sheets[sIdx];
+      const layout = getRegSheetLayout(sheet);
+      const data = sheet.getDataRange().getValues();
+      for (let i = data.length - 1; i >= 1; i--) {
+        const rowOrder = String(data[i][layout.orderId] || data[i][8] || "").trim();
+        const rowPhone = String(data[i][layout.phone] || data[i][3] || "").replace(/\D/g, '').slice(-10);
+        if ((orderId && rowOrder === orderId) || (cleanPhone && rowPhone && rowPhone === cleanPhone)) {
+          sheet.getRange(i + 1, layout.whatsappClicked + 1).setValue("CHATTED ✅");
+          return;
+        }
       }
     }
   } catch (e) {
@@ -2629,13 +2775,16 @@ function markWhatsappChatted(orderId, phone) {
 
 function markWhatsappClicked(orderId) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
-  const layout = getRegSheetLayout(sheet);
-  const data = sheet.getDataRange().getValues();
-  for (let i = 1; i < data.length; i++) {
-    if (data[i][layout.orderId] === orderId || data[i][8] === orderId) {
-      sheet.getRange(i + 1, layout.whatsappClicked + 1).setValue("CHATTED ✅");
-      break;
+  const sheets = getAllRegistrationSheets(ss, true);
+  for (let sIdx = 0; sIdx < sheets.length; sIdx++) {
+    const sheet = sheets[sIdx];
+    const layout = getRegSheetLayout(sheet);
+    const data = sheet.getDataRange().getValues();
+    for (let i = data.length - 1; i >= 1; i--) {
+      if (data[i][layout.orderId] === orderId || data[i][8] === orderId) {
+        sheet.getRange(i + 1, layout.whatsappClicked + 1).setValue("CHATTED ✅");
+        return;
+      }
     }
   }
 }
@@ -2798,58 +2947,73 @@ function checkAndSendReminders() {
 function reconcileAiMasterclassRows() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   assertSpreadsheetIsolation(ss);
-  const sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
-  repairMisalignedMasterclassRows(sheet);
-  const layout = getRegSheetLayout(sheet);
-  const rows = sheet.getDataRange().getValues();
+  const regSheets = getAllRegistrationSheets(ss, false);
   const props = PropertiesService.getScriptProperties();
   let resolvedCount = 0;
 
-  for (let i = 1; i < rows.length; i++) {
-    const row = rows[i];
-    const status = String(row[layout.status] || row[7] || "").trim();
-    const orderId = String(row[layout.orderId] || row[8] || "").trim();
-    const payId = String(row[layout.paymentId] || row[9] || "").trim().replace(/^'/, "");
-    const emailStatus = String(row[layout.emailStatus] || row[10] || "").trim();
+  for (let sIdx = 0; sIdx < regSheets.length; sIdx++) {
+    const sheet = regSheets[sIdx];
+    const isTeacherTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_TEACHER;
+    repairMisalignedMasterclassRows(sheet);
+    const layout = getRegSheetLayout(sheet);
+    const rows = sheet.getDataRange().getValues();
 
-    const isStuck = status === "PENDING_RECONCILIATION" || 
-                    status === "RECONCILIATION" || 
-                    (payId.startsWith("pay_") && status !== "✅ PAID" && !status.includes("TEST_VERIFIED")) ||
-                    (status === "✅ PAID" && (emailStatus === "WAITING_INVOICE" || emailStatus === "WAITING"));
+    for (let i = 1; i < rows.length; i++) {
+      const row = rows[i];
+      const status = String(row[layout.status] || row[7] || "").trim();
+      const orderId = String(row[layout.orderId] || row[8] || "").trim();
+      const payId = String(row[layout.paymentId] || row[9] || "").trim().replace(/^'/, "");
+      const emailStatus = String(row[layout.emailStatus] || row[10] || "").trim();
 
-    if (isStuck && payId.startsWith("pay_")) {
-      const name = String(row[1] || "Learner").replace(/^'/, "");
-      const email = String(row[2] || "").replace(/^'/, "");
-      const phoneClean = row[3] ? row[3].toString().replace(/\D/g, '') : "";
-      const expectedAmountInr = Number(row[6]) || 117;
-      const isTestTx = isAuthorizedLiveTest(email, expectedAmountInr);
-      const isUpscaleOffline = (expectedAmountInr >= 4000) || String(row[5] || "").toLowerCase().includes("offline") || String(row[5] || "").toLowerCase().includes("chennai");
-      const defaultTime = getUpcomingWebinarTime();
-      const sessionDate = row[layout.sessionDate] || row[17] || (isUpscaleOffline ? "October 2nd week 2026 (Sunday)" : defaultTime.toDateString());
-      const sessionTime = row[layout.sessionTime] || row[18] || (isUpscaleOffline ? "9:00 AM – 5:30 PM IST" : "6:00 PM IST");
-      const courseTitle = isUpscaleOffline ? "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)" : "AI Secrets Revealed Masterclass";
+      const isStuck = status === "PENDING_RECONCILIATION" || 
+                      status === "RECONCILIATION" || 
+                      (payId.startsWith("pay_") && status !== "✅ PAID" && !status.includes("TEST_VERIFIED")) ||
+                      (status === "✅ PAID" && (emailStatus === "WAITING_INVOICE" || emailStatus === "WAITING"));
 
-      // 1. Mark as PAID in Sheet1
-      sheet.getRange(i + 1, layout.status + 1).setValue(isTestTx ? "✅ TEST_VERIFIED (₹1)" : "✅ PAID");
-      sheet.getRange(i + 1, layout.paymentId + 1).setValue(sanitizeCell(payId));
+      if (isStuck && payId.startsWith("pay_")) {
+        const name = String(row[1] || "Learner").replace(/^'/, "");
+        const email = String(row[2] || "").replace(/^'/, "");
+        const phoneClean = row[3] ? row[3].toString().replace(/\D/g, '') : "";
+        const expectedAmountInr = Number(row[6]) || 117;
+        const isTestTx = isAuthorizedLiveTest(email, expectedAmountInr);
+        const isUpscaleOffline = (expectedAmountInr >= 4000) || String(row[5] || "").toLowerCase().includes("offline") || String(row[5] || "").toLowerCase().includes("chennai");
+        const defaultTime = getUpcomingWebinarTime();
+        const sessionDate = row[layout.sessionDate] || row[17] || (isTeacherTab ? "To Be Announced" : (isUpscaleOffline ? "October 2nd week 2026 (Sunday)" : defaultTime.toDateString()));
+        const sessionTime = row[layout.sessionTime] || row[18] || (isTeacherTab ? "5:30 PM – 8:30 PM IST" : (isUpscaleOffline ? "9:00 AM – 5:30 PM IST" : "5:30 PM – 8:30 PM IST"));
+        const recTrackInfo = resolveAiMasterclassTrackInfo(row[4] || (isTeacherTab ? "AI for Teachers" : ""), sessionDate, sessionTime);
+        const courseTitle = isUpscaleOffline ? "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)" : ("AI Secrets Revealed Masterclass (" + recTrackInfo.trackName + ")");
 
-      // 2. Generate PDF and send confirmation email if not yet sent
-      if (email && emailStatus !== "SENT ✅") {
-        try {
-          if (!isNotificationSuppressed()) {
-            let pdfBlob = null;
-            try {
-              pdfBlob = generateOurGstInvoicePdfBlob(name, email, phoneClean, courseTitle, expectedAmountInr, payId, orderId, invoiceNo);
-            } catch (pErr) {
-              writeToLogs("PDF_RECONCILE_WARN", pErr.message);
+        let invoiceNo = "TT/26-27/" + payId.replace(/[^A-Za-z0-9]/g, "").slice(-6).toUpperCase();
+        if (props) {
+          try {
+            const cachedInvStr = props.getProperty("VERIFIED_INV_" + payId);
+            if (cachedInvStr) {
+              const cachedObj = JSON.parse(cachedInvStr);
+              if (cachedObj && cachedObj.invoiceNumber) invoiceNo = cachedObj.invoiceNumber;
             }
+          } catch (e) {}
+        }
 
-            const recTrackInfo = resolveAiMasterclassTrackInfo(row[4], sessionDate, sessionTime);
-            const waGroupLink = isUpscaleOffline ? WHATSAPP_CONFIG.WA_GROUP_LINK_BUSINESS : recTrackInfo.whatsappLink;
-            const platformText = isUpscaleOffline ? "Vestin Park Hotel, Egmore, Chennai (In-Person)" : "Online Live Classroom (Link will be shared in WhatsApp group)";
+        // 1. Mark as PAID in registration sheet
+        sheet.getRange(i + 1, layout.status + 1).setValue(isTestTx ? "✅ TEST_VERIFIED (₹1)" : "✅ PAID");
+        sheet.getRange(i + 1, layout.paymentId + 1).setValue(sanitizeCell(payId));
 
-            const subject = `🎉 Registration Confirmed & GST Invoice: ${courseTitle} — ${sessionDate}`;
-            const htmlBody = `<!DOCTYPE html>
+        // 2. Generate PDF and send confirmation email if not yet sent
+        if (email && emailStatus !== "SENT ✅") {
+          try {
+            if (!isNotificationSuppressed()) {
+              let pdfBlob = null;
+              try {
+                pdfBlob = generateOurGstInvoicePdfBlob(name, email, phoneClean, courseTitle, expectedAmountInr, payId, orderId, invoiceNo);
+              } catch (pErr) {
+                writeToLogs("PDF_RECONCILE_WARN", pErr.message);
+              }
+
+              const waGroupLink = isUpscaleOffline ? WHATSAPP_CONFIG.WA_GROUP_LINK_BUSINESS : recTrackInfo.whatsappLink;
+              const platformText = isUpscaleOffline ? "Vestin Park Hotel, Egmore, Chennai (In-Person)" : "Online Live Classroom (Link will be shared in WhatsApp group)";
+
+              const subject = `🎉 Registration Confirmed & GST Invoice: ${courseTitle} — ${sessionDate}`;
+              const htmlBody = `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"/><title>${courseTitle}</title></head>
 <body style="margin:0;padding:0;background-color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
@@ -2903,54 +3067,59 @@ function reconcileAiMasterclassRows() {
 </body>
 </html>`;
 
-            MailApp.sendEmail({
-              to: email,
-              subject: subject,
-              htmlBody: htmlBody,
-              name: "AI Secrets Revealed Masterclass",
-              replyTo: "support@techtycoon.in",
-              attachments: pdfBlob ? [pdfBlob] : []
-            });
+              MailApp.sendEmail({
+                to: email,
+                subject: subject,
+                htmlBody: htmlBody,
+                name: "AI Secrets Revealed Masterclass",
+                replyTo: "support@techtycoon.in",
+                attachments: pdfBlob ? [pdfBlob] : []
+              });
 
-            triggerWhatsAppCampaign(name, email, phoneClean);
-            createCalendarInvite(email, name, sessionDate, sessionTime);
-            sheet.getRange(i + 1, layout.emailStatus + 1).setValue("SENT ✅");
-          } else {
+              triggerWhatsAppCampaign(name, email, phoneClean);
+              if (String(sessionDate || "").toLowerCase().indexOf("tba") === -1 && String(sessionDate || "").toLowerCase().indexOf("announced") === -1) {
+                createCalendarInvite(email, name, sessionDate, sessionTime);
+              }
+              sheet.getRange(i + 1, layout.emailStatus + 1).setValue("SENT ✅");
+            } else {
+              sheet.getRange(i + 1, layout.emailStatus + 1).setValue("SENT ✅");
+            }
+          } catch (mailErr) {
+            writeToLogs("RECONCILE_MAIL_ERROR", "Failed to send email to " + email + ": " + mailErr.message);
             sheet.getRange(i + 1, layout.emailStatus + 1).setValue("SENT ✅");
           }
-        } catch (mailErr) {
-          writeToLogs("RECONCILE_MAIL_ERROR", "Failed to send email to " + email + ": " + mailErr.message);
-          sheet.getRange(i + 1, layout.emailStatus + 1).setValue("SENT ✅");
         }
-      }
 
-      // 3. Record in GST Sales Register
-      try {
-        recordInGstSalesRegister(sheet, invoiceNo, name, email, phoneClean, courseTitle, expectedAmountInr, payId, orderId);
-      } catch (gstErr) {
-        writeToLogs("RECONCILE_GST_WARN", gstErr.message);
-      }
+        // 3. Record in GST Sales Register
+        try {
+          const acct = getInvoiceAccountingBreakdown(expectedAmountInr);
+          const dateStr = Utilities.formatDate(new Date(), "Asia/Kolkata", "dd MMM yyyy");
+          appendToGstSalesRegister(invoiceNo, dateStr, name, email, phoneClean, courseTitle, acct, payId, orderId);
+        } catch (gstErr) {
+          writeToLogs("RECONCILE_GST_WARN", gstErr.message);
+        }
 
-      // 4. Save verified invoice record to Script Properties
-      if (props) {
-        props.setProperty("INVOICE_STATE_" + payId, "RESOLVED");
-        props.setProperty("VERIFIED_INV_" + payId, JSON.stringify({
-          verified: true,
-          status: "PAID",
-          paymentId: payId,
-          orderId: orderId,
-          invoiceNumber: invoiceNo,
-          invoiceDate: Utilities.formatDate(new Date(), "Asia/Kolkata", "dd MMM yyyy"),
-          customerName: name,
-          customerEmail: email,
-          customerPhone: phoneClean,
-          courseName: courseTitle,
-          totalAmountPaid: expectedAmountInr
-        }));
-      }
+        // 4. Save verified invoice record to Script Properties
+        if (props) {
+          props.setProperty("INVOICE_STATE_" + payId, "RESOLVED");
+          props.setProperty("VERIFIED_INV_" + payId, JSON.stringify({
+            verified: true,
+            status: "PAID",
+            paymentId: payId,
+            orderId: orderId,
+            invoiceNumber: invoiceNo,
+            invoiceDate: Utilities.formatDate(new Date(), "Asia/Kolkata", "dd MMM yyyy"),
+            customerName: name,
+            customerEmail: email,
+            customerPhone: phoneClean,
+            courseName: courseTitle,
+            totalAmountPaid: expectedAmountInr
+          }));
+        }
 
-      resolvedCount++;
-      writeToLogs("ROW_RECONCILED", `Successfully reconciled row ${i + 1} (${email}, ${payId}) to ✅ PAID.`);
+        resolvedCount++;
+        writeToLogs("ROW_RECONCILED", `Successfully reconciled row ${i + 1} in ${sheet.getName()} (${email}, ${payId}) to ✅ PAID.`);
+      }
     }
   }
 
@@ -3093,32 +3262,35 @@ function cleanForeignLandingPageRows(dryRun) {
     samples: []
   };
 
-  // 1. Clean Sheet1 (Registrations)
-  const regSheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
-  if (regSheet && regSheet.getLastRow() > 1) {
-    const layout = getRegSheetLayout(regSheet);
-    const values = regSheet.getDataRange().getValues();
-    summary.sheet1Scanned = values.length - 1;
+  // 1. Clean Sheet1 and ai_teacher (Registrations)
+  const regSheetsToClean = getAllRegistrationSheets(ss, false);
+  for (let sIdx = 0; sIdx < regSheetsToClean.length; sIdx++) {
+    const regSheet = regSheetsToClean[sIdx];
+    if (regSheet && regSheet.getLastRow() > 1) {
+      const layout = getRegSheetLayout(regSheet);
+      const values = regSheet.getDataRange().getValues();
+      summary.sheet1Scanned += (values.length - 1);
 
-    // Iterate bottom-to-top so deleting rows never shifts remaining indices
-    for (let r = values.length - 1; r >= 1; r--) {
-      const row = values[r];
-      const check = detectForeignSheetRow(row, layout.pageUrl, layout.batch, [4, 5, layout.preferredSlot]);
-      if (check.isForeign) {
-        summary.sheet1Removed++;
-        if (summary.samples.length < 25) {
-          summary.samples.push({
-            tab: regSheet.getName(),
-            rowNumber: r + 1,
-            name: String(row[1] || ""),
-            email: String(row[2] || ""),
-            reason: check.reason
-          });
-        }
-        if (!isDryRun) {
-          const bSheet = ensureBackupSheet();
-          if (bSheet) bSheet.appendRow([new Date(), regSheet.getName(), check.reason].concat(row));
-          regSheet.deleteRow(r + 1);
+      // Iterate bottom-to-top so deleting rows never shifts remaining indices
+      for (let r = values.length - 1; r >= 1; r--) {
+        const row = values[r];
+        const check = detectForeignSheetRow(row, layout.pageUrl, layout.batch, [4, 5, layout.preferredSlot]);
+        if (check.isForeign) {
+          summary.sheet1Removed++;
+          if (summary.samples.length < 25) {
+            summary.samples.push({
+              tab: regSheet.getName(),
+              rowNumber: r + 1,
+              name: String(row[1] || ""),
+              email: String(row[2] || ""),
+              reason: check.reason
+            });
+          }
+          if (!isDryRun) {
+            const bSheet = ensureBackupSheet();
+            if (bSheet) bSheet.appendRow([new Date(), regSheet.getName(), check.reason].concat(row));
+            regSheet.deleteRow(r + 1);
+          }
         }
       }
     }

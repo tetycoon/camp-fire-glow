@@ -491,4 +491,66 @@ describe("Register Now Meta Lead & Purchase Tracking Suite", () => {
     // Total should update to ₹499
     expect(await screen.findByRole("button", { name: /Proceed to Payment.*499/i })).toBeTruthy();
   });
+
+  // 15: AI Teacher Session Meta Pixel Lead tracking with value & currency
+  it("Requirement 15: Fires AI Teacher Session Meta Lead event with value 99 INR and eventID after form save", async () => {
+    const mockOrderId = "order_teacher_meta_101";
+    const mockLeadId = "lead_teacher_meta_101";
+    global.fetch = vi.fn().mockImplementation(() =>
+      Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ success: true, orderId: mockOrderId, leadId: mockLeadId })
+      })
+    );
+
+    (window as any).Razorpay = vi.fn().mockImplementation(() => ({
+      open: vi.fn(), on: vi.fn()
+    }));
+
+    const TeacherTestComponent = () => {
+      const { openRegisterModal } = useAIMasterclassRegisterModal();
+      return (
+        <div>
+          <button onClick={() => openRegisterModal({ trackId: "teachers", includePdfMaterial: false })}>
+            Open Teacher Register Form
+          </button>
+          <AIMasterclassRegisterModal lockedTrackId="teachers" />
+        </div>
+      );
+    };
+
+    render(
+      <MemoryRouter>
+        <AIMasterclassRegisterModalProvider>
+          <TeacherTestComponent />
+        </AIMasterclassRegisterModalProvider>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Open Teacher Register Form" }));
+    await screen.findByText(/Live Session Schedule/i);
+
+    fireEvent.change(screen.getByPlaceholderText(/enter your name/i), { target: { value: "Prof. Meena" } });
+    fireEvent.change(screen.getByPlaceholderText(/email@example\.com/i), { target: { value: "meena@college.edu" } });
+    fireEvent.change(screen.getByPlaceholderText(/mobile number/i), { target: { value: "9876543219" } });
+
+    const submitBtn = screen.getByRole("button", { name: /proceed to payment/i });
+    const form = submitBtn.closest("form") || submitBtn;
+    await act(async () => {
+      fireEvent.submit(form);
+    });
+
+    await waitFor(() => {
+      expect(fbqMock).toHaveBeenCalledWith(
+        "track",
+        "Lead",
+        expect.objectContaining({
+          content_name: "AI Teacher Session",
+          value: 99,
+          currency: "INR"
+        }),
+        { eventID: mockLeadId }
+      );
+    });
+  });
 });
