@@ -854,10 +854,11 @@ function handleWhatsAppIncoming(body) {
 const TOTAL_TO_EXACT_BASE_MAP = {
   99: 83.90,
   117: 99,
+  299: 253.39,
   471: 399,
   499: 422.88,
-  471: 399,
   589: 499,
+  799: 677.12,
   943: 799,
   1179: 999,
   1769: 1499,
@@ -1445,7 +1446,7 @@ function sendMasterclassEmail(email, name, sessionDate, sessionTime, totalAmount
   const trackInfo = resolveAiMasterclassTrackInfo(selectedTrack, sessionDate, sessionTime);
   const dateVal = sessionDate || (trackInfo.isFixedFriday ? "Every Friday Evening" : "Date TBA (Announced in WhatsApp)");
   const timeVal = sessionTime || (trackInfo.isFixedFriday ? "5:30 PM - 8:30 PM IST" : "To Be Announced");
-  const isPdfMaterial = Number(totalAmount) === 499 || String(modeOrLang || "").includes("Material") || String(modeOrLang || "").includes("PDF") || String(modeOrLang || "").includes("PPT");
+  const isPdfMaterial = Number(totalAmount) === 499 || Number(totalAmount) === 799 || String(modeOrLang || "").includes("Material") || String(modeOrLang || "").includes("Toolkit") || String(modeOrLang || "").includes("PDF") || String(modeOrLang || "").includes("PPT");
   const courseTitle = isPdfMaterial
     ? `AI Secrets Revealed (${trackInfo.trackName}) + Resource Toolkit`
     : `AI Secrets Revealed (${trackInfo.trackName})`;
@@ -1903,7 +1904,7 @@ function createRazorpayOrder(data) {
   const keyId = isInternational ? getRazorpayKeyId(true) : getRazorpayKeyId(false);
   const keySecret = getScriptSecret(isInternational ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET");
   const validAmount = validateMasterclassAmount(data);
-  const isPdfMaterial = String(data.hasPdfMaterial || "").toUpperCase() === "YES" || Number(validAmount) === 499;
+  const isPdfMaterial = String(data.hasPdfMaterial || "").toUpperCase() === "YES" || Number(validAmount) === 499 || Number(validAmount) === 799;
   const trackInfo = resolveAiMasterclassTrackInfo(data.userType || data.course, data.sessionDate, data.sessionTime);
   const courseName = isPdfMaterial
     ? "AI Secrets Revealed Masterclass (" + trackInfo.trackName + ") + Resource Toolkit"

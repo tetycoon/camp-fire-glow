@@ -19,6 +19,12 @@ import {
 import AIMasterclassRegisterModal from "@/components/ai_masterclass/AIMasterclassRegisterModal";
 import { AI_MASTERCLASS_CONFIG } from "@/components/ai_masterclass/aiMasterclassConfig";
 
+const AI_TEACHER_PRICING = {
+    livePrice: 299,
+    liveOriginalPrice: 999,
+    completePrice: 799,
+};
+
 const discoveryPoints = [
     "Improve your teaching skills using AI.",
     "Create better learning materials for your students.",
@@ -59,7 +65,7 @@ const AiTeacherHeroContent: React.FC = () => {
                         onClick={() => openRegisterModal({ trackId: "teachers", includePdfMaterial: false })}
                         className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold px-4 sm:px-5 py-2.5 rounded-xl shadow-md shadow-blue-600/20 hover:shadow-lg transition-all cursor-pointer"
                     >
-                        <span>Register Now — ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}</span>
+                        <span>Register Now — ₹{AI_TEACHER_PRICING.livePrice}</span>
                         <ArrowRight className="w-4 h-4" />
                     </button>
                 </div>
@@ -139,9 +145,9 @@ const AiTeacherHeroContent: React.FC = () => {
                                     onClick={() => openRegisterModal({ trackId: "teachers", includePdfMaterial: false })}
                                     className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-700 text-white text-base sm:text-lg font-bold px-8 py-4 rounded-xl flex items-center justify-center gap-3 shadow-lg shadow-blue-600/30 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
                                 >
-                                    <span>Register Now — ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}</span>
+                                    <span>Register Now — ₹{AI_TEACHER_PRICING.livePrice}</span>
                                     <span className="text-xs font-semibold line-through text-blue-200/80">
-                                        ₹{AI_MASTERCLASS_CONFIG.PRICING.standardOriginalPrice}
+                                        ₹{AI_TEACHER_PRICING.liveOriginalPrice}
                                     </span>
                                     <ArrowRight className="w-5 h-5" />
                                 </button>
@@ -243,7 +249,7 @@ const AiTeacherHeroContent: React.FC = () => {
                                         onClick={() => openRegisterModal({ trackId: "teachers", includePdfMaterial: false })}
                                         className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm sm:text-base py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-600/25 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
                                     >
-                                        <span>Register Now — ₹{AI_MASTERCLASS_CONFIG.PRICING.standardPrice}</span>
+                                        <span>Register Now — ₹{AI_TEACHER_PRICING.livePrice}</span>
                                         <ArrowRight className="w-4 h-4" />
                                     </button>
 
@@ -253,7 +259,7 @@ const AiTeacherHeroContent: React.FC = () => {
                                     >
                                         <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                                         <span>
-                                            Live Pass + Complete AI Resource Toolkit — ₹{AI_MASTERCLASS_CONFIG.PRICING.completePrice}
+                                            Live Pass + Complete AI Resource Toolkit — ₹{AI_TEACHER_PRICING.completePrice}
                                         </span>
                                     </button>
 
@@ -291,7 +297,11 @@ const AiTeacherHeroContent: React.FC = () => {
                 </div>
             </footer>
 
-            <AIMasterclassRegisterModal lockedTrackId="teachers" />
+            <AIMasterclassRegisterModal
+                lockedTrackId="teachers"
+                basePriceOverride={AI_TEACHER_PRICING.livePrice}
+                completePriceOverride={AI_TEACHER_PRICING.completePrice}
+            />
         </div>
     );
 };
@@ -302,7 +312,7 @@ const AiTeacherPage: React.FC = () => {
         if (typeof (window as any).fbq === "function") {
             (window as any).fbq("track", "ViewContent", {
                 content_name: "AI Teacher Session",
-                value: AI_MASTERCLASS_CONFIG.PRICING.standardPrice,
+                value: AI_TEACHER_PRICING.livePrice,
                 currency: "INR",
             });
         }

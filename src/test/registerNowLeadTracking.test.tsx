@@ -494,8 +494,8 @@ describe("Register Now Meta Lead & Purchase Tracking Suite", () => {
     expect(await screen.findByRole("button", { name: /Proceed to Payment.*499/i })).toBeTruthy();
   });
 
-  // 15: AI Teacher Session Meta Pixel Lead tracking with value & currency
-  it("Requirement 15: Fires AI Teacher Session Meta Lead event with value 99 INR and eventID after form save", async () => {
+  // 15: AI Teacher Session pricing (₹299 live / ₹799 with resource) & Meta Pixel Lead tracking
+  it("Requirement 15: Fires AI Teacher Session Meta Lead event with ₹299 live / ₹799 resource pricing and eventID", async () => {
     const mockOrderId = "order_teacher_meta_101";
     const mockLeadId = "lead_teacher_meta_101";
     global.fetch = vi.fn().mockImplementation(() =>
@@ -516,7 +516,11 @@ describe("Register Now Meta Lead & Purchase Tracking Suite", () => {
           <button onClick={() => openRegisterModal({ trackId: "teachers", includePdfMaterial: false })}>
             Open Teacher Register Form
           </button>
-          <AIMasterclassRegisterModal lockedTrackId="teachers" />
+          <AIMasterclassRegisterModal
+            lockedTrackId="teachers"
+            basePriceOverride={299}
+            completePriceOverride={799}
+          />
         </div>
       );
     };
@@ -531,6 +535,17 @@ describe("Register Now Meta Lead & Purchase Tracking Suite", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Open Teacher Register Form" }));
     await screen.findByText(/Live Session Schedule/i);
+
+    // Base live pricing is ₹299; toolkit option shows Total ₹799
+    expect(screen.getByRole("button", { name: /Proceed to Payment.*299/i })).toBeTruthy();
+    expect(screen.getByText(/Total ₹799/i)).toBeTruthy();
+
+    // Toggling toolkit switches button to ₹799 and toggling back restores ₹299
+    const toolkitCheckbox = document.getElementById("pdf-material-opt-in") as HTMLInputElement;
+    fireEvent.click(toolkitCheckbox);
+    expect(await screen.findByRole("button", { name: /Proceed to Payment.*799/i })).toBeTruthy();
+    fireEvent.click(toolkitCheckbox);
+    expect(await screen.findByRole("button", { name: /Proceed to Payment.*299/i })).toBeTruthy();
 
     fireEvent.change(screen.getByPlaceholderText(/enter your name/i), { target: { value: "Prof. Meena" } });
     fireEvent.change(screen.getByPlaceholderText(/email@example\.com/i), { target: { value: "meena@college.edu" } });
@@ -548,7 +563,7 @@ describe("Register Now Meta Lead & Purchase Tracking Suite", () => {
         "Lead",
         expect.objectContaining({
           content_name: "AI Teacher Session",
-          value: 99,
+          value: 299,
           currency: "INR"
         }),
         { eventID: mockLeadId }

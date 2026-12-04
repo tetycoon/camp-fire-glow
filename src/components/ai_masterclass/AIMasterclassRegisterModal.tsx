@@ -58,9 +58,15 @@ const defaultCountry = countryCodes.find(c => c.code === "+91") || countryCodes[
 
 interface AIMasterclassRegisterModalProps {
     lockedTrackId?: MasterclassTrackId;
+    basePriceOverride?: number;
+    completePriceOverride?: number;
 }
 
-const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({ lockedTrackId }) => {
+const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
+    lockedTrackId,
+    basePriceOverride,
+    completePriceOverride,
+}) => {
     const navigate = useNavigate();
     const purchaseTrackedRef = useRef(false);
     const leadTrackedRef = useRef(false);
@@ -91,8 +97,9 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
         }
     }, [isOpen]);
 
-    const basePricePerSeat = 99;
-    const pdfMaterialPrice = 400; // Add-on: ₹400 for PDF material, total ₹499
+    const basePricePerSeat = basePriceOverride ?? 99;
+    const completeTotalPerSeat = completePriceOverride ?? 499;
+    const pdfMaterialPrice = Math.max(0, completeTotalPerSeat - basePricePerSeat); // Add-on for Resource Toolkit
     const inclusiveSessionPrice = (basePricePerSeat + (includePdfMaterial ? pdfMaterialPrice : 0)) * seatsCount;
     const { baseAmount: baseSessionAmount, gstAmount, totalAmount, totalInPaise } = calculateInclusiveGstBreakdown(inclusiveSessionPrice);
 
@@ -243,7 +250,7 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                     phone: `${form.countryCode}${form.phone.replace(/\D/g, "")}`,
                     countryCode: form.countryCode, isInternational: form.countryCode !== "+91",
                     language: form.language,
-                    batch: `${activeTrack.name} (Live Online)` + (includePdfMaterial ? " + Resource Toolkit (₹499)" : ""),
+                    batch: `${activeTrack.name} (Live Online)` + (includePdfMaterial ? ` + Resource Toolkit (₹${completeTotalPerSeat})` : ""),
                     preferredSlot: trackScheduleSlot,
                     hasPdfMaterial: includePdfMaterial ? "YES" : "NO",
                     course: trackCourseName,
@@ -784,7 +791,7 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                                             </label>
                                             <div className="flex flex-col items-end shrink-0">
                                                 <span className="text-[10px] font-black text-blue-700 bg-blue-100/90 border border-blue-200 px-2 py-0.5 rounded-md">
-                                                    Total ₹499
+                                                    Total ₹{completeTotalPerSeat}
                                                 </span>
                                                 <span className="text-[10px] font-bold text-slate-400 line-through mt-0.5">
                                                     ₹10,000
