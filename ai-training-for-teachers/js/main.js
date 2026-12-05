@@ -141,27 +141,6 @@
   }
 
   /* ---------------------------------------------------------
-     4. Hero intro
-     --------------------------------------------------------- */
-  var heroStarted = false;
-  function heroIntro() {
-    if (!animate || heroStarted) return;
-    heroStarted = true;
-    var tl = gsap.timeline({ paused: true });
-    tl.to('.hero .line-inner', { y: 0, duration: 0.9, ease: 'power4.out', stagger: 0.08 })
-      .to('.hero-anim', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 0.15);
-    var play = function () {
-      tl.play();
-      // If animation frames stall (background tab, very slow phone), still show the hero within 2.5 s.
-      setTimeout(function () { if (tl.progress() < 1) tl.progress(1); }, 2500);
-    };
-    // Plays when the hero is on screen: straight away on a normal page load (it is the first section),
-    // or when it scrolls back into view if the page was opened further down.
-    if (window.ScrollTrigger) ScrollTrigger.create({ trigger: '#hero', start: 'top 85%', once: true, onEnter: play });
-    else play();
-  }
-
-  /* ---------------------------------------------------------
      4b. Session photos: CSS does the motion, this only marks
          each photo as in view (no animation library needed)
      --------------------------------------------------------- */
@@ -196,11 +175,13 @@
 
   function initReveals() {
     if (!animate) return;
+    // Depth: each block starts slightly tilted back and settles flat as it rises into place
+    gsap.set('[data-reveal]', { transformPerspective: 900, rotationX: 8, transformOrigin: '50% 100%' });
     ScrollTrigger.batch('[data-reveal]', {
       start: 'top 88%',
       once: true,
       onEnter: function (batch) {
-        gsap.to(batch, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08, overwrite: true });
+        gsap.to(batch, { opacity: 1, y: 0, rotationX: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, overwrite: true });
       }
     });
   }
@@ -252,11 +233,46 @@
       cards.forEach(function (c) { io.observe(c); });
     }
 
-    /* --- Flip --- */
+    /* --- Entrance: cards fade and rise one after another as they come into view --- */
+    var revealIO = null;
+    function revealNow(list) {
+      list.forEach(function (c, i) {
+        c.style.setProperty('--d', Math.min(i, 6) * 80 + 'ms');
+        c.classList.add('is-in');
+      });
+    }
+    if (!reduced && 'IntersectionObserver' in window) {
+      revealIO = new IntersectionObserver(function (entries) {
+        var list = entries.filter(function (en) { return en.isIntersecting; }).map(function (en) { return en.target; });
+        list.sort(function (a, b) { return cards.indexOf(a) - cards.indexOf(b); });
+        list.forEach(function (c) { revealIO.unobserve(c); });
+        revealNow(list);
+      }, { threshold: 0.05 });
+      track.classList.add('reveal-ready');
+      cards.forEach(function (c) { revealIO.observe(c); });
+    } else {
+      cards.forEach(function (c) { c.classList.add('is-in'); });
+    }
+    // Run the entrance again for the cards of a newly chosen tab
+    function replayReveal() {
+      if (!revealIO) return;
+      cards.forEach(function (c) {
+        if (c.classList.contains('is-hidden')) return;
+        c.classList.remove('is-in');
+        c.style.removeProperty('--d');
+        revealIO.unobserve(c);
+      });
+      void track.offsetWidth; // let the hidden state apply before revealing again
+      cards.forEach(function (c) { if (!c.classList.contains('is-hidden')) revealIO.observe(c); });
+    }
+
+    /* --- Flip (only one card open at a time) --- */
     function setFlipped(card, on, moveFocus) {
       var front = $('.pcard-front', card);
       var back = $('.pcard-back', card);
+      if (on) cards.forEach(function (c) { if (c !== card && c.classList.contains('is-flipped')) setFlipped(c, false, false); });
       card.classList.toggle('is-flipped', on);
+      track.classList.toggle('has-open', !!$('.pcard.is-flipped', track));
       front.inert = on; back.inert = !on;
       front.setAttribute('aria-hidden', on ? 'true' : 'false');
       back.setAttribute('aria-hidden', on ? 'false' : 'true');
@@ -274,9 +290,42 @@
         // Let people select prompt text or press Copy without flipping
         if (e.target.closest('.btn-copy, .pcard-prompt')) return;
         var viaButton = !!e.target.closest('button');
-        setFlipped(card, !card.classList.contains('is-flipped'), viaButton);
+        var open = !card.classList.contains('is-flipped');
+        setFlipped(card, open, viaButton);
+        // In the swipe strip, bring a half-hidden card fully into view
+        if (open && !section.classList.contains('is-horizontal')) {
+          var r = card.getBoundingClientRect(), t = track.getBoundingClientRect();
+          if (r.left < t.left || r.right > t.right) {
+            track.scrollBy({ left: r.left < t.left ? r.left - t.left - 20 : r.right - t.right + 20, behavior: reduced ? 'auto' : 'smooth' });
+          }
+        }
       });
     });
+    // Esc closes the open card
+    track.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = $('.pcard.is-flipped', track);
+      if (open) setFlipped(open, false, true);
+    });
+
+    /* --- Strip arrows (tablets, phones, short desktop windows) --- */
+    var prevBtn = $('#rail-prev'), nextBtn = $('#rail-next');
+    function railStep() {
+      var c = cards.filter(function (x) { return !x.classList.contains('is-hidden'); })[0];
+      return c ? c.getBoundingClientRect().width + 18 : 300;
+    }
+    function updateRail() {
+      if (!prevBtn) return;
+      var max = track.scrollWidth - track.clientWidth;
+      prevBtn.disabled = track.scrollLeft <= 4;
+      nextBtn.disabled = track.scrollLeft >= max - 4;
+    }
+    if (prevBtn && nextBtn) {
+      prevBtn.addEventListener('click', function () { track.scrollBy({ left: -railStep(), behavior: reduced ? 'auto' : 'smooth' }); });
+      nextBtn.addEventListener('click', function () { track.scrollBy({ left: railStep(), behavior: reduced ? 'auto' : 'smooth' }); });
+      track.addEventListener('scroll', updateRail, { passive: true });
+      window.addEventListener('resize', updateRail);
+    }
 
     /* --- Copy prompt --- */
     function copyText(text) {
@@ -326,6 +375,8 @@
       if (hasGsap) gsap.set(track, { x: 0 });
 
       section.classList.toggle('is-horizontal', canPin());
+      track.scrollLeft = 0;
+      updateRail();
       if (!canPin()) return;
 
       var dist = function () { return Math.max(0, track.scrollWidth - wrap.clientWidth); };
@@ -378,10 +429,9 @@
         if (wasInPin) scrollToY(pinST ? pinST.start : section.getBoundingClientRect().top + window.pageYOffset - headerH());
       }
 
-      if (animate) {
-        var visible = cards.filter(function (c) { return !c.classList.contains('is-hidden'); });
-        gsap.fromTo(visible, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity,transform' });
-      }
+      track.scrollLeft = 0;
+      updateRail();
+      replayReveal();
     }
 
     tabs.forEach(function (tab, i) {
@@ -397,6 +447,7 @@
     });
 
     applyTab(active);
+    updateRail();
     if (hasGsap) {
       buildPin();
       var onChange = function () { buildPin(); ScrollTrigger.refresh(); };
@@ -950,7 +1001,7 @@
   }
 
   /* ---------------------------------------------------------
-     14. Header state and sticky mobile CTA
+     14. Header state and fixed statistics bar
      --------------------------------------------------------- */
   function initHeader() {
     var header = $('.site-header');
@@ -959,37 +1010,22 @@
     onScroll();
   }
 
-  function initStickyCta() {
-    var bar = $('#sticky-cta');
-    if (!bar || !('IntersectionObserver' in window)) return;
-    var link = $('a', bar);
-    var pastHero = false, pricingIn = false;
-    function update() {
-      // Shown only once the hero (with its own buttons) has scrolled away upwards.
-      var show = pastHero && !pricingIn;
-      bar.classList.toggle('is-visible', show);
-      bar.setAttribute('aria-hidden', show ? 'false' : 'true');
-      link.tabIndex = show ? 0 : -1;
+  /* Fixed statistics bar: publish its real height as --statsbar-h, so the footer, the pinned
+     "20 problems" panel and in-page scrolling all keep their content clear of it. */
+  function initStatsBar() {
+    var bar = $('#stats-bar');
+    if (!bar) return;
+    var last = 0;
+    function measure() {
+      var h = Math.ceil(bar.getBoundingClientRect().height);
+      if (!h || h === last) return;
+      last = h;
+      root.style.setProperty('--statsbar-h', h + 'px');
+      if (hasGsap) ScrollTrigger.refresh();
     }
-    new IntersectionObserver(function (en) {
-      pastHero = !en[0].isIntersecting && en[0].boundingClientRect.top < 0;
-      update();
-    }, { threshold: 0.05 }).observe($('#hero'));
-    new IntersectionObserver(function (en) { pricingIn = en[0].isIntersecting; update(); }, { threshold: 0.2 }).observe($('#pricing'));
-  }
-
-  /* ---------------------------------------------------------
-     15. Background parallax on scroll (no mouse-follow effects)
-     --------------------------------------------------------- */
-  function initParallax() {
-    if (!animate || isMobile()) return;
-    $$('[data-speed]').forEach(function (el) {
-      var speed = parseFloat(el.getAttribute('data-speed')) || 0.2;
-      gsap.to(el, {
-        '--py': (-400 * speed) + 'px', ease: 'none',
-        scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
-      });
-    });
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(bar);
+    else window.addEventListener('resize', measure);
+    measure();
   }
 
   /* ---------------------------------------------------------
@@ -1010,10 +1046,8 @@
   safe('gallery', initGallery);
   safe('register', initRegister);
   safe('header', initHeader);
-  safe('sticky cta', initStickyCta);
-  safe('parallax', initParallax);
+  safe('stats bar', initStatsBar);
 
-  safe('hero intro', heroIntro, true);
 
   // Fonts change text size, so measure again once they are ready.
   if (hasGsap) {

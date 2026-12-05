@@ -135,36 +135,28 @@
     <!-- ============ 1. Hero ============ -->
     <section class="hero" id="hero" aria-labelledby="hero-title">
       <div class="hero-bg" aria-hidden="true">
-        <span class="hero-glow"></span>
       </div>
 
       <div class="container hero-grid">
-        <figure class="hero-visual hero-anim">
-          <img src="assets/hero-ai-class-1352.jpg"
-               srcset="assets/hero-ai-class-900.jpg 900w, assets/hero-ai-class-1352.jpg 1352w"
-               sizes="(max-width: 900px) calc(100vw - 40px), 45vw" width="1352" height="960" fetchpriority="high" decoding="async"
-               alt="A smiling teacher with a headset leads an online class on her laptop, with AI cards for lesson plans, quiz creation and engagement analytics." />
-        </figure>
-
         <div class="hero-copy">
-          <p class="hero-eyebrow hero-anim"><span class="hero-eyebrow-rule" aria-hidden="true"></span>Practical AI Training</p>
+          <p class="hero-eyebrow"><span class="hero-eyebrow-rule" aria-hidden="true"></span>Practical AI Training</p>
 
           <h1 class="hero-title" id="hero-title">
-            <span class="line"><span class="line-inner">Teach <span class="hero-hl">Smarter.</span></span></span>
-            <span class="line"><span class="line-inner">Create More with <span class="hero-hl">AI.</span></span></span>
+            <span class="line"><span class="line-inner">Transform the Way</span></span>
+            <span class="line"><span class="line-inner">You <span class="hero-hl">Teach with AI.</span></span></span>
           </h1>
 
-          <p class="hero-sub hero-anim">Learn practical AI skills to transform your teaching and creativity.</p>
+          <p class="hero-sub">Learn practical AI skills to transform your teaching and creativity.</p>
 
-          <ul class="hero-points hero-anim">
+          <ul class="hero-points">
             <li><span class="hero-point-icon"><svg class="icon" aria-hidden="true"><use href="#i-robot"/></svg></span>AI Tools<br />Made Easy</li>
             <li><span class="hero-point-icon"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg></span>Hands-On<br />Training</li>
             <li><span class="hero-point-icon"><svg class="icon" aria-hidden="true"><use href="#i-growth"/></svg></span>Grow Your<br />Impact</li>
           </ul>
 
-          <div class="hero-ctas hero-anim">
+          <div class="hero-ctas">
             <!-- Pointing teacher (from the supplied illustration, board removed): layered PNGs animated with CSS.
-                 The index finger is aimed at "Explore Courses"; decorative, never blocks the click. -->
+                 The index finger is aimed at "Register Now"; decorative, never blocks the click. -->
             <div class="pt-avatar" aria-hidden="true">
               <div class="pa-rig">
                 <img class="pa-layer" src="assets/avatar/teacher-body.png" width="488" height="622" alt="" decoding="async" />
@@ -180,20 +172,19 @@
                 </div>
               </div>
             </div>
-            <a class="btn btn-primary btn-lg" href="#problems">
-              Explore Courses <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            <!-- Opens the registration popup (js/main.js, initRegister); #pricing is the fallback without JS -->
+            <a class="btn btn-primary btn-lg btn-hero-cta" href="#pricing" data-register>
+              Register Now <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
             </a>
-            <a class="btn btn-ghost btn-lg" href="#demo"><svg class="icon icon-play" aria-hidden="true"><use href="#i-play"/></svg> Watch Demo</a>
           </div>
+          <ul class="hero-reassure" aria-label="Registration details">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Seats from <strong>₹299</strong></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Register in under a minute</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> Secure Razorpay payment</li>
+          </ul>
         </div>
-
-        <ul class="hero-stats hero-anim" aria-label="Why teachers choose us">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span><strong>5K+</strong> Happy Learners</span></li>
-          <li><svg class="icon icon-star" aria-hidden="true"><use href="#i-star"/></svg><span><strong>4.8/5</strong> Course Rating</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg><span><strong>100%</strong> Practical Focus</span></li>
-          <li><svg class="icon icon-shield" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Trusted by</strong> Educators &amp; Professionals</span></li>
-        </ul>
       </div>
+
     </section>
 
     <!-- ============ 2. Who it is for ============ -->
@@ -237,6 +228,14 @@
             <figcaption>Teachers and professors together after a training session</figcaption>
           </figure>
         </div>
+        <!-- Registration prompt -->
+        <div class="cta-strip" data-reveal>
+          <div class="cta-strip-text">
+            <p class="cta-strip-title">Be in the next live session.</p>
+            <p class="cta-strip-sub">Join 5K+ teachers and professors learning practical AI, hands-on.</p>
+          </div>
+          <a class="btn btn-primary" href="#pricing" data-register>Register Now <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </div>
       </div>
     </section>
 
@@ -255,7 +254,7 @@
           <div>
             <p class="eyebrow">The heart of the session</p>
             <h2 class="section-title" id="problems-title" data-title>20 daily teaching problems.<br /><span class="text-gradient">20 ways AI can help.</span></h2>
-            <p class="problems-hint"><span class="hint-desktop">Scroll to move through the cards. </span>Click or tap a card to see a prompt you can copy and try.</p>
+            <p class="problems-hint"><span class="hint-desktop">Scroll to move through the cards. </span><span class="hint-rail">Swipe or use the arrows to move through the cards. </span>Click or tap a card to see a prompt you can copy and try.</p>
           </div>
           <div class="seen">
             <p class="seen-num"><span id="seen-count">00</span><small>/20</small></p>
@@ -599,6 +598,11 @@
 
           </div>
         </div>
+        <!-- Arrow buttons for the card strip (hidden in the desktop pinned mode, where page scrolling moves the cards) -->
+        <div class="container ptrack-nav">
+          <button type="button" class="rail-btn" id="rail-prev" aria-controls="ptrack" aria-label="Previous cards"><svg class="icon icon-flip-x" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+          <button type="button" class="rail-btn" id="rail-next" aria-controls="ptrack" aria-label="Next cards"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+        </div>
       </div>
       <p class="sr-only" aria-live="polite" id="copy-status"></p>
     </section>
@@ -615,6 +619,7 @@
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Ask for the parts you need</li>
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Read, check and improve the draft</li>
           </ul>
+          <div class="demo-cta" data-reveal><a class="btn btn-primary" href="#pricing" data-register>Register to Learn This <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
         </div>
         <div class="demo-window" data-reveal>
           <div class="dw-bar" aria-hidden="true"><i></i><i></i><i></i><span>AI assistant</span></div>
@@ -687,6 +692,14 @@
             <span class="ba-knob"><svg class="icon" aria-hidden="true"><use href="#i-grip"/></svg></span>
           </div>
         </div>
+        <!-- Registration prompt -->
+        <div class="cta-strip" data-reveal>
+          <div class="cta-strip-text">
+            <p class="cta-strip-title">Get your evenings back.</p>
+            <p class="cta-strip-sub">Learn to draft question papers, lesson plans and feedback in minutes.</p>
+          </div>
+          <a class="btn btn-primary" href="#pricing" data-register>Register Now <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </div>
       </div>
     </section>
 
@@ -698,7 +711,7 @@
           <h2 class="section-title" id="session-title" data-title>Five practical steps. <span class="text-gradient">From first prompt to action plan.</span></h2>
           <p class="lead" data-reveal>No theory overload. You try everything yourself, on your own subject.</p>
           <div class="session-cta">
-            <a class="btn btn-primary" href="#pricing" data-register data-reveal>Reserve My Seat <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            <a class="btn btn-primary" href="#pricing" data-register data-reveal>Register Now <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
           </div>
         </div>
 
@@ -762,6 +775,7 @@
           <p class="eyebrow">FAQ</p>
           <h2 class="section-title" id="faq-title" data-title>Common questions.</h2>
           <p class="lead" data-reveal>Still unsure? Join our <a href="https://whatsapp.com/channel/0029VbABrzBH5JM0FIG97q2b" target="_blank" rel="noopener">WhatsApp channel</a> for updates.</p>
+          <div class="faq-cta" data-reveal><a class="btn btn-primary" href="#pricing" data-register>Register Now <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
         </div>
         <div class="faq-list">
           <div class="faq-item open" data-reveal>
@@ -794,6 +808,7 @@
 
     <!-- ============ 10b. Pricing ============ -->
     <section class="pricing section" id="pricing" aria-labelledby="pricing-title">
+      <div class="deco-3d" aria-hidden="true"><span class="deco-ring"></span><span class="deco-orb"></span></div>
       <div class="container">
         <div class="section-head center">
           <p class="eyebrow">Pricing</p>
@@ -883,7 +898,7 @@
       </nav>
       <div class="footer-cta">
         <p class="footer-h">Ready to save time?</p>
-        <a class="btn btn-primary" href="#pricing" data-register>Reserve My Seat <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <a class="btn btn-primary" href="#pricing" data-register>Register Now <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
       </div>
     </div>
     <div class="container footer-bottom">
@@ -892,13 +907,21 @@
     </div>
   </footer>
 
-  <!-- Sticky mobile CTA (appears after the hero) -->
-  <div class="sticky-cta" id="sticky-cta" aria-hidden="true">
-    <div class="sticky-cta-text"><strong>AI skills session</strong><span>[Date] · From ₹299</span></div>
-    <a class="btn btn-primary" href="#pricing" data-register tabindex="-1">Reserve My Seat</a>
-  </div>
+  <!-- Fixed glass statistics bar: always on screen. The page reserves its height (--statsbar-h) at the bottom,
+       so it never hides content. On phones the button is left out: the header keeps "Register Now" in view. -->
+  <aside class="stats-bar" id="stats-bar" aria-label="Why teachers choose us">
+    <div class="stats-bar-inner">
+      <ul class="stats-list">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span><strong>5K+</strong> Happy Learners</span></li>
+        <li><svg class="icon icon-star" aria-hidden="true"><use href="#i-star"/></svg><span><strong>4.8/5</strong> Course Rating</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg><span><strong>100%</strong> Practical Focus</span></li>
+        <li><svg class="icon icon-shield" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Trusted by</strong> Educators &amp; Professionals</span></li>
+      </ul>
+      <a class="btn btn-primary stats-cta" href="#pricing" data-register>Register Now <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    </div>
+  </aside>
 
-  <!-- ============ Registration popup (opens from every pricing and "Reserve My Seat" button) ============ -->
+  <!-- ============ Registration popup (opens from every pricing and "Register Now" button) ============ -->
   <dialog class="reg-modal" id="reg-modal" data-lenis-prevent aria-labelledby="reg-title" aria-describedby="reg-desc">
     <div class="reg-card">
       <button type="button" class="reg-close" data-reg-close aria-label="Close registration form"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>

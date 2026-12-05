@@ -198,8 +198,8 @@ button { cursor: pointer; }
 @keyframes spin-in { from { opacity: 0; transform: rotate(-90deg) scale(.6); } to { opacity: 1; transform: none; } }
 
 /* ---------- Hero ---------- */
-/* Light sky hero, matched to the reference: pale-blue page, soft waves top-left, a large sky-blue blob on the right
-   behind the illustration, and a white wave along the bottom. Copy on the left, illustration on the right. */
+/* Light hero: the user's training-session photo under a pale-blue wash, and a white wave along the bottom.
+   Copy on the left, illustration on the right. */
 .hero {
   position: relative; overflow: hidden; isolation: isolate;
   display: flex; align-items: center;
@@ -209,12 +209,16 @@ button { cursor: pointer; }
 }
 .hero-bg {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  /* Training-session photo shown clear and unblurred. The only overlay is a light fade behind the copy
+     on the left (for readable text); it is fully transparent before the trainer, so the right side is the
+     untouched photo. 2x file for high-density screens. */
   background:
-    radial-gradient(ellipse 46% 38% at 4% 0%, #D0ECFE 0%, rgba(208, 236, 254, .6) 55%, transparent 100%),
-    radial-gradient(ellipse 40% 30% at 30% 8%, rgba(229, 243, 254, .9) 0%, transparent 100%),
-    radial-gradient(ellipse 44% 62% at 80% 50%, #AADCFC 0%, rgba(170, 220, 252, .75) 45%, transparent 100%),
-    radial-gradient(ellipse 34% 44% at 100% 0%, #7CB6F3 0%, rgba(124, 182, 243, .45) 50%, transparent 100%),
+    linear-gradient(90deg, rgba(240, 248, 254, .9) 0%, rgba(240, 248, 254, .86) 44%, rgba(240, 248, 254, .5) 53%, rgba(240, 248, 254, 0) 61%),
+    url("../assets/hero-bg-session-1920.jpg") center 35% / cover no-repeat,
     var(--ice);
+  background-image:
+    linear-gradient(90deg, rgba(240, 248, 254, .9) 0%, rgba(240, 248, 254, .86) 44%, rgba(240, 248, 254, .5) 53%, rgba(240, 248, 254, 0) 61%),
+    image-set(url("../assets/hero-bg-session-1920.jpg") 1x, url("../assets/hero-bg-session-2880.jpg") 2x);
 }
 /* White wave along the bottom edge (two layers, like the reference) */
 .hero-bg::before, .hero-bg::after {
@@ -228,42 +232,12 @@ button { cursor: pointer; }
 .hero-bg::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C 300 20 560 30 820 70 C 1080 110 1280 60 1440 40 L1440 120 L0 120 Z' fill='%23FFFFFF'/%3E%3C/svg%3E");
 }
-/* Slow blue light that breathes behind the headline */
-.hero-glow {
-  position: absolute; z-index: 1; left: -12%; top: 18%; width: 62%; height: 80%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, .7), rgba(229, 243, 254, .25) 60%, transparent);
-  filter: blur(20px);
-  animation: hero-glow 14s ease-in-out infinite alternate;
-}
-@keyframes hero-glow {
-  from { opacity: .7; transform: translate3d(0, 0, 0) scale(1); }
-  to { opacity: 1; transform: translate3d(6%, -6%, 0) scale(1.08); }
-}
-
 .hero-grid { position: relative; width: 100%; }
 .hero-copy { max-width: 760px; }
 
-/* Hero illustration: shown whole at its own proportions (never stretched). Its edges fade into the
-   sky-blue blob behind it, so it sits in the background like the reference instead of in a framed box. */
-.hero-visual { margin: 0; }
-.hero-visual img {
-  display: block; width: 100%; height: auto;
-  --fade: 5%;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%), linear-gradient(180deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%), linear-gradient(180deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
-  mask-composite: intersect;
-  animation: hero-visual-float 9s ease-in-out 2s infinite alternate; /* very gentle drift */
-}
-@keyframes hero-visual-float { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -10px, 0); } }
 @media (min-width: 901px) {
-  /* --bleed = distance from the container's content edge to the window edge: the illustration grows
-     into it so it is as prominent as in the reference, without pushing the copy */
-  .hero { --bleed: max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter))); }
   .hero-grid { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); column-gap: clamp(24px, 3vw, 48px); align-items: center; }
-  .hero-visual { grid-column: 2; grid-row: 1; width: calc(100% + var(--bleed) - 16px); }
   .hero-copy { grid-column: 1; grid-row: 1; position: relative; z-index: 1; }
-  .hero-stats { grid-column: 1 / -1; }
 }
 
 .hero-eyebrow {
@@ -286,10 +260,7 @@ button { cursor: pointer; }
 }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 38px; }
 /* Outline button as in the reference: blue border and text, fills blue on hover */
-.hero .btn-ghost { background: rgba(255, 255, 255, .55); color: var(--indigo-strong); border-color: var(--indigo-strong); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.hero .btn-ghost:hover { background: var(--indigo-strong); color: #fff; border-color: var(--indigo-strong); }
 .hero .btn-primary { box-shadow: 0 14px 30px -12px rgba(31, 107, 221, .65); }
-.hero .btn-ghost .icon-play { width: 18px; height: 18px; fill: currentColor; stroke: none; }
 
 /* Three short feature points under the description */
 .hero-points { display: flex; flex-wrap: wrap; gap: 14px 0; margin-top: clamp(18px, 3.2vh, 32px); }
@@ -308,53 +279,25 @@ button { cursor: pointer; }
 .hero-point-icon .icon { width: 24px; height: 24px; color: var(--indigo-strong); }
 .hero-points + .hero-ctas { margin-top: clamp(18px, 3.2vh, 32px); }
 
-/* Glass stats bar along the bottom of the hero */
-.hero-stats {
-  display: grid; grid-template-columns: repeat(4, 1fr); margin-top: clamp(22px, 5vh, 52px);
-  padding: clamp(12px, 2vh, 18px) 8px; border-radius: 18px;
-  background: rgba(255, 255, 255, .72); border: 1px solid rgba(255, 255, 255, .9);
-  box-shadow: 0 18px 40px -24px rgba(11, 42, 92, .35);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-}
-.hero-stats li { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 4px 18px; color: var(--muted); font-size: 14px; line-height: 1.35; }
-.hero-stats li + li { border-left: 1px solid var(--line); }
-.hero-stats span { display: grid; }
-.hero-stats strong { color: var(--navy); font-size: 19px; font-weight: 700; }
-.hero-stats li:last-child strong { font-size: 15px; font-weight: 600; }
-.hero-stats .icon { flex: none; width: 30px; height: 30px; color: var(--indigo-strong); }
-.hero-stats .icon-star { color: #F5B301; fill: #F5B301; }
-.hero-stats .icon-shield { color: #17A35A; }
-
 @media (max-width: 900px) {
   /* Phones and tablets: illustration on top, text below */
   .hero { display: block; min-height: 0; padding-top: calc(var(--header-h) + 12px); padding-bottom: 72px; }
   .hero-bg {
+    /* Text covers the full width here, so a light, even tint (no blur) keeps it readable over the photo */
     background:
-      radial-gradient(ellipse 90% 30% at 70% 14%, #AADCFC 0%, rgba(170, 220, 252, .6) 50%, transparent 100%),
-      radial-gradient(ellipse 60% 20% at 100% 0%, #7CB6F3 0%, transparent 100%),
-      radial-gradient(ellipse 70% 25% at 0% 45%, #D0ECFE 0%, transparent 100%),
+      linear-gradient(rgba(240, 248, 254, .76), rgba(240, 248, 254, .76)),
+      url("../assets/hero-bg-session-1920.jpg") 60% center / cover no-repeat,
       var(--ice);
   }
-  .hero-visual { max-width: 640px; margin: 0 auto 8px; }
-  .hero-glow { display: none; }
   .hero-title { margin-top: 16px; }
-}
-@media (max-width: 1023px) {
-  .hero-stats { grid-template-columns: 1fr 1fr; gap: 14px 0; }
-  .hero-stats li:nth-child(3) { border-left: 0; }
-  .hero-stats li { justify-content: flex-start; }
 }
 @media (max-width: 560px) {
   .hero-points li { padding: 0 14px; font-size: 13.5px; }
   .hero-point-icon { width: 46px; height: 46px; }
-  .hero-stats { margin-top: 32px; padding: 14px 4px; }
-  .hero-stats li { gap: 10px; padding: 4px 10px; font-size: 12.5px; }
-  .hero-stats strong { font-size: 16px; }
-  .hero-stats li:last-child strong { font-size: 13px; }
-  .hero-stats .icon { width: 24px; height: 24px; }
   .hero-eyebrow { font-size: 12px; letter-spacing: .2em; }
   .hero-title { font-size: clamp(30px, 9vw, 44px); }
   .hero-ctas { margin-top: 30px; }
+  .hero-bg { background-image: linear-gradient(rgba(240, 248, 254, .8), rgba(240, 248, 254, .8)), url("../assets/hero-bg-session-1920.jpg"); }
   .hero-ctas .btn { width: 100%; }
 }
 
@@ -414,30 +357,76 @@ button { cursor: pointer; }
 /* Without JS there is nothing to switch, so show everything */
 html:not(.js) .tabs { display: none; }
 
+/* Cards always sit in one horizontal row.
+   Desktop (tall enough): the row is pinned and page scrolling moves it (JS adds .is-horizontal).
+   Tablets, phones and short desktop windows: a native, touch-friendly strip that snaps card by card. */
+.problems { --rail-pad: max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter))); }
 .ptrack-wrap { overflow: hidden; }
-.ptrack {
-  display: grid; gap: 16px;
-  padding: 0 var(--gutter);
-  max-width: 1240px; margin: 0 auto;
+.ptrack { perspective: 1600px; }
+.problems:not(.is-horizontal) .ptrack {
+  display: flex; gap: 18px;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--rail-pad);
+  padding: 14px var(--rail-pad) 46px;      /* room for the hover lift and the open card's shadow */
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
-@media (min-width: 640px) and (max-width: 1023px) { .ptrack { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1024px) { .ptrack { grid-template-columns: repeat(3, 1fr); } }
+.problems:not(.is-horizontal) .ptrack::-webkit-scrollbar { display: none; }
+.problems:not(.is-horizontal) .pcard { flex: none; width: clamp(268px, 80vw, 320px); scroll-snap-align: start; }
+@media (min-width: 640px) { .problems:not(.is-horizontal) .pcard { width: 320px; } }
 .pcard.is-hidden { display: none; }
+
+/* Arrow buttons for the strip */
+.ptrack-nav { display: flex; justify-content: flex-end; gap: 10px; margin-top: -14px; }
+.problems.is-horizontal .ptrack-nav, html:not(.js) .ptrack-nav { display: none; }
+.rail-btn {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  border: 1.5px solid var(--line); background: rgba(255, 255, 255, .85); color: var(--navy);
+  box-shadow: var(--shadow-sm);
+  transition: border-color .3s, color .3s, background-color .3s, translate .35s var(--ease-out), opacity .3s;
+}
+.rail-btn .icon { width: 20px; height: 20px; }
+.rail-btn .icon-flip-x { transform: scaleX(-1); }
+.rail-btn:disabled { opacity: .38; cursor: default; box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  .rail-btn:not(:disabled):hover { border-color: var(--indigo-strong); color: var(--indigo-strong); translate: 0 -2px; }
+}
+.hint-rail { display: none; }
+.js .problems:not(.is-horizontal) .hint-rail { display: inline; }
 
 /* Card */
 .pcard { position: relative; height: 330px; perspective: 1400px; }
-.pcard-inner { position: relative; height: 100%; transition: transform .6s var(--ease-inout); transform-style: preserve-3d; }
+/* The flip uses "transform"; lift and scale use the separate "translate" and "scale" properties,
+   so hover, selection and the flip never fight each other. */
+.pcard-inner {
+  position: relative; height: 100%; transform-style: preserve-3d;
+  transition: transform .75s cubic-bezier(.22, .8, .24, 1), translate .45s var(--ease-out), scale .45s var(--ease-out), opacity .4s, filter .4s;
+}
 .pcard-face {
   position: absolute; inset: 0; display: flex; flex-direction: column;
   padding: 24px; border-radius: var(--radius);
-  background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+  /* soft glass: a translucent white card with a bright top edge */
+  background: linear-gradient(160deg, rgba(255, 255, 255, .97) 0%, rgba(255, 255, 255, .8) 100%);
+  border: 1px solid rgba(211, 230, 248, .95);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(11, 31, 69, .05), 0 12px 28px -18px rgba(11, 42, 92, .28);
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
-  transition: box-shadow .35s var(--ease-out), transform .35s var(--ease-out);
+  transition: box-shadow .45s var(--ease-out), border-color .45s var(--ease-out);
 }
-.pcard-back { transform: rotateY(180deg); background: var(--navy-deep); border-color: var(--navy-deep); color: #fff; }
-.pcard.is-flipped .pcard-inner { transform: rotateY(180deg); }
-@media (hover: hover) {
-  .pcard:hover .pcard-front { transform: translateY(-8px); box-shadow: var(--shadow); }
+.pcard-back {
+  transform: rotateY(180deg); color: #fff;
+  background: linear-gradient(160deg, #123A7C 0%, var(--navy-deep) 70%); border-color: var(--navy-deep);
+}
+/* Open card: flipped, lifted, outlined; the others step back a little */
+.pcard.is-flipped .pcard-inner { transform: rotateY(180deg); translate: 0 -6px; scale: 1.02; }
+.pcard.is-flipped .pcard-back { box-shadow: 0 0 0 2px var(--sky), 0 30px 56px -24px rgba(11, 42, 92, .6); }
+.ptrack.has-open .pcard:not(.is-flipped) .pcard-inner { opacity: .6; filter: saturate(.8); }
+@media (hover: hover) and (pointer: fine) {
+  .pcard:not(.is-flipped):hover .pcard-inner { translate: 0 -8px; scale: 1.02; opacity: 1; filter: none; }
+  .pcard:not(.is-flipped):hover .pcard-front { border-color: rgba(31, 107, 221, .45); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(31, 107, 221, .1), 0 26px 48px -24px rgba(11, 42, 92, .4); }
+}
+/* Entrance: each card fades and rises from a slight tilt, one after another (--d is set by JS) */
+@media (prefers-reduced-motion: no-preference) {
+  .ptrack.reveal-ready .pcard { transition: opacity .7s var(--ease-out) var(--d, 0ms), transform .85s var(--ease-out) var(--d, 0ms); transform-origin: 50% 100%; }
+  .ptrack.reveal-ready .pcard:not(.is-in) { opacity: 0; transform: translate3d(0, 34px, 0) rotateX(9deg) scale(.97); }
 }
 .pcard-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .pcard-num { font-family: var(--font-head); font-weight: 700; font-size: 40px; line-height: 1; background: var(--grad-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -474,7 +463,8 @@ html:not(.js) .pcard-flip, html:not(.js) .pcard-unflip, html:not(.js) .btn-copy 
 /* Desktop pinned horizontal mode (class set by JS) */
 .problems.is-horizontal .problems-pin { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: calc(var(--header-h) + 16px) 0 32px; }
 .problems.is-horizontal .ptrack { display: flex; gap: 24px; max-width: none; width: max-content; padding-left: max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter))); padding-right: max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter))); will-change: transform; }
-.problems.is-horizontal .pcard { width: 340px; flex: none; height: 350px; }
+.problems.is-horizontal .pcard { width: 340px; flex: none; height: 340px; }
+.problems.is-horizontal .ptrack { padding-top: 14px; padding-bottom: 44px; }
 .problems.is-horizontal .hint-desktop { display: inline; }
 .problems.is-horizontal .section-title { font-size: clamp(32px, 4vw, 52px); }
 
@@ -642,7 +632,7 @@ html:not(.js) .ba { cursor: default; }
   --av-left: -22px;                     /* negative = the box overlaps the button's right end so the stick tip can reach its top */
   position: relative; display: inline-block; vertical-align: top;
 }
-/* ---------- Pointing teacher beside "Explore Courses" (hero) ----------
+/* ---------- Pointing teacher beside "Register Now" (hero) ----------
    Layers share one 244 x 311 canvas (the cut-out's own coordinates), so every pivot below is a fixed % of it.
    Placement: the fingertip is at (230, 96) and the finger points up-right at about 33 degrees. The button starts
    --pt-gap to the right of the fingertip, with its centre on the finger's line, so the finger aims straight at it.
@@ -656,7 +646,7 @@ html:not(.js) .ba { cursor: default; }
   -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); /* soft waist edge */
 }
 /* button centre = fingertip height minus gap x tan(33deg); half of the large button (56px) is 28px.
-   Both hero buttons get it so they stay level with each other. */
+*/
 .hero-ctas:has(.pt-avatar) > .btn { flex: none; margin-top: max(0px, calc(var(--pw) * .3934 - var(--pt-gap) * .65 - 28px)); }
 .pa-rig { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--pw) * 1.2746); }
 .pa-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -702,12 +692,10 @@ html:not(.js) .ba { cursor: default; }
 @media (max-width: 900px) {
   .hero-ctas:has(.pt-avatar) { --pw: 118px; }
 }
-/* Phones: the hero buttons are full width here, so "Explore Courses" takes the rest of the teacher's row and
-   "Watch Demo" keeps its full-width line underneath */
+/* Phones: "Register Now" takes the rest of the teacher's row */
 @media (max-width: 560px) {
   .hero-ctas:has(.pt-avatar) { --pw: 100px; --pt-gap: 10px; }
   .hero-ctas:has(.pt-avatar) > .btn-primary { flex: 1 1 0; width: auto; min-width: 0; padding-left: 16px; padding-right: 16px; }
-  .hero-ctas:has(.pt-avatar) > .btn-ghost { flex: 1 1 100%; margin-top: 0; }
 }
 
 .teacher-avatar {
@@ -791,24 +779,6 @@ html:not(.js) .ba { cursor: default; }
 .footer-links .icon { width: 14px; height: 14px; opacity: .7; }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .12); font-size: 14px; }
 .footer-bottom a { color: rgba(255, 255, 255, .85); }
-@media (max-width: 767px) { .site-footer { padding-bottom: 104px; } }
-
-/* ---------- Sticky mobile CTA ---------- */
-.sticky-cta {
-  position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px 10px 10px 18px; border-radius: 20px;
-  background: rgba(11, 42, 92, .94); color: #fff;
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .45);
-  transform: translateY(140%); transition: transform .45s var(--ease-out);
-}
-.sticky-cta.is-visible { transform: none; }
-.sticky-cta-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
-.sticky-cta-text strong { font-size: 15px; }
-.sticky-cta-text span { font-size: 13px; color: rgba(255, 255, 255, .75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sticky-cta .btn { --h: 52px; padding: 0 20px; font-size: 15px; }
-@media (min-width: 768px) { .sticky-cta { display: none; } }
 
 /* ---------- Grain overlay ---------- */
 .grain {
@@ -818,8 +788,6 @@ html:not(.js) .ba { cursor: default; }
 
 
 /* ---------- Animation start states (only when motion libs loaded) ---------- */
-.js.anim .hero .line-inner { transform: translate3d(0, 110%, 0); }
-.js.anim .hero-anim { opacity: 0; transform: translate3d(0, 24px, 0); }
 .js.anim [data-reveal] { opacity: 0; transform: translate3d(0, 40px, 0); }
 .js.anim [data-title] .line-inner { transform: translate3d(0, 105%, 0); }
 
@@ -831,7 +799,6 @@ html:not(.js) .ba { cursor: default; }
   .marquee-track[aria-hidden="true"] { display: none; }
   .marquee-track li { font-size: clamp(18px, 2.4vw, 26px); padding: 0 16px; gap: 0; }
   .marquee-track li::after { display: none; }
-  .hero-visual img, .hero-glow { animation: none; }
 }
 
 /* =========================================================
@@ -897,7 +864,7 @@ html:not(.js) .ba { cursor: default; }
 .receipt div:first-child { border-top: 0; }
 .receipt dt { color: var(--muted); font-weight: 500; }
 .receipt dd { font-weight: 700; color: var(--navy); text-align: right; word-break: break-all; }
-.site-header .btn, .sticky-cta .btn { white-space: nowrap; }
+.site-header .btn, .stats-cta { white-space: nowrap; }
 .nowrap { white-space: nowrap; }
 .price-secure { display: block; }
 .price-secure .icon { display: inline-block; vertical-align: -3px; margin-right: 6px; }
@@ -1045,4 +1012,141 @@ html.reg-open, html.reg-open body { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reg-modal[open], .reg-modal.is-closing, .reg-modal[open]::backdrop, .reg-modal.is-closing::backdrop { animation: none; }
+}
+
+/* =========================================================
+   Registration focus: hero CTA, fixed stats bar, prompts
+   ========================================================= */
+
+/* --- Hero "Register Now" and the line under it --- */
+.hero-grid { z-index: 1; }
+.hero-reassure {
+  display: flex; flex-wrap: wrap; gap: 6px 20px;
+  margin: 16px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted);
+}
+.hero-reassure li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.hero-reassure .icon { width: 16px; height: 16px; color: #17A35A; flex: none; }
+/* Tablets and phones: room under the copy so it clears the bottom wave */
+@media (max-width: 900px) { .hero { padding-bottom: clamp(96px, 13vh, 150px); } }
+@media (max-width: 560px) { .hero-reassure { gap: 6px 16px; font-size: 13.5px; } }
+.hero-reassure strong { color: var(--navy); }
+
+/* --- Button hover: lift + light sweep (uses "translate", so it never fights GSAP's transform) --- */
+.btn { transition: box-shadow .3s var(--ease-out), background-color .3s, color .3s, border-color .3s, translate .35s var(--ease-out); }
+.btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+.btn-primary::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .32) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { translate: 0 -2px; }
+  .btn-primary:hover::after { transform: translateX(120%); transition: transform .8s var(--ease-out); }
+  .btn:active { translate: 0 0; }
+}
+
+/* --- Fixed glass statistics bar ---
+   --statsbar-h is measured by js/main.js; the fallbacks below match the bar's usual height. */
+:root { --statsbar-h: 92px; }
+@media (max-width: 640px) { :root { --statsbar-h: 74px; } }
+html { scroll-padding-bottom: calc(var(--statsbar-h) + 12px); }
+.site-footer { padding-bottom: calc(24px + var(--statsbar-h)); }
+.problems.is-horizontal .problems-pin { padding-bottom: calc(24px + var(--statsbar-h)); }
+
+.stats-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
+  padding: 0 var(--gutter) calc(12px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+.stats-bar-inner {
+  pointer-events: auto;
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 10px 10px 6px; border-radius: 22px;
+  background: linear-gradient(120deg, rgba(255, 255, 255, .78), rgba(240, 248, 254, .66));
+  border: 1px solid rgba(255, 255, 255, .92);
+  box-shadow: 0 22px 50px -20px rgba(11, 42, 92, .45), 0 2px 10px rgba(11, 42, 92, .07), inset 0 1px 0 #fff;
+  -webkit-backdrop-filter: saturate(170%) blur(18px); backdrop-filter: saturate(170%) blur(18px);
+}
+.stats-list { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.stats-list li { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 2px 14px; color: var(--muted); font-size: 13.5px; line-height: 1.3; }
+.stats-list li + li { border-left: 1px solid var(--line); }
+.stats-list span { display: grid; min-width: 0; }
+.stats-list strong { color: var(--navy); font-size: 18px; font-weight: 700; }
+.stats-list li:last-child strong { font-size: 15px; font-weight: 600; }
+.stats-list .icon { flex: none; width: 28px; height: 28px; color: var(--indigo-strong); }
+.stats-list .icon-star { color: #F5B301; fill: #F5B301; }
+.stats-list .icon-shield { color: #17A35A; }
+.stats-cta { --h: 50px; flex: none; padding: 0 24px; font-size: 15.5px; }
+@media (prefers-reduced-motion: no-preference) {
+  .stats-bar-inner { animation: stats-in .9s var(--ease-out) .5s both; }
+}
+@keyframes stats-in { from { opacity: 0; transform: translate3d(0, 120%, 0); } to { opacity: 1; transform: none; } }
+@media (max-width: 1023px) {
+  .stats-list li { gap: 8px; padding: 2px 8px; font-size: 12px; }
+  .stats-list strong { font-size: 15.5px; }
+  .stats-list li:last-child strong { font-size: 13px; }
+  .stats-list .icon { width: 22px; height: 22px; }
+  .stats-cta { --h: 46px; padding: 0 18px; font-size: 14.5px; }
+}
+/* Phones: four compact columns; the header's "Register Now" stays in view, so the bar carries no button */
+@media (max-width: 640px) {
+  .stats-bar { padding-left: 10px; padding-right: 10px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .stats-bar-inner { padding: 9px 4px; border-radius: 18px; }
+  .stats-cta { display: none; }
+  .stats-list li { flex-direction: column; justify-content: flex-start; gap: 0; padding: 0 4px; text-align: center; font-size: 10.5px; line-height: 1.25; }
+  .stats-list .icon { display: none; }
+  .stats-list strong { font-size: 15px; }
+  .stats-list li:last-child strong { font-size: 13px; line-height: 1.45; }
+}
+
+/* --- Registration prompts inside sections --- */
+.cta-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap;
+  max-width: 980px; margin: clamp(36px, 5vw, 56px) auto 0;
+  padding: clamp(20px, 2.6vw, 28px) clamp(20px, 3vw, 34px); border-radius: 24px;
+  background: linear-gradient(120deg, rgba(255, 255, 255, .95) 0%, var(--soft) 100%);
+  border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+}
+.cta-strip-text { min-width: 0; flex: 1 1 320px; }
+.cta-strip-title { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: clamp(21px, 2.2vw, 26px); line-height: 1.2; color: var(--navy); }
+.cta-strip-sub { margin: 6px 0 0; color: var(--muted); font-size: 15.5px; }
+.cta-strip .btn { flex: none; }
+.demo-cta, .faq-cta { margin-top: 28px; }
+@media (max-width: 560px) {
+  .cta-strip .btn { width: 100%; }
+}
+
+/* --- Pricing cards: gentle lift with depth on hover --- */
+.price-card { transition: translate .5s var(--ease-out), box-shadow .5s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .price-card:hover { translate: 0 -6px; box-shadow: var(--shadow-lg); }
+}
+
+/* Pricing: a slow 3D ring and a floating orb on the wide side margins */
+.pricing { position: relative; overflow: hidden; isolation: isolate; }
+.pricing > .container { position: relative; z-index: 1; }
+.deco-3d { position: absolute; inset: 0; z-index: 0; pointer-events: none; perspective: 900px; display: none; }
+@media (min-width: 1360px) { .deco-3d { display: block; } }
+.deco-ring {
+  position: absolute; left: max(20px, calc(50% - 490px - 190px)); top: 40%; width: 150px; aspect-ratio: 1; border-radius: 50%;
+  border: 3px solid rgba(57, 145, 244, .3); border-top-color: rgba(31, 107, 221, .75); border-right-color: rgba(124, 182, 243, .6);
+  box-shadow: 0 0 40px rgba(124, 182, 243, .25), inset 0 0 40px rgba(124, 182, 243, .2);
+  transform: rotateX(58deg) rotateZ(0deg);
+}
+.deco-orb {
+  position: absolute; right: 5%; bottom: 20%; width: 96px; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff 0%, #CDE8FD 18%, #7CB6F3 50%, var(--indigo) 95%);
+  box-shadow: 0 20px 40px -14px rgba(31, 107, 221, .55), 0 0 50px rgba(124, 182, 243, .45);
+  opacity: .85;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deco-ring { animation: deco-ring 16s linear infinite; }
+  .deco-orb { animation: h3d-float 8s ease-in-out infinite; }
+}
+@keyframes h3d-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -14px, 0); } }
+@keyframes deco-ring { to { transform: rotateX(58deg) rotateZ(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary::after { display: none; }
 }
