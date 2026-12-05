@@ -147,11 +147,19 @@
   function heroIntro() {
     if (!animate || heroStarted) return;
     heroStarted = true;
-    var tl = gsap.timeline();
-    // If animation frames stall (background tab, very slow phone), still show the hero within 2.5 s.
-    setTimeout(function () { if (tl.progress() < 1) tl.progress(1); }, 2500);
+    var tl = gsap.timeline({ paused: true });
     tl.to('.hero .line-inner', { y: 0, duration: 0.9, ease: 'power4.out', stagger: 0.08 })
-      .to('.hero-anim', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 0.15);  }
+      .to('.hero-anim', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 0.15);
+    var play = function () {
+      tl.play();
+      // If animation frames stall (background tab, very slow phone), still show the hero within 2.5 s.
+      setTimeout(function () { if (tl.progress() < 1) tl.progress(1); }, 2500);
+    };
+    // Plays when the hero is on screen: straight away on a normal page load (it is the first section),
+    // or when it scrolls back into view if the page was opened further down.
+    if (window.ScrollTrigger) ScrollTrigger.create({ trigger: '#hero', start: 'top 85%', once: true, onEnter: play });
+    else play();
+  }
 
   /* ---------------------------------------------------------
      4b. Session photos: CSS does the motion, this only marks
@@ -790,7 +798,7 @@
           image: new URL('assets/logo-mark.png', window.location.href).href,
           prefill: { name: body.full_name, email: body.email, contact: '+91' + body.mobile },
           notes: { package: pkg },
-          theme: { color: '#3D5BEF' },
+          theme: { color: '#1F6BDD' },
           handler: verifyPayment,
           modal: {
             ondismiss: function () {
@@ -955,14 +963,18 @@
     var bar = $('#sticky-cta');
     if (!bar || !('IntersectionObserver' in window)) return;
     var link = $('a', bar);
-    var heroIn = true, pricingIn = false;
+    var pastHero = false, pricingIn = false;
     function update() {
-      var show = !heroIn && !pricingIn;
+      // Shown only once the hero (with its own buttons) has scrolled away upwards.
+      var show = pastHero && !pricingIn;
       bar.classList.toggle('is-visible', show);
       bar.setAttribute('aria-hidden', show ? 'false' : 'true');
       link.tabIndex = show ? 0 : -1;
     }
-    new IntersectionObserver(function (en) { heroIn = en[0].isIntersecting; update(); }, { threshold: 0.05 }).observe($('#hero'));
+    new IntersectionObserver(function (en) {
+      pastHero = !en[0].isIntersecting && en[0].boundingClientRect.top < 0;
+      update();
+    }, { threshold: 0.05 }).observe($('#hero'));
     new IntersectionObserver(function (en) { pricingIn = en[0].isIntersecting; update(); }, { threshold: 0.2 }).observe($('#pricing'));
   }
 
