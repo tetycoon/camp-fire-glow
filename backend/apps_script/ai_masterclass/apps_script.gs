@@ -1,10 +1,11 @@
 /**
  * AI SECRETS REVEALED MASTERCLASS — CENTRAL AUTOMATION SYSTEM
- * Technical logs go to "Logs" | General tracks go to "Sheet1" | AI for Teachers & /ai_teacher go to "ai_teacher"
+ * Technical logs go to "Logs" | General tracks go to "Sheet1" | AI for Teachers & /ai_teacher go to "ai_teacher" | Working Professionals go to "ai_working_professional"
  */
 
 const SHEET_NAME_REG = "Sheet1";
 const SHEET_NAME_AI_TEACHER = "ai_teacher";
+const SHEET_NAME_AI_WORKING_PROF = "ai_working_professional";
 const SHEET_NAME_LOGS = "Logs";
 const SHEET_NAME_LANDING_LEADS = "Landing_Leads";
 const REG_SHEET_DEFAULT_HEADERS = [
@@ -363,6 +364,9 @@ function doGet(e) {
     if (requestedTab === SHEET_NAME_AI_TEACHER) {
       const tSheet = ss.getSheetByName(SHEET_NAME_AI_TEACHER);
       targetSheets = tSheet ? [tSheet] : [];
+    } else if (requestedTab === SHEET_NAME_AI_WORKING_PROF) {
+      const wpSheet = ss.getSheetByName(SHEET_NAME_AI_WORKING_PROF);
+      targetSheets = wpSheet ? [wpSheet] : [];
     } else if (requestedTab === SHEET_NAME_REG) {
       const mSheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
       targetSheets = mSheet ? [mSheet] : [];
@@ -538,6 +542,56 @@ function isAiTeacherRegistration(data, paymentEntity) {
   return false;
 }
 
+function isAiWorkingProfessionalRegistration(data, paymentEntity) {
+  const notes = (paymentEntity && paymentEntity.notes) || (data && data.notes) || {};
+  const trackId = String(
+    (data && (data.trackId || data.track_id || data.category)) ||
+    notes.trackId || notes.track_id || ""
+  ).trim().toLowerCase();
+
+  if (
+    trackId === "professionals" ||
+    trackId === "working_professionals" ||
+    trackId === "working-professionals" ||
+    trackId === "ai_working_professional" ||
+    trackId === "ai-working-professional"
+  ) {
+    return true;
+  }
+
+  const pageUrl = String(
+    (data && (data.pageUrl || data.page_url || data.source)) ||
+    notes.page_url || notes.pageUrl || ""
+  ).trim().toLowerCase();
+  const pagePath = pageUrl.split("?")[0].split("#")[0];
+  if (pagePath.indexOf("/working-professionals") !== -1 || pagePath.indexOf("/ai-working-professional") !== -1) {
+    return true;
+  }
+
+  const combined = [
+    data && data.userType,
+    data && data.track,
+    data && data.course,
+    data && data.batch,
+    notes.track,
+    notes.course,
+    notes.batch,
+    paymentEntity && paymentEntity.description
+  ].join(" | ").toLowerCase();
+
+  if (
+    combined.indexOf("working professional") !== -1 ||
+    combined.indexOf("ai_working_professional") !== -1 ||
+    combined.indexOf("ai-working-professional") !== -1 ||
+    combined.indexOf("ai-powered career development") !== -1 ||
+    combined.indexOf("ai skills for working professionals") !== -1
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
 function getOrCreateAiTeacherSheet(ss) {
   if (!ss) return null;
   let sheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_TEACHER) : null;
@@ -553,19 +607,46 @@ function getOrCreateAiTeacherSheet(ss) {
   return sheet;
 }
 
+function getOrCreateAiWorkingProfSheet(ss) {
+  if (!ss) return null;
+  let sheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_WORKING_PROF) : null;
+  if (!sheet && typeof ss.insertSheet === "function") {
+    sheet = ss.insertSheet(SHEET_NAME_AI_WORKING_PROF);
+  }
+  if (sheet && typeof sheet.getLastRow === "function" && sheet.getLastRow() === 0 && typeof sheet.appendRow === "function") {
+    sheet.appendRow(REG_SHEET_DEFAULT_HEADERS);
+    if (typeof sheet.setFrozenRows === "function") {
+      sheet.setFrozenRows(1);
+    }
+  }
+  return sheet;
+}
+
 function getRegistrationTargetSheet(ss, data, paymentEntity) {
   if (isAiTeacherRegistration(data, paymentEntity)) {
     const teacherSheet = getOrCreateAiTeacherSheet(ss);
     if (teacherSheet) return teacherSheet;
   }
+  if (isAiWorkingProfessionalRegistration(data, paymentEntity)) {
+    const wpSheet = getOrCreateAiWorkingProfSheet(ss);
+    if (wpSheet) return wpSheet;
+  }
   return (typeof ss.getSheetByName === "function" && ss.getSheetByName(SHEET_NAME_REG)) || (typeof ss.getSheets === "function" ? ss.getSheets()[0] : null);
 }
 
-function getAllRegistrationSheets(ss, preferTeacherFirst) {
+function getAllRegistrationSheets(ss, preferTab) {
   if (!ss) return [];
   const mainSheet = (typeof ss.getSheetByName === "function" && ss.getSheetByName(SHEET_NAME_REG)) || (typeof ss.getSheets === "function" ? ss.getSheets()[0] : null);
   const teacherSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_TEACHER) : null;
-  const ordered = preferTeacherFirst ? [teacherSheet, mainSheet] : [mainSheet, teacherSheet];
+  const wpSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_WORKING_PROF) : null;
+  let ordered;
+  if (preferTab === true || preferTab === SHEET_NAME_AI_TEACHER) {
+    ordered = [teacherSheet, wpSheet, mainSheet];
+  } else if (preferTab === SHEET_NAME_AI_WORKING_PROF) {
+    ordered = [wpSheet, teacherSheet, mainSheet];
+  } else {
+    ordered = [mainSheet, teacherSheet, wpSheet];
+  }
   const result = [];
   const seenNames = {};
   for (let i = 0; i < ordered.length; i++) {
@@ -1415,7 +1496,7 @@ function resolveAiMasterclassTrackInfo(selectedTrack, sessionDate, sessionTime) 
       subjectTag: "AI for Students — Career Guidance (Date Announced Soon)"
     };
   }
-  if (lower.indexOf("working professional") !== -1) {
+  if (lower.indexOf("working professional") !== -1 || lower.indexOf("working_professional") !== -1 || lower.indexOf("career development") !== -1 || lower.indexOf("ai skills for working professionals") !== -1) {
     return {
       trackName: "AI for Working Professionals",
       isFixedFriday: false,
@@ -1920,7 +2001,7 @@ function createRazorpayOrder(data) {
       notes: {
         product_key: "ai_masterclass",
         track: trackInfo.trackName,
-        track_id: data.trackId || (isAiTeacherRegistration(data, null) ? "teachers" : ""),
+        track_id: data.trackId || (isAiTeacherRegistration(data, null) ? "teachers" : (isAiWorkingProfessionalRegistration(data, null) ? "professionals" : "")),
         page_url: String(data.pageUrl || "").substring(0, 250),
         course: courseName,
         has_pdf_material: isPdfMaterial ? "YES" : "NO",
@@ -2069,6 +2150,7 @@ function saveToSheet(data, orderId) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   assertSpreadsheetIsolation(ss);
   const isTeacher = isAiTeacherRegistration(data, null);
+  const isWorkingProf = !isTeacher && isAiWorkingProfessionalRegistration(data, null);
   let sheet = getRegistrationTargetSheet(ss, data, null);
   repairMisalignedMasterclassRows(sheet);
   const layout = getRegSheetLayout(sheet);
@@ -2078,12 +2160,12 @@ function saveToSheet(data, orderId) {
     name: sanitizeCell(data.name),
     email: sanitizeCell(data.email),
     phone: "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""),
-    profession: sanitizeCell(data.userType || (isTeacher ? "AI for Teachers" : "Professional")),
+    profession: sanitizeCell(data.userType || (isTeacher ? "AI for Teachers" : (isWorkingProf ? "AI for Working Professionals" : "Professional"))),
     language: sanitizeCell(data.modeOfSession || data.language || "Online Session (Live)"),
     amount: validAmount,
     status: "INITIATED",
-    batch: sanitizeCell(data.batch || (isTeacher ? "AI for Teachers (Live Online)" : "")),
-    sessionDate: sanitizeCell(data.sessionDate || (isTeacher ? "To Be Announced" : "")),
+    batch: sanitizeCell(data.batch || (isTeacher ? "AI for Teachers (Live Online)" : (isWorkingProf ? "AI for Working Professionals (Live Online)" : ""))),
+    sessionDate: sanitizeCell(data.sessionDate || ((isTeacher || isWorkingProf) ? "To Be Announced" : "")),
     orderId: orderId,
     paymentId: "",
     emailStatus: "WAITING",
@@ -2092,8 +2174,8 @@ function saveToSheet(data, orderId) {
     reminder2h: "NO",
     reminder15m: "NO",
     pageUrl: sanitizeCell(data.pageUrl || ""),
-    sessionTime: sanitizeCell(data.sessionTime || (isTeacher ? "5:30 PM – 8:30 PM IST" : "")),
-    preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : ""))
+    sessionTime: sanitizeCell(data.sessionTime || (isTeacher ? "5:30 PM – 8:30 PM IST" : (isWorkingProf ? "To Be Announced" : ""))),
+    preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : (isWorkingProf ? "Upcoming Batch (Date Announced in WhatsApp)" : "")))
   }));
 }
 
@@ -2284,8 +2366,10 @@ function processVerifiedMasterclassPayment(orderId, paymentId, isInternational, 
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     assertSpreadsheetIsolation(ss);
-    const preferTeacherFirst = isAiTeacherRegistration(extraData, null);
-    const candidateSheets = getAllRegistrationSheets(ss, preferTeacherFirst);
+    const preferTab = isAiTeacherRegistration(extraData, null)
+      ? SHEET_NAME_AI_TEACHER
+      : (isAiWorkingProfessionalRegistration(extraData, null) ? SHEET_NAME_AI_WORKING_PROF : false);
+    const candidateSheets = getAllRegistrationSheets(ss, preferTab);
 
     let sheet = null;
     let layout = null;
@@ -2380,7 +2464,12 @@ function processVerifiedMasterclassPayment(orderId, paymentId, isInternational, 
     const phoneClean = row[3] ? row[3].toString().replace(/\D/g, '') : "";
     const modeOrLang = row[5] || (extraData && (extraData.language || extraData.modeOfSession)) || "";
     const isTeacherTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_TEACHER;
-    const selectedTrack = String(row[4] || (extraData && (extraData.userType || extraData.course)) || (isTeacherTab ? "AI for Teachers" : "")).replace(/^'/, "").trim();
+    const isWorkingProfTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_WORKING_PROF;
+    const selectedTrack = String(
+      row[4] ||
+      (extraData && (extraData.userType || extraData.course)) ||
+      (isTeacherTab ? "AI for Teachers" : (isWorkingProfTab ? "AI for Working Professionals" : ""))
+    ).replace(/^'/, "").trim();
 
     // Partial Failure Recovery: Check if invoice was already created in FunnelsDone / PDF in a previous attempt
     let invRecord = null;
@@ -2955,6 +3044,7 @@ function reconcileAiMasterclassRows() {
   for (let sIdx = 0; sIdx < regSheets.length; sIdx++) {
     const sheet = regSheets[sIdx];
     const isTeacherTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_TEACHER;
+    const isWorkingProfTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_WORKING_PROF;
     repairMisalignedMasterclassRows(sheet);
     const layout = getRegSheetLayout(sheet);
     const rows = sheet.getDataRange().getValues();
@@ -2979,9 +3069,9 @@ function reconcileAiMasterclassRows() {
         const isTestTx = isAuthorizedLiveTest(email, expectedAmountInr);
         const isUpscaleOffline = (expectedAmountInr >= 4000) || String(row[5] || "").toLowerCase().includes("offline") || String(row[5] || "").toLowerCase().includes("chennai");
         const defaultTime = getUpcomingWebinarTime();
-        const sessionDate = row[layout.sessionDate] || row[17] || (isTeacherTab ? "To Be Announced" : (isUpscaleOffline ? "October 2nd week 2026 (Sunday)" : defaultTime.toDateString()));
-        const sessionTime = row[layout.sessionTime] || row[18] || (isTeacherTab ? "5:30 PM – 8:30 PM IST" : (isUpscaleOffline ? "9:00 AM – 5:30 PM IST" : "5:30 PM – 8:30 PM IST"));
-        const recTrackInfo = resolveAiMasterclassTrackInfo(row[4] || (isTeacherTab ? "AI for Teachers" : ""), sessionDate, sessionTime);
+        const sessionDate = row[layout.sessionDate] || row[17] || ((isTeacherTab || isWorkingProfTab) ? "To Be Announced" : (isUpscaleOffline ? "October 2nd week 2026 (Sunday)" : defaultTime.toDateString()));
+        const sessionTime = row[layout.sessionTime] || row[18] || (isTeacherTab ? "5:30 PM – 8:30 PM IST" : (isWorkingProfTab ? "To Be Announced" : (isUpscaleOffline ? "9:00 AM – 5:30 PM IST" : "5:30 PM – 8:30 PM IST")));
+        const recTrackInfo = resolveAiMasterclassTrackInfo(row[4] || (isTeacherTab ? "AI for Teachers" : (isWorkingProfTab ? "AI for Working Professionals" : "")), sessionDate, sessionTime);
         const courseTitle = isUpscaleOffline ? "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)" : ("AI Secrets Revealed Masterclass (" + recTrackInfo.trackName + ")");
 
         let invoiceNo = "TT/26-27/" + payId.replace(/[^A-Za-z0-9]/g, "").slice(-6).toUpperCase();
