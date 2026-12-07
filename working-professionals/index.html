@@ -62,8 +62,9 @@
     fbq('init', '1077721348415196');
     fbq('init', '1471178434042180');
     fbq('track', 'PageView');
-    fbq('track', 'ViewContent', {
-      content_name: 'AI Working Professionals Session',
+    fbq('trackSingle', '1077721348415196', 'ViewContent', {
+      content_name: 'Working Professional Session',
+      content_category: 'AI Session',
       value: 99,
       currency: 'INR'
     });
