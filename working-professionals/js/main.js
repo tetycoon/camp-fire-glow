@@ -610,18 +610,18 @@ if (regDialog && regForm) {
         throw new Error(json.error || "Registration could not be saved");
       }
 
-      const leadEventId = String(json.leadId || json.orderId || clientLeadId).trim();
-      const leadKey = `lead_tracked_${leadEventId}`;
+      const registrationId = String(json.leadId || json.orderId || clientLeadId).trim();
+      const leadKey = `lead_tracked_${registrationId}`;
       if (!sessionStorage.getItem(leadKey)) {
         try { sessionStorage.setItem(leadKey, "true"); } catch (_) {}
         if (typeof window.fbq === "function") {
           try {
-            window.fbq("track", "Lead", {
-              content_name: "AI Working Professionals Session",
-              content_category: "AI Working Professionals Session",
+            window.fbq("trackSingle", "1077721348415196", "Lead", {
+              content_name: "Working Professional Session",
+              content_category: "AI Session",
               value: finalAmount,
               currency: "INR"
-            }, { eventID: leadEventId });
+            }, { eventID: registrationId });
           } catch (_) {}
         }
         if (typeof window.gtag === "function") {
@@ -629,7 +629,7 @@ if (regDialog && regForm) {
             window.gtag("event", "generate_lead", {
               event_category: "Registration Form",
               event_label: courseName,
-              transaction_id: leadEventId
+              transaction_id: registrationId
             });
           } catch (_) {}
         }
@@ -704,8 +704,9 @@ if (regDialog && regForm) {
             try { sessionStorage.setItem(`purchase_tracked_${paymentId}`, "true"); } catch (_) {}
             if (typeof window.fbq === "function") {
               try {
-                window.fbq("track", "Purchase", {
-                  content_name: "AI Working Professionals Session",
+                window.fbq("trackSingle", "1077721348415196", "Purchase", {
+                  content_name: "Working Professional Session",
+                  content_category: "AI Session",
                   currency: "INR",
                   value: Number(verifyData.amount) || finalAmount
                 }, { eventID: paymentId });
