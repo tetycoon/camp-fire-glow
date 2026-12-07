@@ -9,9 +9,10 @@ const CONFIG = {
   whatsappNumber: "917558133039",
   whatsappMessage: "Hi, I am interested in joining the AI-Powered Career Development Session. Please share the details.",
 
-  // Google Apps Script web app URL that saves registrations to your Google Sheet.
-  // See google-apps-script/README.md. Looks like: https://script.google.com/macros/s/XXXX/exec
-  registrationEndpoint: "",
+  // Google Apps Script web app URL that saves registrations to your Google Sheet ("ai_working_professional").
+  registrationEndpoint: "https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec",
+  razorpayFallbackKey: "rzp_live_T2CbVONQc6qrqj",
+  whatsappCommunity: "https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N",
 
   // Packages shown in the form. Prices are display only here; the Google Apps Script
   // sets the real amount from the package key, so keep both in sync.
@@ -501,6 +502,23 @@ if (regDialog && regForm) {
   });
 
   /* ---- submit ---- */
+  const TEST_EMAILS = ["ambroseselva001@gmail.com", "techtycoondigitalsolutions@gmail.com"];
+  const loadRazorpayScript = () => new Promise((resolve) => {
+    if (window.Razorpay) { resolve(true); return; }
+    const existing = document.getElementById("razorpay-script");
+    if (existing) {
+      existing.addEventListener("load", () => resolve(Boolean(window.Razorpay)), { once: true });
+      existing.addEventListener("error", () => resolve(false), { once: true });
+      return;
+    }
+    const script = document.createElement("script");
+    script.id = "razorpay-script";
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+
   regForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     attempted = true;
@@ -524,24 +542,214 @@ if (regDialog && regForm) {
 
     if (!CONFIG.registrationEndpoint) { showNotConnected(data); return; }
 
+    const pkg = CONFIG.packages[data.package];
+    const isTestEmail = TEST_EMAILS.includes(data.email);
+    const finalAmount = isTestEmail ? 1 : pkg.price;
+    const isBundle = data.package === "bundle";
+    const baseAmount = isTestEmail ? 1 : Math.round((finalAmount / 1.18) * 100) / 100;
+    const gstAmount = isTestEmail ? 0 : Math.round((finalAmount - baseAmount) * 100) / 100;
+    const courseName = isBundle
+      ? "AI Secrets Revealed Masterclass (AI for Working Professionals) + Resource Toolkit"
+      : "AI Secrets Revealed Masterclass (AI for Working Professionals)";
+    const clientLeadId = "lead_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 9);
+
+    const utm = {
+      utm_source: params.get("utm_source") || sessionStorage.getItem("utm_source") || "",
+      utm_medium: params.get("utm_medium") || sessionStorage.getItem("utm_medium") || "",
+      utm_campaign: params.get("utm_campaign") || sessionStorage.getItem("utm_campaign") || "",
+      utm_content: params.get("utm_content") || sessionStorage.getItem("utm_content") || "",
+      utm_term: params.get("utm_term") || sessionStorage.getItem("utm_term") || "",
+      gclid: params.get("gclid") || sessionStorage.getItem("gclid") || "",
+      fbclid: params.get("fbclid") || sessionStorage.getItem("fbclid") || ""
+    };
+
     submitBtn.classList.add("loading");
-    submitBtn.querySelector(".btn-label").textContent = "Registering…";
+    submitBtn.querySelector(".btn-label").textContent = "Initiating Checkout…";
     try {
-      const body = new URLSearchParams({
-        ...data,
-        source: location.origin + location.pathname,
-        utm_source: params.get("utm_source") || "",
-        utm_medium: params.get("utm_medium") || "",
-        utm_campaign: params.get("utm_campaign") || ""
+      const rzpLoaded = await loadRazorpayScript();
+      if (!rzpLoaded) {
+        throw new Error("Failed to load Razorpay payment gateway. Please try again.");
+      }
+
+      const payload = {
+        leadId: clientLeadId,
+        ...utm,
+        utm,
+        userAgent: navigator.userAgent || "",
+        userType: "AI for Working Professionals",
+        trackId: "professionals",
+        pageUrl: location.href,
+        leadSource: "Direct",
+        name: data.name,
+        email: data.email,
+        phone: data.whatsapp,
+        countryCode: "+91",
+        isInternational: false,
+        language: "Online Session (Live)",
+        batch: `${pkg.name}${data.role ? ` — ${data.role}` : ""}${data.company ? ` (${data.company})` : ""}`,
+        preferredSlot: "Upcoming Batch (Date Announced in WhatsApp)",
+        hasPdfMaterial: isBundle ? "YES" : "NO",
+        course: courseName,
+        baseAmount,
+        gstAmount,
+        amount: finalAmount,
+        sessionDate: "To Be Announced",
+        sessionTime: "To Be Announced",
+        companyName: data.company,
+        gstin: "",
+        seats: 1
+      };
+
+      const res = await fetch(CONFIG.registrationEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
       });
-      // Simple form-encoded POST: no CORS preflight, and Apps Script returns readable JSON.
-      const res = await fetch(CONFIG.registrationEndpoint, { method: "POST", body });
       const json = await res.json();
-      if (!res.ok || !json.ok || !json.id) throw new Error(json.error || "Registration was not saved");
-      // The server decides the amount from the package; fall back to the displayed price only if it didn't send one.
-      showPayStep(json.id, data, json.amount || CONFIG.packages[data.package].price);
+      if (!res.ok || !json.success || !json.orderId) {
+        throw new Error(json.error || "Registration could not be saved");
+      }
+
+      const leadEventId = String(json.leadId || json.orderId || clientLeadId).trim();
+      const leadKey = `lead_tracked_${leadEventId}`;
+      if (!sessionStorage.getItem(leadKey)) {
+        try { sessionStorage.setItem(leadKey, "true"); } catch (_) {}
+        if (typeof window.fbq === "function") {
+          try {
+            window.fbq("track", "Lead", {
+              content_name: "AI Working Professionals Session",
+              content_category: "AI Working Professionals Session",
+              value: finalAmount,
+              currency: "INR"
+            }, { eventID: leadEventId });
+          } catch (_) {}
+        }
+        if (typeof window.gtag === "function") {
+          try {
+            window.gtag("event", "generate_lead", {
+              event_category: "Registration Form",
+              event_label: courseName,
+              transaction_id: leadEventId
+            });
+          } catch (_) {}
+        }
+      }
+
+      const options = {
+        key: json.keyId || CONFIG.razorpayFallbackKey,
+        order_id: json.orderId,
+        amount: finalAmount * 100,
+        currency: "INR",
+        name: "TECH TYCOON DIGITAL SOLUTION LLP",
+        description: `${courseName} (${pkg.name})`,
+        prefill: {
+          name: data.name,
+          email: data.email,
+          contact: data.whatsapp
+        },
+        notes: {
+          product_key: "ai_masterclass",
+          track: "AI for Working Professionals",
+          track_id: "professionals",
+          course: courseName,
+          hasPdfMaterial: isBundle ? "YES" : "NO",
+          role: data.role,
+          company: data.company || "N/A"
+        },
+        theme: { color: "#0b2256" },
+        handler: async (response) => {
+          const paymentId = String(response?.razorpay_payment_id || "").trim();
+          const orderId = String(response?.razorpay_order_id || json.orderId || "").trim();
+          const signature = String(response?.razorpay_signature || "").trim();
+          if (!paymentId || !orderId || !signature) {
+            showAlert("Payment verification failed: Missing Razorpay signature or payment ID.", { type: "error" });
+            return;
+          }
+
+          submitBtn.classList.add("loading");
+          submitBtn.querySelector(".btn-label").textContent = "Verifying Payment…";
+          try {
+            const verifyRes = await fetch(CONFIG.registrationEndpoint, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                paymentSuccess: true,
+                razorpay_order_id: orderId,
+                razorpay_payment_id: paymentId,
+                razorpay_signature: signature,
+                isInternational: false,
+                email: data.email,
+                name: data.name,
+                language: "Online Session (Live)",
+                userType: "AI for Working Professionals",
+                trackId: "professionals",
+                preferredSlot: "Upcoming Batch (Date Announced in WhatsApp)",
+                sessionDate: "To Be Announced",
+                sessionTime: "To Be Announced",
+                baseAmount,
+                gstAmount,
+                amount: finalAmount,
+                companyName: data.company,
+                gstin: "",
+                leadSource: "Direct",
+                hasPdfMaterial: isBundle ? "YES" : "NO",
+                course: courseName
+              })
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyData || !verifyData.success) {
+              throw new Error(verifyData?.error || "Unable to verify payment signature.");
+            }
+
+            try { sessionStorage.setItem(`purchase_tracked_${paymentId}`, "true"); } catch (_) {}
+            if (typeof window.fbq === "function") {
+              try {
+                window.fbq("track", "Purchase", {
+                  content_name: "AI Working Professionals Session",
+                  currency: "INR",
+                  value: Number(verifyData.amount) || finalAmount
+                }, { eventID: paymentId });
+              } catch (_) {}
+            }
+
+            if (verifyData.invoiceToken) {
+              try { sessionStorage.setItem(`inv_tok_${paymentId}`, verifyData.invoiceToken); } catch (_) {}
+              try { localStorage.setItem(`inv_tok_${paymentId}`, verifyData.invoiceToken); } catch (_) {}
+            }
+
+            const thankYouUrl = `/thank-you?paymentId=${encodeURIComponent(paymentId)}&orderId=${encodeURIComponent(orderId)}&track=professionals`;
+            window.location.href = thankYouUrl;
+          } catch (verifyErr) {
+            if (!regDialog.open && canModal) regDialog.showModal();
+            showAlert(verifyErr?.message || "Could not verify payment. Please contact +91 7558133039.", {
+              type: "error",
+              linkText: "Message us on WhatsApp",
+              linkHref: waLink(detailsMessage(data, `\nPayment ID: ${paymentId}\nOrder ID: ${orderId}`))
+            });
+          } finally {
+            submitBtn.classList.remove("loading");
+            submitBtn.querySelector(".btn-label").textContent = "Register Now";
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            submitBtn.classList.remove("loading");
+            submitBtn.querySelector(".btn-label").textContent = "Register Now";
+            if (!regDialog.open && canModal) regDialog.showModal();
+            showAlert("Payment was not completed. Click Register Now to try again.", { type: "warn" });
+          }
+        }
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on("payment.failed", () => {
+        if (!regDialog.open && canModal) regDialog.showModal();
+        showAlert("Payment failed. Please try again or contact +91 7558133039.", { type: "error" });
+      });
+      if (regDialog.open) regDialog.close();
+      rzp.open();
     } catch (err) {
-      showAlert("We couldn't save your registration. Please check your connection and try again, or", {
+      showAlert(err?.message || "We couldn't start payment. Please check your connection and try again, or", {
         type: "error",
         linkText: "register on WhatsApp",
         linkHref: waLink(detailsMessage(data))
