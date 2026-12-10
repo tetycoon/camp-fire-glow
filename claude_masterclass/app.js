@@ -755,7 +755,7 @@ async function handleFormSubmit(e) {
     submitBtn.disabled = true;
 
     const isInternational = countryCode !== '+91';
-    let razorpayKey = isInternational ? "rzp_live_gfoS1OjC8tvWjP" : "rzp_live_T2CbVONQc6qrqj";
+    let razorpayKey = "";
 
     try {
         const { baseAmount, gstAmount } = getGstBreakdown();
@@ -829,7 +829,12 @@ async function handleFormSubmit(e) {
             return;
         }
 
-        if (!razorpayKey) { razorpayKey = isInternational ? "rzp_live_gfoS1OjC8tvWjP" : "rzp_live_T2CbVONQc6qrqj"; }
+        if (!razorpayKey) {
+            alert("Unable to initialize payment gateway. Please try again.");
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            return;
+        }
         // Step 2: Open Razorpay Modal
         const options = {
             key: razorpayKey,
@@ -853,6 +858,8 @@ async function handleFormSubmit(e) {
                 contact: phone
             },
             notes: {
+                product_key: "claude_masterclass",
+                product: "claude_masterclass",
                 base_amount: String(baseAmount),
                 gst_amount: String(gstAmount)
             },
