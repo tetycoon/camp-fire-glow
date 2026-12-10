@@ -104,7 +104,21 @@ const ThankYou = () => {
     const phone = stateData.phone || "";
     const course = stateData.course || "AI Secrets Revealed Masterclass";
     const amount = stateData.amount || "";
-    const noGst = Boolean(stateData.noGst || String(course).toLowerCase().includes("academy"));
+    const courseLowerForGst = String(stateData.course || searchParams.get("course") || "").toLowerCase();
+    const pathnameLower = location.pathname.toLowerCase();
+    const nonGstMarkers = [
+        "claude", "academy", "bgm", "professional", "consulting",
+        "1on1", "1-on-1", "upscale", "bundle", "resources", "250+"
+    ];
+    const gstEligibleMarkers = ["ai secrets", "ai masterclass", "ai_masterclass", "ai-masterclass", "filmmaking", "video"];
+    const isExplicitNonGstCourse =
+        Boolean(stateData.noGst) ||
+        nonGstMarkers.some((m) => pathnameLower.includes(m) || courseLowerForGst.includes(m));
+    const isGstEligibleCourse = !isExplicitNonGstCourse && (
+        gstEligibleMarkers.some((m) => courseLowerForGst.includes(m) || pathnameLower.includes(m)) ||
+        (!courseLowerForGst && String(course).toLowerCase().includes("ai secrets"))
+    );
+    const noGst = Boolean(stateData.noGst || !isGstEligibleCourse);
     const isClaude = Boolean(String(course).toLowerCase().includes("claude") || location.pathname.includes("claude") || searchParams.get("course")?.toLowerCase().includes("claude"));
     const isFilmmaking = Boolean(String(course).toLowerCase().includes("filmmaking") || String(course).toLowerCase().includes("video") || location.pathname.includes("filmmaking") || location.pathname.includes("video"));
 
