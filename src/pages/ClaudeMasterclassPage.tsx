@@ -646,6 +646,8 @@ const ClaudeMasterclassPage: React.FC = () => {
           contact: fullPhone
         },
         notes: {
+          product_key: "claude_masterclass",
+          product: "claude_masterclass",
           base_amount: String(gstBreakdown.baseAmount),
           gst_amount: String(gstBreakdown.gstAmount),
           gstin: sanitizedGstin || "N/A",
