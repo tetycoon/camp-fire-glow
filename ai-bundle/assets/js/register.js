@@ -21,8 +21,13 @@
     timeoutMs: 25000
   };
 
+  // Lifetime Access add-on (+₹10,000). Keep this false until the updated
+  // AI_BUNDLE_APPS_SCRIPT (with LIFETIME_ADDON_PRICE) is deployed in Apps Script;
+  // otherwise the server would price the order without the add-on.
+  var LIFETIME_ENABLED = false;
+
   var DEFAULT_COUPON = "AMIABLE";
-  var PRICES = { original: 50000, offer: 30000 };
+  var PRICES = { original: 50000, offer: 30000, lifetime: 10000 };
   var COUPONS = {
     AMIABLE: { price: 30000, message: "AMIABLE applied — ₹20,000 off Early Bird offer unlocked." },
     AIANTONY: { price: 15000, special: true, message: "AIANTONY applied — special price ₹15,000 unlocked!" }
@@ -52,6 +57,10 @@
   var alertBox = document.getElementById("regAlert");
   var submitBtn = document.getElementById("regSubmit");
   var submitLabel = submitBtn.querySelector(".reg__label");
+  var lifetimeBox = document.getElementById("regLifetimeBox");
+  var lifetime = document.getElementById("regLifetime");
+  var sumLifetime = document.getElementById("sumLifetime");
+  if (lifetimeBox) lifetimeBox.hidden = !LIFETIME_ENABLED;
   var regNote = form.querySelector(".reg__note");
   if (regNote) {
     regNote.textContent = "🔒 100% Secure Razorpay Checkout · Instant Email Confirmation & Official Invoice";
@@ -104,10 +113,15 @@
     return { code: code, status: "invalid", price: PRICES.offer };
   }
 
+  function wantsLifetime() {
+    return LIFETIME_ENABLED && !!lifetime && lifetime.checked;
+  }
+
+  // Recomputed from scratch every time, so the add-on can only be counted once.
   function getEffectivePayablePrice() {
     var s = couponState();
     if (isTestEmailEntered()) return 1;
-    return s.price;
+    return s.price + (wantsLifetime() ? PRICES.lifetime : 0);
   }
 
   function renderCoupon() {
@@ -125,7 +139,14 @@
     // AIANTONY: strike the ₹30,000 offer price and show ₹15,000 as final
     sumOffer.classList.toggle("is-struck", !!s.special);
     sumSpecial.hidden = !s.special;
-    sumFinal.textContent = rupees(finalPayable);
+    if (sumLifetime) sumLifetime.hidden = !wantsLifetime();
+    var finalText = rupees(finalPayable);
+    if (sumFinal.textContent !== finalText) {
+      sumFinal.textContent = finalText;
+      sumFinal.classList.remove("is-bump");
+      void sumFinal.offsetWidth;                   // restart the pop animation
+      sumFinal.classList.add("is-bump");
+    }
     sumFinal.classList.toggle("is-special", !!s.special);
 
     if (!submitting && submitLabel) {
@@ -141,6 +162,7 @@
   f.coupon.addEventListener("blur", renderCoupon);
   f.email.addEventListener("input", renderCoupon);
   f.email.addEventListener("blur", renderCoupon);
+  if (lifetime) lifetime.addEventListener("change", function () { renderCoupon(); });
 
   document.getElementById("couponRemove").addEventListener("click", function () {
     f.coupon.value = "";
@@ -197,6 +219,7 @@
       countryCode: phone.indexOf("+91") === 0 ? "+91" : phone.slice(0, 4),
       coupon: c,
       payableAmount: getEffectivePayablePrice(),
+      lifetimeAccess: wantsLifetime(),
       isTest: isTestEmailEntered()
     };
   }
@@ -220,6 +243,7 @@
     submitBtn.disabled = on;
     submitBtn.classList.toggle("is-loading", on);
     submitBtn.setAttribute("aria-busy", on ? "true" : "false");
+    if (lifetime) lifetime.disabled = on;          // no changing the add-on mid-payment
     submitLabel.textContent = on
       ? (customText || "INITIALIZING PAYMENT…")
       : ("PROCEED TO PAY " + rupees(getEffectivePayablePrice()));
@@ -236,7 +260,7 @@
     var invPart = invoiceNumber ? (" · Invoice No: " + invoiceNumber) : "";
     document.getElementById("regDoneText").textContent =
       "Thank you, " + firstName + "! Your payment of " + rupees(data.payableAmount) +
-      " for the 10+ Advanced AI Courses Bundle is confirmed (Payment ID: " + paymentId + invPart +
+      " for the 10+ Advanced AI Courses Bundle" + (data.lifetimeAccess ? " with Lifetime Access" : "") + " is confirmed (Payment ID: " + paymentId + invPart +
       "). We have sent your confirmation email and official PDF Invoice to " + data.email + ".";
 
     modal.hidden = false;
@@ -284,6 +308,7 @@
       amount: data.payableAmount,
       final_price: data.payableAmount,
       original_price: PRICES.original,
+      lifetime_access: data.lifetimeAccess,
       currency: "INR",
       isTest: data.isTest,
       page: location.href,
@@ -319,6 +344,11 @@
         throw new Error("Razorpay Key ID was not returned by the server.");
       }
       if (orderJson.amount) serverAmount = Number(orderJson.amount);
+      // Never undercharge: if Lifetime was chosen, the server's price must include it.
+      if (data.lifetimeAccess && !data.isTest && serverAmount !== data.payableAmount) {
+        throw new Error("The price could not be confirmed for Lifetime Access (" + rupees(data.payableAmount) +
+          "). Please refresh the page and try again, or contact us on WhatsApp.");
+      }
     } catch (err) {
       setLoading(false);
       showAlert("error", (err && err.message) || "Could not connect to registration server. Please try again.");
@@ -366,7 +396,8 @@
         product: "ai_bundle",
         ref_id: orderId,
         coupon: appliedCode,
-        amount_paid: String(serverAmount)
+        amount_paid: String(serverAmount),
+        lifetime_access: String(!!data.lifetimeAccess)
       },
       theme: {
         color: "#0284C7"
@@ -408,7 +439,8 @@
               coupon: appliedCode,
               promoCode: appliedCode,
               amount: serverAmount,
-              final_price: serverAmount
+              final_price: serverAmount,
+              lifetime_access: data.lifetimeAccess
             })
           });
           var verifyData = await verifyRes.json();
