@@ -270,6 +270,7 @@
 
       <!-- form view -->
       <form class="reg__form" id="regForm" novalidate>
+        <div class="reg__col reg__col--details">
         <div class="field">
           <label for="regName">Full Name</label>
           <input id="regName" name="name" type="text" autocomplete="name" placeholder="Enter your full name" required />
@@ -297,15 +298,25 @@
           </div>
           <small class="coupon__msg" id="couponMsg" aria-live="polite"></small>
         </div>
+        </div>
 
+        <div class="reg__col reg__col--pay">
         <div class="summary" aria-live="polite">
           <div class="summary__row"><span>Original Price</span><s>&#8377;50,000</s></div>
           <div class="summary__row" id="sumOffer"><span>Offer Price</span><b id="sumOfferVal">&#8377;30,000</b></div>
           <div class="summary__row summary__row--special" id="sumSpecial" hidden><span>AIANTONY Special Price</span><b>&#8377;15,000</b></div>
+          <div class="summary__row summary__row--addon" id="sumLifetime" hidden><span>Lifetime Access</span><b>+&#8377;10,000</b></div>
           <div class="summary__total"><span>Final Payable Price</span><b id="sumFinal">&#8377;30,000</b></div>
         </div>
 
         <p class="reg__alert" id="regAlert" role="alert" hidden></p>
+
+        <!-- Lifetime Access add-on: shown only when LIFETIME_ENABLED is true in assets/js/register.js -->
+        <label class="addon" for="regLifetime" id="regLifetimeBox" hidden>
+          <input id="regLifetime" name="lifetime_access" type="checkbox" />
+          <span class="addon__box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="addon__text">I want <b>Lifetime Access</b> <em>(+&#8377;10,000)</em></span>
+        </label>
 
         <button class="cta reg__submit" id="regSubmit" type="submit">
           <span class="reg__spinner" aria-hidden="true"></span>
@@ -313,6 +324,7 @@
           <svg class="cta__arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
         <p class="reg__note">&#x1F512; 100% Secure Razorpay Checkout &middot; Instant Email Confirmation &amp; Official Invoice</p>
+        </div>
       </form>
 
       <!-- success view (only shown when the server confirms the registration) -->

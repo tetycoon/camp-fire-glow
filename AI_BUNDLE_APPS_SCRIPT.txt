@@ -14,6 +14,8 @@
  *   - Offer Price    : ₹30,000 (Default / Coupon: AMIABLE — Save ₹20,000)
  *   - Special Price  : ₹15,000 (Coupon: AIANTONY — Save ₹35,000)
  *   - Live ₹1 Test   : ₹1 for authorized test emails
+ *   - Lifetime Access: +₹10,000 add-on when the request has lifetime_access === true
+ *                      (added once, on top of the coupon/offer price, server-side)
  * ============================================================================
  */
 
@@ -68,8 +70,39 @@ const PRICING_CONFIG = {
   COUPONS: {
     "AMIABLE": { price: 30000, discount: 20000, label: "AMIABLE Offer (₹30,000)" },
     "AIANTONY": { price: 15000, discount: 35000, label: "AIANTONY Special Offer (₹15,000)" }
-  }
+  },
+  LIFETIME_ADDON_PRICE: 10000
 };
+
+/** True only for an explicit opt-in (boolean true or the string "true" from Razorpay notes). */
+function wantsLifetimeAccess(data) {
+  if (!data) return false;
+  const v = data.lifetime_access !== undefined ? data.lifetime_access : data.lifetimeAccess;
+  return v === true || String(v).trim().toLowerCase() === "true";
+}
+
+/** Best guess of the coupon when a row has none: ₹15,000 or ₹25,000 (with Lifetime) means AIANTONY. */
+function guessCouponFromAmount(amount) {
+  const n = Math.round(Number(amount) || 0);
+  return (n === 15000 || n === 15000 + PRICING_CONFIG.LIFETIME_ADDON_PRICE) ? "AIANTONY" : "AMIABLE";
+}
+
+/**
+ * Splits a paid total into the coupon/offer price and the Lifetime add-on, using only
+ * the amount and coupon (both stored on every Sheet1 row), so invoices and emails can
+ * show the add-on without a new Sheet column.
+ */
+function splitBundleAmount(totalAmount, couponCode) {
+  const total = Math.round(Number(totalAmount) || 0);
+  const coupon = PRICING_CONFIG.COUPONS[String(couponCode || "").trim().toUpperCase()];
+  const base = coupon ? coupon.price : PRICING_CONFIG.DEFAULT_OFFER_PRICE;
+  const hasLifetime = total === base + PRICING_CONFIG.LIFETIME_ADDON_PRICE;
+  return {
+    basePrice: hasLifetime ? base : total,
+    lifetimeAddon: hasLifetime ? PRICING_CONFIG.LIFETIME_ADDON_PRICE : 0,
+    hasLifetime: hasLifetime
+  };
+}
 
 const INCLUDED_COURSES = [
   "Advance Filmmaking Mastery & Video Editing",
@@ -309,7 +342,8 @@ function isAuthorizedLiveTest(email, amount) {
   const cleanEmail = String(email || "").trim().toLowerCase();
   const numAmount = Number(amount);
   if (TEST_EMAILS.indexOf(cleanEmail) === -1) return false;
-  return numAmount === 1 || isNaN(numAmount) || numAmount === 30000 || numAmount === 15000;
+  return numAmount === 1 || isNaN(numAmount) || numAmount === 30000 || numAmount === 15000 ||
+    numAmount === 30000 + PRICING_CONFIG.LIFETIME_ADDON_PRICE || numAmount === 15000 + PRICING_CONFIG.LIFETIME_ADDON_PRICE;
 }
 
 function isExplicitOneRupeeTest(email, amount) {
@@ -323,6 +357,8 @@ function isExplicitOneRupeeTest(email, amount) {
  * - AIANTONY -> ₹15,000 (Save ₹35,000)
  * - AMIABLE (or empty/default) -> ₹30,000 (Save ₹20,000)
  * - Authorized test email requesting ₹1 (or testing) -> ₹1
+ * - lifetime_access === true -> +₹10,000 on top of the coupon/offer price (once)
+ * The browser's amount is never trusted: the total is recomputed here.
  */
 function resolveBundlePricing(data) {
   const email = String((data && data.email) || "").trim().toLowerCase();
@@ -346,15 +382,21 @@ function resolveBundlePricing(data) {
     };
   }
 
+  const lifetimeAccess = wantsLifetimeAccess(data);
+  const lifetimeAddon = lifetimeAccess ? PRICING_CONFIG.LIFETIME_ADDON_PRICE : 0;
+  const baseLabel = effectiveCoupon === "AIANTONY"
+    ? "10+ Advanced AI Courses Bundle (AIANTONY Special Offer - ₹15,000)"
+    : "10+ Advanced AI Courses Bundle (Early Bird AMIABLE Offer - ₹30,000)";
+
   return {
     couponCode: effectiveCoupon,
     originalPrice: PRICING_CONFIG.ORIGINAL_PRICE,
     discountApplied: discountAmount,
-    payableAmount: standardOfferPrice,
+    payableAmount: standardOfferPrice + lifetimeAddon,
+    lifetimeAccess: lifetimeAccess,
+    lifetimeAddon: lifetimeAddon,
     isTest: false,
-    packageLabel: effectiveCoupon === "AIANTONY"
-      ? "10+ Advanced AI Courses Bundle (AIANTONY Special Offer - ₹15,000)"
-      : "10+ Advanced AI Courses Bundle (Early Bird AMIABLE Offer - ₹30,000)"
+    packageLabel: lifetimeAccess ? baseLabel + " + Lifetime Access (₹10,000)" : baseLabel
   };
 }
 
@@ -482,7 +524,8 @@ function doPost(e) {
           email: paymentEntity.email || notes.email || notes.customer_email || "",
           name: notes.name || notes.customer_name || "",
           phone: paymentEntity.contact || notes.phone || "",
-          coupon: notes.coupon || notes.promo_code || "AMIABLE"
+          coupon: notes.coupon || notes.promo_code || "AMIABLE",
+          lifetime_access: notes.lifetime_access
         }
       );
       return createJsonResponse(res);
@@ -564,6 +607,7 @@ function createRazorpayOrder(data, pricing) {
         original_price: String(pricing.originalPrice),
         discount_applied: String(pricing.discountApplied),
         amount_paid: String(validAmount),
+        lifetime_access: String(!!pricing.lifetimeAccess),
         customer_name: String(data.name || "").trim(),
         customer_email: String(data.email || "").trim().toLowerCase(),
         phone: phoneStr
@@ -951,8 +995,9 @@ function processVerifiedBundlePayment(orderId, paymentId, isInternational, clien
     if (foundIndex === -1) {
       const fallbackPricing = resolveBundlePricing({
         email: extraData && extraData.email,
-        coupon: (extraData && extraData.coupon) || (Number(clientSuppliedAmount) === 15000 ? "AIANTONY" : "AMIABLE"),
-        amount: clientSuppliedAmount || 30000
+        coupon: (extraData && extraData.coupon) || guessCouponFromAmount(clientSuppliedAmount),
+        amount: clientSuppliedAmount || 30000,
+        lifetime_access: extraData && extraData.lifetime_access
       });
       saveToSheet({
         name: (extraData && extraData.name) || "Learner",
@@ -973,7 +1018,7 @@ function processVerifiedBundlePayment(orderId, paymentId, isInternational, clien
     const name = String(row[1] || (extraData && extraData.name) || "Learner").replace(/^'/, "");
     const email = String(row[2] || (extraData && extraData.email) || "").replace(/^'/, "");
     const phoneClean = String(row[3] || (extraData && extraData.phone) || "").replace(/^'/, "");
-    const couponCode = String(row[13] || (extraData && extraData.coupon) || (expectedAmountInr === 15000 ? "AIANTONY" : "AMIABLE")).trim().toUpperCase();
+    const couponCode = String(row[13] || (extraData && extraData.coupon) || guessCouponFromAmount(expectedAmountInr)).trim().toUpperCase();
 
     // Send Confirmation Email + Non-GST Invoice PDF
     let emailResult = {
@@ -1082,11 +1127,24 @@ function numberToIndianRupeesWords(amount) {
 function generateOurInvoicePdfBlob(customerName, customerEmail, customerPhone, courseName, totalAmount, couponCode, paymentId, orderId, invoiceNo) {
   const total = Math.max(1, Math.round(Number(totalAmount) || 30000));
   const originalPrice = PRICING_CONFIG.ORIGINAL_PRICE;
-  const discount = total === 1 ? (originalPrice - 1) : Math.max(0, originalPrice - total);
+  const split = splitBundleAmount(total, couponCode || guessCouponFromAmount(total));
+  const bundlePrice = split.basePrice;            // bundle price after coupon (excludes Lifetime add-on)
+  const lifetimeAddon = split.lifetimeAddon;      // 0 or 10,000
+  const discount = total === 1 ? (originalPrice - 1) : Math.max(0, originalPrice - bundlePrice);
+  const lifetimeItemRow = lifetimeAddon ? `<tr>
+        <td>2</td>
+        <td><strong>Lifetime Access Add-on</strong><br/><span style="color:#475569;font-size:10px;">Lifetime access to the 10+ Advanced AI Courses Bundle.</span></td>
+        <td class="right">1</td>
+        <td class="right">Rs. ${lifetimeAddon.toFixed(2)}</td>
+        <td class="right">Rs. ${lifetimeAddon.toFixed(2)}</td>
+      </tr>` : "";
+  const lifetimeTotalRow = lifetimeAddon
+    ? `<tr><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#0284C7;">Lifetime Access Add-on:</td><td class="right" style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#0284C7;">+ Rs. ${lifetimeAddon.toFixed(2)}</td></tr>`
+    : "";
   const amountInWords = numberToIndianRupeesWords(total);
   const invNumber = String(invoiceNo || "TT/26-27/AIB").trim();
   const dateStr = Utilities.formatDate(new Date(), "Asia/Kolkata", "dd MMM yyyy");
-  const cleanCoupon = String(couponCode || (total === 15000 ? "AIANTONY" : "AMIABLE")).toUpperCase();
+  const cleanCoupon = String(couponCode || guessCouponFromAmount(total)).toUpperCase();
 
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
     body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 18px; font-size: 11.5px; }
@@ -1137,8 +1195,8 @@ function generateOurInvoicePdfBlob(customerName, customerEmail, customerPhone, c
         </td>
         <td class="right">1</td>
         <td class="right">Rs. ${originalPrice.toFixed(2)}</td>
-        <td class="right">Rs. ${total.toFixed(2)}</td>
-      </tr></tbody>
+        <td class="right">Rs. ${bundlePrice.toFixed(2)}</td>
+      </tr>${lifetimeItemRow}</tbody>
     </table>
     <table style="width:100%;border-collapse:collapse;"><tr>
       <td style="width:54%;vertical-align:top;padding-right:14px;">
@@ -1152,6 +1210,7 @@ function generateOurInvoicePdfBlob(customerName, customerEmail, customerPhone, c
         <table style="width:100%;border-collapse:collapse;">
           <tr><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#64748b;">Original Program Fee:</td><td class="right" style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#64748b;">Rs. ${originalPrice.toFixed(2)}</td></tr>
           <tr><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#15803d;">Scholarship / Coupon (${cleanCoupon}):</td><td class="right" style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#15803d;">- Rs. ${discount.toFixed(2)}</td></tr>
+          ${lifetimeTotalRow}
           <tr><td style="padding:8px 0;font-weight:bold;font-size:13px;color:#0B1B3F;">Total Amount Paid (INR):</td><td class="right" style="padding:8px 0;font-weight:bold;font-size:13px;color:#0B1B3F;">Rs. ${total.toFixed(2)}</td></tr>
         </table>
       </td>
@@ -1170,7 +1229,7 @@ function generateOurInvoicePdfBlob(customerName, customerEmail, customerPhone, c
 
 function sendBundleConfirmationEmail(email, name, totalAmount, couponCode, paymentId, orderId, phone) {
   const numAmount = Math.max(1, Math.round(Number(totalAmount) || 30000));
-  const cleanCoupon = String(couponCode || (numAmount === 15000 ? "AIANTONY" : "AMIABLE")).toUpperCase();
+  const cleanCoupon = String(couponCode || guessCouponFromAmount(numAmount)).toUpperCase();
   const courseTitle = "10+ Advanced AI Courses Bundle — Tech Tycoon Academy";
   const isTest = isExplicitOneRupeeTest(email, numAmount);
   const officialInvoiceNo = allocateNextInvoiceNumber(paymentId, orderId, isTest);
@@ -1206,7 +1265,7 @@ function sendBundleConfirmationEmail(email, name, totalAmount, couponCode, payme
     </p>
     <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;margin-bottom:18px;font-size:13.5px;line-height:1.7;color:#334155;">
       <strong>Program:</strong> 10+ Advanced AI Courses (One Platform)<br/>
-      <strong>Amount Paid:</strong> ₹${numAmount.toLocaleString("en-IN")} (Coupon: ${cleanCoupon})<br/>
+      <strong>Amount Paid:</strong> ₹${numAmount.toLocaleString("en-IN")} (Coupon: ${cleanCoupon}${splitBundleAmount(numAmount, cleanCoupon).hasLifetime ? " · includes Lifetime Access +₹10,000" : ""})<br/>
       <strong>Invoice No:</strong> ${officialInvoiceNo}<br/>
       <strong>Payment ID:</strong> ${sanitizeCell(paymentId)}
     </div>
@@ -1319,7 +1378,7 @@ function reconcilePendingPayments() {
       const email = String(row[2] || "").replace(/^'/, "");
       const phone = String(row[3] || "").replace(/^'/, "");
       const amount = Number(row[6]) || 30000;
-      const coupon = String(row[13] || (amount === 15000 ? "AIANTONY" : "AMIABLE")).toUpperCase();
+      const coupon = String(row[13] || guessCouponFromAmount(amount)).toUpperCase();
       const isTestTx = isExplicitOneRupeeTest(email, amount);
 
       let invoiceNo = String(row[12] || "").trim();
@@ -1378,7 +1437,7 @@ function menuMarkSelectedRowPaidAndSendInvoice() {
   const amount = Number(row[6]) || 30000;
   let orderId = String(row[8] || "").trim();
   let payId = String(row[9] || "").trim().replace(/^'/, "");
-  const coupon = String(row[13] || (amount === 15000 ? "AIANTONY" : "AMIABLE")).toUpperCase();
+  const coupon = String(row[13] || guessCouponFromAmount(amount)).toUpperCase();
 
   if (!email || !email.includes("@")) {
     ui.alert("Missing Email", "Row " + rowIndex + " does not contain a valid email address.", ui.ButtonSet.OK);
