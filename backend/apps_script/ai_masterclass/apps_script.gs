@@ -1,11 +1,17 @@
 /**
  * AI SECRETS REVEALED MASTERCLASS — CENTRAL AUTOMATION SYSTEM
- * Technical logs go to "Logs" | General tracks go to "Sheet1" | AI for Teachers & /ai_teacher go to "ai_teacher" | Working Professionals go to "ai_working_professional"
+ * Technical logs go to "Logs"
+ * Unique Registration Tabs:
+ *   1. "ai-business"             <- /ai-business & AI for Business
+ *   2. "ai_working_professional" <- /working-professionals & AI for Working Professionals
+ *   3. "ai_student"              <- /ai-student & AI for Students
+ *   4. "ai_teacher"              <- /ai_teacher & AI for Teachers
  */
 
-const SHEET_NAME_REG = "Sheet1";
-const SHEET_NAME_AI_TEACHER = "ai_teacher";
+const SHEET_NAME_REG = "ai-business";
+const SHEET_NAME_AI_STUDENT = "ai_student";
 const SHEET_NAME_AI_WORKING_PROF = "ai_working_professional";
+const SHEET_NAME_AI_TEACHER = "ai_teacher";
 const SHEET_NAME_LOGS = "Logs";
 const SHEET_NAME_LANDING_LEADS = "Landing_Leads";
 const REG_SHEET_DEFAULT_HEADERS = [
@@ -217,12 +223,12 @@ const WHATSAPP_CONFIG = {
   get PHONE_NUMBER_ID() { return getWhatsAppPhoneNumberId(); },
   PHONE_NUMBER: "917010340494", 
   SUPPORT_PHONE: "916379209689",
-  WA_GROUP_LINK: "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC", // AI for Business (Default)
-  WA_COMMUNITY_LINK: "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC", // AI for Business
-  WA_GROUP_LINK_BUSINESS: "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC", // 1. Business
-  WA_GROUP_LINK_PROFESSIONALS: "https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N", // 2. Working Professional
-  WA_GROUP_LINK_STUDENTS: "https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k", // 3. Student (Career Guidance with AI)
-  WA_GROUP_LINK_TEACHERS: "https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS", // 4. Teachers
+  WA_GROUP_LINK: "https://chat.whatsapp.com/EIxqrADitiiI9qkCGrBy4r", // AI for Business (Default)
+  WA_COMMUNITY_LINK: "https://chat.whatsapp.com/EIxqrADitiiI9qkCGrBy4r", // AI for Business
+  WA_GROUP_LINK_BUSINESS: "https://chat.whatsapp.com/EIxqrADitiiI9qkCGrBy4r", // 1. AI-Business
+  WA_GROUP_LINK_PROFESSIONALS: "https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N", // 2. AI Working Professional
+  WA_GROUP_LINK_STUDENTS: "https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k", // 3. AI Student
+  WA_GROUP_LINK_TEACHERS: "https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS", // 4. AI-Teacher
   WA_GROUP_LINK_CLAUDE_ONLINE: "https://chat.whatsapp.com/GgMP8b9Z5HIKn5duwqgnwU", // Claude Online Group
   WA_GROUP_LINK_CLAUDE_OFFLINE: "https://chat.whatsapp.com/DMp2tRRhjwN1fziYujeQhb", // Claude Offline Group
   POSTER_URL: "https://course.techtycoon.in/images/AI_Secrets_Revealed_Banner.png",
@@ -367,9 +373,12 @@ function doGet(e) {
     } else if (requestedTab === SHEET_NAME_AI_WORKING_PROF) {
       const wpSheet = ss.getSheetByName(SHEET_NAME_AI_WORKING_PROF);
       targetSheets = wpSheet ? [wpSheet] : [];
-    } else if (requestedTab === SHEET_NAME_REG) {
-      const mSheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
-      targetSheets = mSheet ? [mSheet] : [];
+    } else if (requestedTab === SHEET_NAME_AI_STUDENT) {
+      const sSheet = ss.getSheetByName(SHEET_NAME_AI_STUDENT);
+      targetSheets = sSheet ? [sSheet] : [];
+    } else if (requestedTab === SHEET_NAME_REG || requestedTab === "Sheet1") {
+      const bSheet = getPrimaryBusinessSheet(ss);
+      targetSheets = bSheet ? [bSheet] : [];
     }
 
     const list = [];
@@ -592,6 +601,78 @@ function isAiWorkingProfessionalRegistration(data, paymentEntity) {
   return false;
 }
 
+function isAiStudentRegistration(data, paymentEntity) {
+  const notes = (paymentEntity && paymentEntity.notes) || (data && data.notes) || {};
+  const trackId = String(
+    (data && (data.trackId || data.track_id || data.category)) ||
+    notes.trackId || notes.track_id || ""
+  ).trim().toLowerCase();
+
+  if (
+    trackId === "students" ||
+    trackId === "student" ||
+    trackId === "ai_student" ||
+    trackId === "ai-student"
+  ) {
+    return true;
+  }
+
+  const pageUrl = String(
+    (data && (data.pageUrl || data.page_url || data.source)) ||
+    notes.page_url || notes.pageUrl || ""
+  ).trim().toLowerCase();
+  const pagePath = pageUrl.split("?")[0].split("#")[0];
+  if (pagePath.indexOf("/ai_student") !== -1 || pagePath.indexOf("/ai-student") !== -1) {
+    return true;
+  }
+
+  const combined = [
+    data && data.userType,
+    data && data.track,
+    data && data.course,
+    data && data.batch,
+    notes.track,
+    notes.course,
+    notes.batch,
+    paymentEntity && paymentEntity.description
+  ].join(" | ").toLowerCase();
+
+  if (
+    combined.indexOf("ai for student") !== -1 ||
+    combined.indexOf("ai_student") !== -1 ||
+    combined.indexOf("ai-student") !== -1 ||
+    combined.indexOf("career guidance with ai") !== -1
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+function getPrimaryBusinessSheet(ss) {
+  if (!ss) return null;
+  return (
+    (typeof ss.getSheetByName === "function" && ss.getSheetByName(SHEET_NAME_REG)) ||
+    (typeof ss.getSheetByName === "function" && ss.getSheetByName("Sheet1")) ||
+    (typeof ss.getSheets === "function" ? ss.getSheets()[0] : null)
+  );
+}
+
+function getOrCreateAiStudentSheet(ss) {
+  if (!ss) return null;
+  let sheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_STUDENT) : null;
+  if (!sheet && typeof ss.insertSheet === "function") {
+    sheet = ss.insertSheet(SHEET_NAME_AI_STUDENT);
+  }
+  if (sheet && typeof sheet.getLastRow === "function" && sheet.getLastRow() === 0 && typeof sheet.appendRow === "function") {
+    sheet.appendRow(REG_SHEET_DEFAULT_HEADERS);
+    if (typeof sheet.setFrozenRows === "function") {
+      sheet.setFrozenRows(1);
+    }
+  }
+  return sheet;
+}
+
 function getOrCreateAiTeacherSheet(ss) {
   if (!ss) return null;
   let sheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_TEACHER) : null;
@@ -627,25 +708,32 @@ function getRegistrationTargetSheet(ss, data, paymentEntity) {
     const teacherSheet = getOrCreateAiTeacherSheet(ss);
     if (teacherSheet) return teacherSheet;
   }
+  if (isAiStudentRegistration(data, paymentEntity)) {
+    const studentSheet = getOrCreateAiStudentSheet(ss);
+    if (studentSheet) return studentSheet;
+  }
   if (isAiWorkingProfessionalRegistration(data, paymentEntity)) {
     const wpSheet = getOrCreateAiWorkingProfSheet(ss);
     if (wpSheet) return wpSheet;
   }
-  return (typeof ss.getSheetByName === "function" && ss.getSheetByName(SHEET_NAME_REG)) || (typeof ss.getSheets === "function" ? ss.getSheets()[0] : null);
+  return getPrimaryBusinessSheet(ss);
 }
 
 function getAllRegistrationSheets(ss, preferTab) {
   if (!ss) return [];
-  const mainSheet = (typeof ss.getSheetByName === "function" && ss.getSheetByName(SHEET_NAME_REG)) || (typeof ss.getSheets === "function" ? ss.getSheets()[0] : null);
+  const mainSheet = getPrimaryBusinessSheet(ss);
+  const studentSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_STUDENT) : null;
   const teacherSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_TEACHER) : null;
   const wpSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_WORKING_PROF) : null;
   let ordered;
   if (preferTab === true || preferTab === SHEET_NAME_AI_TEACHER) {
-    ordered = [teacherSheet, wpSheet, mainSheet];
+    ordered = [teacherSheet, studentSheet, wpSheet, mainSheet];
+  } else if (preferTab === SHEET_NAME_AI_STUDENT) {
+    ordered = [studentSheet, teacherSheet, wpSheet, mainSheet];
   } else if (preferTab === SHEET_NAME_AI_WORKING_PROF) {
-    ordered = [wpSheet, teacherSheet, mainSheet];
+    ordered = [wpSheet, studentSheet, teacherSheet, mainSheet];
   } else {
-    ordered = [mainSheet, teacherSheet, wpSheet];
+    ordered = [mainSheet, studentSheet, wpSheet, teacherSheet];
   }
   const result = [];
   const seenNames = {};
@@ -888,12 +976,24 @@ function handleWhatsAppIncoming(body) {
     return;
   }
 
-  // 4. AI SECRETS REVEALED & AI MASTERCLASS LOGIC
+  // 4. AI SECRETS REVEALED & ALL 4 LANDING PAGES (ai-business, ai_working_professional, ai_student, ai_teacher)
   const isAiMasterclassMsg = textReceived.includes("secret") || 
                              textReceived.includes("reveal") || 
                              textReceived.includes("ai masterclass") || 
                              textReceived.includes("ai secrets") || 
                              textReceived.includes("masterclass") || 
+                             textReceived.includes("ai for business") ||
+                             textReceived.includes("ai-business") ||
+                             textReceived.includes("ai for teacher") ||
+                             textReceived.includes("ai-teacher") ||
+                             textReceived.includes("ai_teacher") ||
+                             textReceived.includes("working professional") ||
+                             textReceived.includes("ai_working_professional") ||
+                             textReceived.includes("career development") ||
+                             textReceived.includes("ai for student") ||
+                             textReceived.includes("ai-student") ||
+                             textReceived.includes("ai_student") ||
+                             textReceived.includes("career guidance") ||
                              textReceived.includes("completed registration") || 
                              textReceived.includes("complete the registration") || 
                              textReceived.includes("registration details") || 
@@ -904,7 +1004,7 @@ function handleWhatsAppIncoming(body) {
     const orderMatch = rawText.match(/(order_[A-Za-z0-9]+)/i);
     const extractedOrderId = orderMatch ? orderMatch[1] : "";
 
-    // Detect selected track from message text (4 tracks: Business, Working Professionals, Teachers, Students)
+    // Detect selected track from message text (4 tracks: Business, Working Professionals, Students, Teachers)
     const trackInfo = resolveAiMasterclassTrackInfo(rawText, "", "");
 
     const scheduleLine = trackInfo.isFixedFriday
@@ -923,7 +1023,7 @@ function handleWhatsAppIncoming(body) {
     
     sendWhatsAppText(phone, welcomeMsg);
 
-    // Mark attendee as CHATTED in Google Sheets
+    // Mark attendee as CHATTED in their specific Google Sheet tab
     markWhatsappChatted(extractedOrderId, phone);
     return;
   }
@@ -2001,7 +2101,7 @@ function createRazorpayOrder(data) {
       notes: {
         product_key: "ai_masterclass",
         track: trackInfo.trackName,
-        track_id: data.trackId || (isAiTeacherRegistration(data, null) ? "teachers" : (isAiWorkingProfessionalRegistration(data, null) ? "professionals" : "")),
+        track_id: data.trackId || (isAiTeacherRegistration(data, null) ? "teachers" : (isAiStudentRegistration(data, null) ? "students" : (isAiWorkingProfessionalRegistration(data, null) ? "professionals" : "business"))),
         page_url: String(data.pageUrl || "").substring(0, 250),
         course: courseName,
         has_pdf_material: isPdfMaterial ? "YES" : "NO",
@@ -2150,7 +2250,8 @@ function saveToSheet(data, orderId) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   assertSpreadsheetIsolation(ss);
   const isTeacher = isAiTeacherRegistration(data, null);
-  const isWorkingProf = !isTeacher && isAiWorkingProfessionalRegistration(data, null);
+  const isStudent = !isTeacher && isAiStudentRegistration(data, null);
+  const isWorkingProf = !isTeacher && !isStudent && isAiWorkingProfessionalRegistration(data, null);
   let sheet = getRegistrationTargetSheet(ss, data, null);
   repairMisalignedMasterclassRows(sheet);
   const layout = getRegSheetLayout(sheet);
@@ -2160,12 +2261,12 @@ function saveToSheet(data, orderId) {
     name: sanitizeCell(data.name),
     email: sanitizeCell(data.email),
     phone: "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""),
-    profession: sanitizeCell(data.userType || (isTeacher ? "AI for Teachers" : (isWorkingProf ? "AI for Working Professionals" : "Professional"))),
+    profession: sanitizeCell(data.userType || (isTeacher ? "AI for Teachers" : (isStudent ? "AI for Students (Career Guidance with AI)" : (isWorkingProf ? "AI for Working Professionals" : "AI for Business")))),
     language: sanitizeCell(data.modeOfSession || data.language || "Online Session (Live)"),
     amount: validAmount,
     status: "INITIATED",
-    batch: sanitizeCell(data.batch || (isTeacher ? "AI for Teachers (Live Online)" : (isWorkingProf ? "AI for Working Professionals (Live Online)" : ""))),
-    sessionDate: sanitizeCell(data.sessionDate || ((isTeacher || isWorkingProf) ? "To Be Announced" : "")),
+    batch: sanitizeCell(data.batch || (isTeacher ? "AI for Teachers (Live Online)" : (isStudent ? "AI for Students (Live Online)" : (isWorkingProf ? "AI for Working Professionals (Live Online)" : "AI for Business (Live Online)")))),
+    sessionDate: sanitizeCell(data.sessionDate || ((isTeacher || isStudent || isWorkingProf) ? "To Be Announced" : "Every Friday Evening")),
     orderId: orderId,
     paymentId: "",
     emailStatus: "WAITING",
@@ -2174,8 +2275,8 @@ function saveToSheet(data, orderId) {
     reminder2h: "NO",
     reminder15m: "NO",
     pageUrl: sanitizeCell(data.pageUrl || ""),
-    sessionTime: sanitizeCell(data.sessionTime || (isTeacher ? "5:30 PM – 8:30 PM IST" : (isWorkingProf ? "To Be Announced" : ""))),
-    preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : (isWorkingProf ? "Upcoming Batch (Date Announced in WhatsApp)" : "")))
+    sessionTime: sanitizeCell(data.sessionTime || (isTeacher ? "5:30 PM – 8:30 PM IST" : ((isStudent || isWorkingProf) ? "To Be Announced" : "5:30 PM – 8:30 PM IST"))),
+    preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : ((isStudent || isWorkingProf) ? "Upcoming Batch (Date Announced in WhatsApp)" : "Every Friday Evening (5:30 PM – 8:30 PM IST)")))
   }));
 }
 
@@ -2368,7 +2469,9 @@ function processVerifiedMasterclassPayment(orderId, paymentId, isInternational, 
     assertSpreadsheetIsolation(ss);
     const preferTab = isAiTeacherRegistration(extraData, null)
       ? SHEET_NAME_AI_TEACHER
-      : (isAiWorkingProfessionalRegistration(extraData, null) ? SHEET_NAME_AI_WORKING_PROF : false);
+      : (isAiStudentRegistration(extraData, null)
+        ? SHEET_NAME_AI_STUDENT
+        : (isAiWorkingProfessionalRegistration(extraData, null) ? SHEET_NAME_AI_WORKING_PROF : false));
     const candidateSheets = getAllRegistrationSheets(ss, preferTab);
 
     let sheet = null;
@@ -2464,11 +2567,12 @@ function processVerifiedMasterclassPayment(orderId, paymentId, isInternational, 
     const phoneClean = row[3] ? row[3].toString().replace(/\D/g, '') : "";
     const modeOrLang = row[5] || (extraData && (extraData.language || extraData.modeOfSession)) || "";
     const isTeacherTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_TEACHER;
+    const isStudentTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_STUDENT;
     const isWorkingProfTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_WORKING_PROF;
     const selectedTrack = String(
       row[4] ||
       (extraData && (extraData.userType || extraData.course)) ||
-      (isTeacherTab ? "AI for Teachers" : (isWorkingProfTab ? "AI for Working Professionals" : ""))
+      (isTeacherTab ? "AI for Teachers" : (isStudentTab ? "AI for Students (Career Guidance with AI)" : (isWorkingProfTab ? "AI for Working Professionals" : "AI for Business")))
     ).replace(/^'/, "").trim();
 
     // Partial Failure Recovery: Check if invoice was already created in FunnelsDone / PDF in a previous attempt
@@ -2983,37 +3087,45 @@ function createCalendarInvite(email, name, sessionDate, sessionTime) {
 
 function checkAndSendReminders() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
-  const data = sheet.getDataRange().getValues();
+  const sheets = getAllRegistrationSheets(ss, false);
   const now = new Date();
   const webinarTime = getUpcomingWebinarTime();
   const hoursLeft = (webinarTime.getTime() - now.getTime()) / (1000 * 60 * 60);
   
   if (hoursLeft < -24) return;
 
-  for (let i = 1; i < data.length; i++) {
-    const row = data[i];
-    if (row[7] !== "✅ PAID") continue;
-    
-    const phone = row[3] ? row[3].toString().replace(/\D/g, '') : ""; 
-    if (!phone) continue;
-    const name = row[1];
-    
-    try {
-      if (hoursLeft <= 24 && hoursLeft > 2 && row[12] === "NO") {
-        sendWhatsAppTemplate(phone, "webinar_24h_reminder", [name]);
-        sheet.getRange(i + 1, 13).setValue("SENT ✅");
+  for (let sIdx = 0; sIdx < sheets.length; sIdx++) {
+    const sheet = sheets[sIdx];
+    const layout = getRegSheetLayout(sheet);
+    const data = sheet.getDataRange().getValues();
+    const sName = typeof sheet.getName === "function" ? sheet.getName() : "";
+
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      if (row[layout.status] !== "✅ PAID") continue;
+      
+      const phone = row[3] ? row[3].toString().replace(/\D/g, '') : ""; 
+      if (!phone) continue;
+      const name = row[1];
+      const trackHint = row[4] || (sName === SHEET_NAME_AI_TEACHER ? "AI for Teachers" : (sName === SHEET_NAME_AI_STUDENT ? "AI for Students" : (sName === SHEET_NAME_AI_WORKING_PROF ? "AI for Working Professionals" : "AI for Business")));
+      const trackInfo = resolveAiMasterclassTrackInfo(trackHint, row[layout.sessionDate], row[layout.sessionTime]);
+      
+      try {
+        if (hoursLeft <= 24 && hoursLeft > 2 && row[layout.reminder24h] === "NO") {
+          sendWhatsAppTemplate(phone, "webinar_24h_reminder", [name]);
+          sheet.getRange(i + 1, layout.reminder24h + 1).setValue("SENT ✅");
+        }
+        else if (hoursLeft <= 2 && hoursLeft > 0.25 && row[layout.reminder2h] === "NO") {
+          sendWhatsAppTemplate(phone, "webinar_2h_reminder", [name]);
+          sheet.getRange(i + 1, layout.reminder2h + 1).setValue("SENT ✅");
+        }
+        else if (hoursLeft <= 0.25 && hoursLeft > -0.5 && row[layout.reminder15m] === "NO") {
+          sendWhatsAppTemplate(phone, "webinar_15m_reminder", [name, trackInfo.whatsappLink]);
+          sheet.getRange(i + 1, layout.reminder15m + 1).setValue("SENT ✅");
+        }
+      } catch (e) {
+        writeToLogs("REMINDER_ERROR", `Sheet ${sName} Row ${i + 1}: ${e.message}`);
       }
-      else if (hoursLeft <= 2 && hoursLeft > 0.25 && row[13] === "NO") {
-        sendWhatsAppTemplate(phone, "webinar_2h_reminder", [name]);
-        sheet.getRange(i + 1, 14).setValue("SENT ✅");
-      }
-      else if (hoursLeft <= 0.25 && hoursLeft > -0.5 && row[14] === "NO") {
-        sendWhatsAppTemplate(phone, "webinar_15m_reminder", [name, WHATSAPP_CONFIG.WA_GROUP_LINK]);
-        sheet.getRange(i + 1, 15).setValue("SENT ✅");
-      }
-    } catch (e) {
-      writeToLogs("REMINDER_ERROR", `Row ${i + 1}: ${e.message}`);
     }
   }
 }
@@ -3044,6 +3156,7 @@ function reconcileAiMasterclassRows() {
   for (let sIdx = 0; sIdx < regSheets.length; sIdx++) {
     const sheet = regSheets[sIdx];
     const isTeacherTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_TEACHER;
+    const isStudentTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_STUDENT;
     const isWorkingProfTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_WORKING_PROF;
     repairMisalignedMasterclassRows(sheet);
     const layout = getRegSheetLayout(sheet);
@@ -3069,9 +3182,9 @@ function reconcileAiMasterclassRows() {
         const isTestTx = isAuthorizedLiveTest(email, expectedAmountInr);
         const isUpscaleOffline = (expectedAmountInr >= 4000) || String(row[5] || "").toLowerCase().includes("offline") || String(row[5] || "").toLowerCase().includes("chennai");
         const defaultTime = getUpcomingWebinarTime();
-        const sessionDate = row[layout.sessionDate] || row[17] || ((isTeacherTab || isWorkingProfTab) ? "To Be Announced" : (isUpscaleOffline ? "October 2nd week 2026 (Sunday)" : defaultTime.toDateString()));
-        const sessionTime = row[layout.sessionTime] || row[18] || (isTeacherTab ? "5:30 PM – 8:30 PM IST" : (isWorkingProfTab ? "To Be Announced" : (isUpscaleOffline ? "9:00 AM – 5:30 PM IST" : "5:30 PM – 8:30 PM IST")));
-        const recTrackInfo = resolveAiMasterclassTrackInfo(row[4] || (isTeacherTab ? "AI for Teachers" : (isWorkingProfTab ? "AI for Working Professionals" : "")), sessionDate, sessionTime);
+        const sessionDate = row[layout.sessionDate] || row[17] || ((isTeacherTab || isStudentTab || isWorkingProfTab) ? "To Be Announced" : (isUpscaleOffline ? "October 2nd week 2026 (Sunday)" : defaultTime.toDateString()));
+        const sessionTime = row[layout.sessionTime] || row[18] || (isTeacherTab ? "5:30 PM – 8:30 PM IST" : ((isStudentTab || isWorkingProfTab) ? "To Be Announced" : (isUpscaleOffline ? "9:00 AM – 5:30 PM IST" : "5:30 PM – 8:30 PM IST")));
+        const recTrackInfo = resolveAiMasterclassTrackInfo(row[4] || (isTeacherTab ? "AI for Teachers" : (isStudentTab ? "AI for Students" : (isWorkingProfTab ? "AI for Working Professionals" : "AI for Business"))), sessionDate, sessionTime);
         const courseTitle = isUpscaleOffline ? "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)" : ("AI Secrets Revealed Masterclass (" + recTrackInfo.trackName + ")");
 
         let invoiceNo = "TT/26-27/" + payId.replace(/[^A-Za-z0-9]/g, "").slice(-6).toUpperCase();

@@ -148,7 +148,7 @@ const ThankYou = () => {
     const isWorkingProfTrack = trackParam === "professionals" || courseLower.includes("working professional");
 
     // Dedicated WhatsApp Community link per campaign & AI Masterclass category:
-    // 1. Business -> https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC
+    // 1. Business -> https://chat.whatsapp.com/EIxqrADitiiI9qkCGrBy4r
     // 2. Working Professional -> https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N
     // 3. Student -> https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k
     // 4. Teachers -> https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS
@@ -164,7 +164,7 @@ const ThankYou = () => {
         ? "https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k"
         : isWorkingProfTrack
         ? "https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N"
-        : "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC";
+        : "https://chat.whatsapp.com/EIxqrADitiiI9qkCGrBy4r";
 
     useEffect(() => {
         // Track Purchase event exactly once upon landing

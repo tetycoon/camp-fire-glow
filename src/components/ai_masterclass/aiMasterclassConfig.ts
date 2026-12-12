@@ -55,7 +55,7 @@ export const MASTERCLASS_TRACKS: MasterclassTrack[] = [
         scheduleNote: "Weekly live cohort every Friday evening (5:30 PM – 8:30 PM IST). Joining link & reminders shared in our Official WhatsApp Community.",
         outcomeHeadline: "Save 20+ hours/week across marketing, branding & client acquisition",
         description: "Deploy structured, code-free AI workflows to scale marketing, generate high-converting proposals, build brand assets, and automate client follow-ups.",
-        whatsappCommunity: "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC",
+        whatsappCommunity: "https://chat.whatsapp.com/EIxqrADitiiI9qkCGrBy4r",
         highlights: [
             "Custom AI Business Advisor calibrated to your brand",
             "Automated marketing copy, ad scripts & client proposals",
@@ -389,7 +389,7 @@ export const AI_MASTERCLASS_CONFIG = {
     LINKS: {
         appsScriptUrl:
             "https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec",
-        whatsappCommunity: "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC",
+        whatsappCommunity: "https://chat.whatsapp.com/EIxqrADitiiI9qkCGrBy4r",
         supportPhoneDisplay: "+91 63792 09689",
         supportPhoneRaw: "+916379209689",
         billingPhoneDisplay: "+91 7558133039",
