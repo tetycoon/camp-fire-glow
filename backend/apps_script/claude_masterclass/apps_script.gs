@@ -247,7 +247,17 @@ const RAZORPAY_KEY_ID_INTL = null;
 // Automatically switches to the next Saturday's batch every Saturday at 5:00 PM IST.
 const CLAUDE_ONLINE_BATCH_SCHEDULE = [
   { satIso: "2026-12-19", batch: "Claude Batch-4", link: "https://chat.whatsapp.com/LEKhjOr8FHyLQ1NnGw6PSw" },
-  { satIso: "2026-12-26", batch: "Claude Batch-5", link: "https://chat.whatsapp.com/HbPA8hjbhDHKd02NbVVMiZ" }
+  { satIso: "2026-12-26", batch: "Claude Batch-5", link: "https://chat.whatsapp.com/HbPA8hjbhDHKd02NbVVMiZ" },
+  { satIso: "2027-01-02", batch: "Claude Batch-6", link: "https://chat.whatsapp.com/KQ8SzBxs9O0I5c542IVnwo" },
+  { satIso: "2027-01-09", batch: "Claude Batch-7", link: "https://chat.whatsapp.com/BiMxHpV5SKu36EPwybXjx1" },
+  { satIso: "2027-01-16", batch: "Claude Batch-8", link: "https://chat.whatsapp.com/J1JDzZa9yuK68Wh0PcL1vl" },
+  { satIso: "2027-01-23", batch: "Claude Batch-9", link: "https://chat.whatsapp.com/DhT6g78uPomF42Pd1gZNtj" },
+  { satIso: "2027-01-30", batch: "Claude Batch-10", link: "https://chat.whatsapp.com/LZvmhCy4pEc1YuT8fTg3OB" },
+  { satIso: "2027-02-06", batch: "Claude Batch-11", link: "https://chat.whatsapp.com/FzjSCfQFn5R8IGNzZJVMbd" },
+  { satIso: "2027-02-13", batch: "Claude Batch-12", link: "https://chat.whatsapp.com/DXshZGw72e8GoBBhsq5ozD" },
+  { satIso: "2027-02-20", batch: "Claude Batch-13", link: "https://chat.whatsapp.com/Il485r2dVpS6faRgNurKQi" },
+  { satIso: "2027-02-27", batch: "Claude Batch-14", link: "https://chat.whatsapp.com/LUnkJPFodfaJAyIl4Cvgb5" },
+  { satIso: "2027-03-06", batch: "Claude Batch-15", link: "https://chat.whatsapp.com/GbMzeuqBddd1lGyeX2iA7T" }
 ];
 
 function getActiveClaudeOnlineCommunity(nowDate) {
