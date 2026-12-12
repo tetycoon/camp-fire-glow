@@ -236,7 +236,7 @@ const AIMasterclassCardsHub: React.FC = () => {
 
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold">
                         <Video className="w-3.5 h-3.5" />
-                        100% Live Online Sessions
+                        3-Hour Live Online Sessions
                     </span>
                 </div>
             </header>
@@ -261,7 +261,7 @@ const AIMasterclassCardsHub: React.FC = () => {
                     >
                         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-5 shadow-2xs">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                            <span>All Classes Are 100% Live Online Interactive Sessions (Join from Anywhere)</span>
+                            <span>All Classes Are 3-Hour Live Online Interactive Sessions (Join from Anywhere)</span>
                         </div>
 
                         <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 leading-[1.1] mb-4">
@@ -281,6 +281,10 @@ const AIMasterclassCardsHub: React.FC = () => {
 
                         {/* Compact Trust Strip */}
                         <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-xs font-bold text-slate-700">
+                            <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+                                <Clock className="w-3.5 h-3.5 text-blue-600" />
+                                3-Hour Live Session
+                            </span>
                             <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
                                 <Users className="w-3.5 h-3.5 text-blue-600" />
                                 4,850+ Trained
@@ -359,7 +363,7 @@ const AIMasterclassCardsHub: React.FC = () => {
                                             </div>
                                             <div className="flex items-center gap-2 text-emerald-700 font-bold">
                                                 <Video className="w-4 h-4 text-emerald-600 shrink-0" />
-                                                <span>Mode: 100% Live Online Session</span>
+                                                <span>Mode: 3-Hour Live Online Session</span>
                                             </div>
                                         </div>
 
