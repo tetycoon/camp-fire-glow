@@ -12,6 +12,7 @@ import offlineWebp from '../assets/offline.webp';
 import GstPriceBreakdown from '../components/common/GstPriceBreakdown';
 // ClaudeMasterclassLeadGate removed
 import { calculateGstBreakdown, calculateInclusiveGstBreakdown, isAuthorizedTestEmail, isValidEmail, isValidGstin, sanitizeTextInput } from '../lib/gstUtils';
+import { getActiveClaudeOnlineBatch } from '../lib/claudeBatchSchedule';
 
 declare global {
   interface Window {
@@ -336,64 +337,8 @@ const ClaudeMasterclassPage: React.FC = () => {
 
 
 
-  // Dynamically compute the upcoming Saturday & Sunday dates starting from December 12th & 13th, 2026
-  const weekendInfo = useMemo(() => {
-    const now = new Date();
-    // Baseline minimum Saturday: December 12, 2026 @ 5:30 PM (17:30)
-    const minSat = new Date(2026, 11, 12, 17, 30, 0); // Month 11 is December (0-indexed)
-    const currentDay = now.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
-    let daysUntilSat = (6 - currentDay + 7) % 7;
-    
-    // Saturday 6:00 PM (18:00) IST is the cutoff time. Once 6 PM is reached, rollover to next week's Saturday & Sunday.
-    if (currentDay === 6 && now.getHours() >= 18) {
-      daysUntilSat = 7;
-    } else if (currentDay === 0) {
-      daysUntilSat = 6;
-    }
-    
-    let nextSat = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilSat, 17, 30, 0);
-    if (nextSat.getTime() < minSat.getTime()) {
-      nextSat = minSat;
-    }
-    const nextSun = new Date(nextSat.getFullYear(), nextSat.getMonth(), nextSat.getDate() + 1, 17, 30, 0);
-    
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const fullMonthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    
-    const satM = fullMonthNames[nextSat.getMonth()];
-    const sunM = fullMonthNames[nextSun.getMonth()];
-    const satShort = monthNames[nextSat.getMonth()];
-    
-    const satDay = nextSat.getDate();
-    const sunDay = nextSun.getDate();
-    const year = nextSat.getFullYear();
-
-    const getOrdinal = (n: number) => {
-      const s = ["th", "st", "nd", "rd"];
-      const v = n % 100;
-      return s[(v - 20) % 10] || s[v] || s[0];
-    };
-
-    const satOrd = `${satDay}${getOrdinal(satDay)}`;
-    const sunOrd = `${sunDay}${getOrdinal(sunDay)}`;
-
-    const isSameMonth = satM === sunM;
-    const formattedRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}`;
-    const shortRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}` : `${satShort} ${satOrd} & ${monthNames[nextSun.getMonth()]} ${sunOrd}`;
-    const dateRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}, ${year}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}, ${year}`;
-
-    return {
-      targetTimestamp: nextSat.getTime(),
-      satDateText: `Day 1: Saturday, ${satM} ${satOrd}`,
-      sunDateText: `Day 2: Sunday, ${sunM} ${sunOrd}`,
-      rangeText: formattedRange,
-      shortRangeText: shortRange,
-      dateRange,
-      year,
-      fullDisplay: `${dateRange} (Saturday & Sunday)`,
-      badgeDisplay: `${dateRange} (Saturday & Sunday)`
-    };
-  }, []);
+  // Dynamically compute the active Saturday & Sunday batch (auto-switches Saturdays at 5:00 PM IST)
+  const weekendInfo = useMemo(() => getActiveClaudeOnlineBatch(), []);
 
   // Target Date: Upcoming Saturday @ 17:30 (5:30 PM) IST for Online, disabled for Offline
   useEffect(() => {
@@ -1117,7 +1062,7 @@ const ClaudeMasterclassPage: React.FC = () => {
         <div className="text-center max-w-2xl mx-auto mb-14">
           <span className="text-[#D85A30] font-bold text-xs uppercase tracking-widest block mb-2">2-Day Live Roadmap</span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1F1E1C] tracking-tight">Structured Masterclass Curriculum</h2>
-          <p className="text-sm text-[#524F4A] mt-2">6 total hours of hands-on, live interactive training on December 12th & 13th (Saturday & Sunday).</p>
+          <p className="text-sm text-[#524F4A] mt-2">6 total hours of hands-on, live interactive training on {weekendInfo.shortRangeText} (Saturday & Sunday).</p>
         </div>
 
         <div className="space-y-8">
@@ -1414,7 +1359,7 @@ const ClaudeMasterclassPage: React.FC = () => {
             : [
               {
                 q: "When does the Claude Masterclass take place?",
-                a: "The next online masterclass takes place on December 12th & 13th, 2026 (Saturday & Sunday) from 5:30 PM to 8:30 PM IST (3 hours per day, 6 total hours of live interactive training)."
+                a: `The next online masterclass takes place on ${weekendInfo.fullDisplay} from 5:30 PM to 8:30 PM IST (3 hours per day, 6 total hours of live interactive training).`
               },
               {
                 q: "What language will the training be conducted in?",
@@ -1462,7 +1407,7 @@ const ClaudeMasterclassPage: React.FC = () => {
           <div className="mb-4">
             <img src={techTycoonLogo} alt="Tech Tycoon" className="h-7 w-auto bg-white p-0.5 rounded mx-auto" style={{ height: '28px', maxHeight: '28px', width: 'auto', maxWidth: '140px', objectFit: 'contain' }} />
           </div>
-          <p className="text-[#8E8A83] max-w-md mx-auto">Conducted by TECH TYCOON Digital Solution LLP • December 12th & 13th, 2026</p>
+          <p className="text-[#8E8A83] max-w-md mx-auto">Conducted by TECH TYCOON Digital Solution LLP • {weekendInfo.dateRange}</p>
           <div className="flex justify-center gap-3 text-[11px] text-[#A09C94] underline flex-wrap">
             <button onClick={() => setIsTermsOpen(true)} className="hover:text-white transition-colors">Terms & Conditions</button>
             <span>•</span>
@@ -1880,7 +1825,7 @@ const ClaudeMasterclassPage: React.FC = () => {
             <div className="space-y-3 text-xs text-[#524F4A] leading-relaxed">
               <div>
                 <h4 className="font-bold text-[#1F1E1C] text-xs">1. Workshop Schedule & Access</h4>
-                <p className="mt-0.5">The Claude MasterClass is a 2-Day Live Virtual Session taking place on December 12th & 13th, 2026 (5:30 PM – 8:30 PM IST). Access details and session meeting links are provided via the official WhatsApp group upon registration.</p>
+                <p className="mt-0.5">The Claude MasterClass is a 2-Day Live Virtual Session taking place on {weekendInfo.dateRange} (5:30 PM – 8:30 PM IST). Access details and session meeting links are provided via the official WhatsApp group upon registration.</p>
               </div>
 
               <div>

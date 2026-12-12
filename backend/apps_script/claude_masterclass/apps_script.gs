@@ -243,13 +243,32 @@ function validatePaymentEnvironment(paymentEntity) {
 const RAZORPAY_KEY_ID = null;
 const RAZORPAY_KEY_ID_INTL = null;
 
+// Weekly Saturday schedule for Claude Masterclass Online WhatsApp Communities.
+// Automatically switches to the next Saturday's batch every Saturday at 5:00 PM IST.
+const CLAUDE_ONLINE_BATCH_SCHEDULE = [
+  { satIso: "2026-12-19", batch: "Claude Batch-4", link: "https://chat.whatsapp.com/LEKhjOr8FHyLQ1NnGw6PSw" },
+  { satIso: "2026-12-26", batch: "Claude Batch-5", link: "https://chat.whatsapp.com/HbPA8hjbhDHKd02NbVVMiZ" }
+];
+
+function getActiveClaudeOnlineCommunity(nowDate) {
+  const weekend = getUpcomingMasterclassWeekend(nowDate);
+  for (let i = 0; i < CLAUDE_ONLINE_BATCH_SCHEDULE.length; i++) {
+    if (CLAUDE_ONLINE_BATCH_SCHEDULE[i].satIso === weekend.satIso) {
+      return CLAUDE_ONLINE_BATCH_SCHEDULE[i];
+    }
+  }
+  return CLAUDE_ONLINE_BATCH_SCHEDULE[CLAUDE_ONLINE_BATCH_SCHEDULE.length - 1];
+}
+
 const WHATSAPP_CONFIG = {
   get ACCESS_TOKEN() { return getScriptSecret("WHATSAPP_ACCESS_TOKEN"); },
   get PHONE_NUMBER_ID() { return getWhatsAppPhoneNumberId(); },
-  PHONE_NUMBER: "917010340494", 
-  WA_GROUP_LINK_CLAUDE_ONLINE: "https://chat.whatsapp.com/GgMP8b9Z5HIKn5duwqgnwU",
+  PHONE_NUMBER: "917010340494",
+  get WA_GROUP_LINK_CLAUDE_ONLINE() { return getActiveClaudeOnlineCommunity().link; },
+  get WA_BATCH_NAME_CLAUDE_ONLINE() { return getActiveClaudeOnlineCommunity().batch; },
   WA_GROUP_LINK_CLAUDE_OFFLINE: "https://chat.whatsapp.com/DMp2tRRhjwN1fziYujeQhb",
-  POSTER_URL: "https://course.techtycoon.in/claude_masterclass/images/poster_v2.jpg"};
+  POSTER_URL: "https://course.techtycoon.in/claude_masterclass/images/poster_v2.jpg"
+};
 
 const TRIGGER_MESSAGE_ONLINE = "Hello Tech Tycoon Team I successfully complete the registration of claude masterclass online session";
 const TRIGGER_MESSAGE_OFFLINE = "Hello Tech Tycoon Team I successfully complete the registration claude masterclass offline session";
@@ -299,37 +318,46 @@ function isClaudeRegistration(data) {
 }
 
 function getUpcomingMasterclassWeekend(nowDate) {
-  const now = nowDate ? new Date(nowDate.getTime()) : new Date();
-  // Baseline minimum Saturday: December 12, 2026 @ 5:30 PM (17:30)
-  const minSat = new Date(2026, 11, 12, 17, 30, 0); // Month 11 = December
+  const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+  const baseMs = nowDate ? nowDate.getTime() : Date.now();
+  const istNow = new Date(baseMs + IST_OFFSET_MS);
 
-  const day = now.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
+  // Baseline minimum Saturday: December 19, 2026 @ 5:30 PM IST (represented in shifted UTC)
+  const minSatIst = new Date(Date.UTC(2026, 11, 19, 17, 30, 0));
+
+  const day = istNow.getUTCDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
   let daysUntilSat = (6 - day + 7) % 7;
 
-  if (day === 6 && now.getHours() >= 18) { // Saturday 6:00 PM (18:00) IST cutoff
+  // Saturday 5:00 PM (17:00) IST cutoff: automatically roll over to next Saturday & Sunday
+  if (day === 6 && istNow.getUTCHours() >= 17) {
     daysUntilSat = 7;
   } else if (day === 0) {
     daysUntilSat = 6;
   }
 
-  let nextSat = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilSat, 17, 30, 0);
-  if (nextSat.getTime() < minSat.getTime()) {
-    nextSat = minSat;
+  let nextSatIst = new Date(Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + daysUntilSat, 17, 30, 0));
+  if (nextSatIst.getTime() < minSatIst.getTime()) {
+    nextSatIst = minSatIst;
   }
 
-  const nextSun = new Date(nextSat.getFullYear(), nextSat.getMonth(), nextSat.getDate() + 1, 17, 30, 0);
+  const nextSunIst = new Date(nextSatIst.getTime() + 24 * 60 * 60 * 1000);
 
   const fullMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  const satM = fullMonths[nextSat.getMonth()];
-  const sunM = fullMonths[nextSun.getMonth()];
-  const satMShort = shortMonths[nextSat.getMonth()];
-  const sunMShort = shortMonths[nextSun.getMonth()];
+  const satY = nextSatIst.getUTCFullYear();
+  const satMIdx = nextSatIst.getUTCMonth();
+  const satDay = nextSatIst.getUTCDate();
+  const sunMIdx = nextSunIst.getUTCMonth();
+  const sunDay = nextSunIst.getUTCDate();
 
-  const satDay = nextSat.getDate();
-  const sunDay = nextSun.getDate();
-  const year = nextSat.getFullYear();
+  const pad2 = function(n) { return n < 10 ? ("0" + n) : String(n); };
+  const satIso = satY + "-" + pad2(satMIdx + 1) + "-" + pad2(satDay);
+
+  const satM = fullMonths[satMIdx];
+  const sunM = fullMonths[sunMIdx];
+  const satMShort = shortMonths[satMIdx];
+  const sunMShort = shortMonths[sunMIdx];
 
   const getOrd = function(n) {
     const s = ["th", "st", "nd", "rd"];
@@ -338,15 +366,16 @@ function getUpcomingMasterclassWeekend(nowDate) {
   };
   const satOrd = getOrd(satDay);
   const sunOrd = getOrd(sunDay);
-  const isSameMonth = satM === sunM;
+  const isSameMonth = satMIdx === sunMIdx;
   const shortRange = isSameMonth ? (satM + " " + satOrd + " & " + sunOrd) : (satMShort + " " + satOrd + " & " + sunMShort + " " + sunOrd);
-  const dateRange = isSameMonth ? (satM + " " + satOrd + " & " + sunOrd + ", " + year) : (satM + " " + satOrd + " & " + sunM + " " + sunOrd + ", " + year);
+  const dateRange = isSameMonth ? (satM + " " + satOrd + " & " + sunOrd + ", " + satY) : (satM + " " + satOrd + " & " + sunM + " " + sunOrd + ", " + satY);
   const fullDisplay = dateRange + " (Saturday & Sunday)";
 
   return {
-    targetTimestamp: nextSat.getTime(),
-    satDateText: "Saturday, " + satM + " " + satDay,
-    sunDateText: "Sunday, " + sunM + " " + sunDay,
+    targetTimestamp: nextSatIst.getTime() - IST_OFFSET_MS,
+    satIso: satIso,
+    satDateText: "Saturday, " + satM + " " + satOrd,
+    sunDateText: "Sunday, " + sunM + " " + sunOrd,
     shortRange: shortRange,
     dateRange: dateRange,
     fullDisplay: fullDisplay

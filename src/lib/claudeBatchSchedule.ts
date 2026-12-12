@@ -1,0 +1,107 @@
+export interface ClaudeBatchCommunity {
+  satIso: string;
+  batch: string;
+  link: string;
+}
+
+export interface ClaudeOnlineWeekendInfo {
+  targetTimestamp: number;
+  satIso: string;
+  satDateText: string;
+  sunDateText: string;
+  rangeText: string;
+  shortRangeText: string;
+  dateRange: string;
+  year: number;
+  fullDisplay: string;
+  badgeDisplay: string;
+  batchName: string;
+  whatsappCommunityLink: string;
+}
+
+// Weekly Saturday schedule for Claude Masterclass Online WhatsApp Communities.
+// Automatically switches to the next Saturday's batch every Saturday at 5:00 PM IST.
+export const CLAUDE_ONLINE_BATCH_SCHEDULE: ClaudeBatchCommunity[] = [
+  { satIso: "2026-12-19", batch: "Claude Batch-4", link: "https://chat.whatsapp.com/LEKhjOr8FHyLQ1NnGw6PSw" },
+  { satIso: "2026-12-26", batch: "Claude Batch-5", link: "https://chat.whatsapp.com/HbPA8hjbhDHKd02NbVVMiZ" },
+];
+
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+const FULL_MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function getOrdinalSuffix(n: number): string {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
+}
+
+export function getActiveClaudeOnlineBatch(nowDate?: Date): ClaudeOnlineWeekendInfo {
+  const nowMs = nowDate ? nowDate.getTime() : Date.now();
+  const istNow = new Date(nowMs + IST_OFFSET_MS);
+
+  // Baseline minimum Saturday: December 19, 2026 @ 5:30 PM IST (represented in shifted UTC)
+  const minSatIst = new Date(Date.UTC(2026, 11, 19, 17, 30, 0));
+
+  const currentDay = istNow.getUTCDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
+  let daysUntilSat = (6 - currentDay + 7) % 7;
+
+  // Saturday 5:00 PM (17:00) IST cutoff: automatically roll over to next Saturday & Sunday
+  if (currentDay === 6 && istNow.getUTCHours() >= 17) {
+    daysUntilSat = 7;
+  } else if (currentDay === 0) {
+    daysUntilSat = 6;
+  }
+
+  let nextSatIst = new Date(
+    Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + daysUntilSat, 17, 30, 0)
+  );
+  if (nextSatIst.getTime() < minSatIst.getTime()) {
+    nextSatIst = minSatIst;
+  }
+  const nextSunIst = new Date(nextSatIst.getTime() + 24 * 60 * 60 * 1000);
+
+  const satY = nextSatIst.getUTCFullYear();
+  const satMIdx = nextSatIst.getUTCMonth();
+  const satD = nextSatIst.getUTCDate();
+  const sunMIdx = nextSunIst.getUTCMonth();
+  const sunD = nextSunIst.getUTCDate();
+
+  const satIso = `${satY}-${String(satMIdx + 1).padStart(2, "0")}-${String(satD).padStart(2, "0")}`;
+
+  const satM = FULL_MONTHS[satMIdx];
+  const sunM = FULL_MONTHS[sunMIdx];
+  const satShort = SHORT_MONTHS[satMIdx];
+  const sunShort = SHORT_MONTHS[sunMIdx];
+
+  const satOrd = getOrdinalSuffix(satD);
+  const sunOrd = getOrdinalSuffix(sunD);
+
+  const isSameMonth = satMIdx === sunMIdx;
+  const formattedRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}`;
+  const shortRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}` : `${satShort} ${satOrd} & ${sunShort} ${sunOrd}`;
+  const dateRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}, ${satY}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}, ${satY}`;
+  const fullDisplay = `${dateRange} (Saturday & Sunday)`;
+
+  const matched =
+    CLAUDE_ONLINE_BATCH_SCHEDULE.find((b) => b.satIso === satIso) ||
+    CLAUDE_ONLINE_BATCH_SCHEDULE[CLAUDE_ONLINE_BATCH_SCHEDULE.length - 1];
+
+  return {
+    targetTimestamp: nextSatIst.getTime() - IST_OFFSET_MS,
+    satIso,
+    satDateText: `Day 1: Saturday, ${satM} ${satOrd}`,
+    sunDateText: `Day 2: Sunday, ${sunM} ${sunOrd}`,
+    rangeText: formattedRange,
+    shortRangeText: shortRange,
+    dateRange,
+    year: satY,
+    fullDisplay,
+    badgeDisplay: fullDisplay,
+    batchName: matched.batch,
+    whatsappCommunityLink: matched.link,
+  };
+}

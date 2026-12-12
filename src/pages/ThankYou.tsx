@@ -8,6 +8,7 @@ import {
     isValidRazorpayIds,
     openPrintableGstInvoice,
 } from "../lib/gstUtils";
+import { getActiveClaudeOnlineBatch } from "../lib/claudeBatchSchedule";
 
 const ThankYou = () => {
     const location = useLocation();
@@ -152,10 +153,11 @@ const ThankYou = () => {
     // 2. Working Professional -> https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N
     // 3. Student -> https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k
     // 4. Teachers -> https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS
+    const claudeActiveBatch = getActiveClaudeOnlineBatch();
     const WA_COMMUNITY_LINK = stateData.whatsappCommunity
         ? String(stateData.whatsappCommunity)
         : isClaude
-        ? "https://chat.whatsapp.com/GgMP8b9Z5HIKn5duwqgnwU"
+        ? claudeActiveBatch.whatsappCommunityLink
         : isFilmmaking
         ? "https://chat.whatsapp.com/GuJIGDcfIIfDZHlG0MduvM"
         : isTeacherTrack

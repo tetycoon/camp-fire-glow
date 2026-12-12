@@ -10,6 +10,7 @@ import imgFilmmaking from "../assets/ai_video_sample.jpg";
 import imgCollege from "../assets/event-6.jpg";
 import imgBusinessCohort from "../assets/event-10.jpg";
 import imgExecutive from "../assets/event-9.jpg";
+import { getActiveClaudeOnlineBatch } from "../lib/claudeBatchSchedule";
 
 export type CourseCategory = "online" | "offline" | "bootcamp" | "self-paced" | "mentorship";
 
@@ -59,7 +60,7 @@ export const courses: Course[] = [
     fees: "From ₹499",
     feeNote: "₹999 pass adds class recordings",
     duration: "2 Days · 3 hrs/day",
-    schedule: "December 12th & 13th, 2026 (Sat & Sun), 5:30 – 8:30 PM IST",
+    schedule: `${getActiveClaudeOnlineBatch().dateRange} (Sat & Sun), 5:30 – 8:30 PM IST`,
     format: "Online Live",
     image: "/images/antony_praveen.jpg",
     link: "/claude_masterclass/",
