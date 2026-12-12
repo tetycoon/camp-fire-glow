@@ -9,6 +9,8 @@ import AIMasterclassPage from "../components/ai_masterclass/AIMasterclassPage";
 import AIMasterclassRegisterModal from "../components/ai_masterclass/AIMasterclassRegisterModal";
 import { AIMasterclassRegisterModalProvider, useAIMasterclassRegisterModal } from "../components/ai_masterclass/AIMasterclassRegisterModalContext";
 import AiTeacherPage from "../pages/AiTeacherPage";
+import AiBusinessPage from "../pages/AiBusinessPage";
+import AiStudentPage from "../pages/AiStudentPage";
 import ThankYou from "../pages/ThankYou";
 
 const ROOT_DIR = path.resolve(__dirname, "../..");
@@ -614,5 +616,69 @@ describe("Register Now Meta Lead & Purchase Tracking Suite", () => {
     });
 
     expect(await screen.findByRole("button", { name: "Proceed to Payment — ₹799" })).toBeTruthy();
+  });
+
+  // 17: AIMasterclassPage renders only the 4 cards with View Detail & Register Now, and AiBusinessPage/AiStudentPage open the shared modal
+  it("Requirement 17: AIMasterclassPage renders 4 track cards with View Detail links and Register Now modal, and /ai-business & /ai-student open shared modal", async () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <AIMasterclassPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole("heading", { name: "AI for Business" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "AI for Teachers" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "AI for Working Professionals" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /AI for Students/i })).toBeTruthy();
+
+    const detailLinks = screen.getAllByRole("link", { name: /View Detail/i });
+    expect(detailLinks.length).toBe(4);
+    expect(detailLinks.map((a) => a.getAttribute("href"))).toEqual([
+      "/ai-business/",
+      "/ai_teacher/",
+      "/working-professionals/",
+      "/ai-student/"
+    ]);
+
+    const regButtons = screen.getAllByRole("button", { name: /Register Now/i });
+    expect(regButtons.length).toBe(4);
+    fireEvent.click(regButtons[0]); // AI for Business
+    expect(await screen.findByRole("button", { name: /Proceed to Payment — ₹99/i })).toBeTruthy();
+    unmount();
+
+    // Test AiBusinessPage embed + shared modal
+    const bizRender = render(
+      <MemoryRouter>
+        <AiBusinessPage />
+      </MemoryRouter>
+    );
+    expect(document.querySelector("iframe")?.getAttribute("src")).toBe("/ai-business-landing/index.html?embed=ai_business");
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: window.location.origin,
+          data: { type: "OPEN_AI_BUSINESS_REGISTER", trackId: "business", includePdfMaterial: false }
+        })
+      );
+    });
+    expect((await screen.findAllByText(/Every Friday Evening/i)).length).toBeGreaterThan(0);
+    bizRender.unmount();
+
+    // Test AiStudentPage embed + shared modal
+    render(
+      <MemoryRouter>
+        <AiStudentPage />
+      </MemoryRouter>
+    );
+    expect(document.querySelector("iframe")?.getAttribute("src")).toBe("/ai-student-landing/index.html?embed=ai_student");
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: window.location.origin,
+          data: { type: "OPEN_AI_STUDENT_REGISTER", trackId: "students", includePdfMaterial: true }
+        })
+      );
+    });
+    expect(await screen.findByRole("button", { name: /Proceed to Payment — ₹499/i })).toBeTruthy();
   });
 });
