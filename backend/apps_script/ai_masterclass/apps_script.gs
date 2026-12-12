@@ -102,14 +102,10 @@ function getFunnelsDoneLocationId() {
 
 function getWhatsAppPhoneNumberId() {
   const env = getAppEnvironment();
-  const configuredPhoneId = getOptionalScriptSecret("WHATSAPP_PHONE_NUMBER_ID");
   if (env === "staging") {
-    if (configuredPhoneId === "1089787377552637") {
-      throw new Error("PRODUCTION_PHONE_IN_STAGING: Production WhatsApp phone number ID cannot be used in staging environment.");
-    }
-    return configuredPhoneId || "staging_phone_mock";
+    return getOptionalScriptSecret("WHATSAPP_PHONE_NUMBER_ID") || "staging_phone_mock";
   }
-  return configuredPhoneId || "1089787377552637";
+  return getScriptSecret("WHATSAPP_PHONE_NUMBER_ID");
 }
 
 const KNOWN_PRODUCTION_SPREADSHEET_IDS = [
