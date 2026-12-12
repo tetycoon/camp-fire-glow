@@ -250,41 +250,53 @@ function updatePricesUI() {
 
 
 
-// Online batch schedule: December 12th & 13th, 2026 (Saturday & Sunday)
+// Weekly Saturday schedule for Claude Masterclass Online WhatsApp Communities.
+// Automatically switches every Saturday at 5:00 PM IST.
+const CLAUDE_ONLINE_BATCH_SCHEDULE = [
+    { satIso: "2026-12-19", batch: "Claude Batch-4", link: "https://chat.whatsapp.com/LEKhjOr8FHyLQ1NnGw6PSw" },
+    { satIso: "2026-12-26", batch: "Claude Batch-5", link: "https://chat.whatsapp.com/HbPA8hjbhDHKd02NbVVMiZ" }
+];
+
+// Online batch schedule with Saturday 5:00 PM IST cutoff (timezone-independent)
 function getUpcomingMasterclassWeekend() {
-    const now = new Date();
+    const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+    const istNow = new Date(Date.now() + IST_OFFSET_MS);
 
-    // Baseline minimum Saturday: December 12, 2026 @ 5:30 PM IST (17:30)
-    const minSat = new Date(2026, 11, 12, 17, 30, 0); // Month 11 = December
+    // Baseline minimum Saturday: December 19, 2026 @ 5:30 PM IST (represented in shifted UTC)
+    const minSatIst = new Date(Date.UTC(2026, 11, 19, 17, 30, 0));
 
-    const day = now.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
+    const day = istNow.getUTCDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
     let daysUntilSat = (6 - day + 7) % 7;
 
-    // Saturday 6:00 PM (18:00) IST cutoff: automatically rolls over to next week Saturday & Sunday
-    if (day === 6 && now.getHours() >= 18) {
+    // Saturday 5:00 PM (17:00) IST cutoff: automatically rolls over to next week Saturday & Sunday
+    if (day === 6 && istNow.getUTCHours() >= 17) {
         daysUntilSat = 7;
     } else if (day === 0) {
         daysUntilSat = 6;
     }
 
-    let nextSat = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilSat, 17, 30, 0);
-    if (nextSat.getTime() < minSat.getTime()) {
-        nextSat = minSat;
+    let nextSatIst = new Date(Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + daysUntilSat, 17, 30, 0));
+    if (nextSatIst.getTime() < minSatIst.getTime()) {
+        nextSatIst = minSatIst;
     }
 
-    const nextSun = new Date(nextSat.getFullYear(), nextSat.getMonth(), nextSat.getDate() + 1, 17, 30, 0);
+    const nextSunIst = new Date(nextSatIst.getTime() + 24 * 60 * 60 * 1000);
 
     const fullMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-    const satM = fullMonths[nextSat.getMonth()];
-    const sunM = fullMonths[nextSun.getMonth()];
-    const satMShort = shortMonths[nextSat.getMonth()];
-    const sunMShort = shortMonths[nextSun.getMonth()];
+    const satY = nextSatIst.getUTCFullYear();
+    const satMIdx = nextSatIst.getUTCMonth();
+    const satDay = nextSatIst.getUTCDate();
+    const sunMIdx = nextSunIst.getUTCMonth();
+    const sunDay = nextSunIst.getUTCDate();
 
-    const satDay = nextSat.getDate();
-    const sunDay = nextSun.getDate();
-    const year = nextSat.getFullYear();
+    const satIso = `${satY}-${String(satMIdx + 1).padStart(2, '0')}-${String(satDay).padStart(2, '0')}`;
+
+    const satM = fullMonths[satMIdx];
+    const sunM = fullMonths[sunMIdx];
+    const satMShort = shortMonths[satMIdx];
+    const sunMShort = shortMonths[sunMIdx];
 
     const getOrdinal = (n) => {
         const s = ["th", "st", "nd", "rd"];
@@ -295,18 +307,24 @@ function getUpcomingMasterclassWeekend() {
     const satOrd = `${satDay}${getOrdinal(satDay)}`;
     const sunOrd = `${sunDay}${getOrdinal(sunDay)}`;
 
-    const isSameMonth = satM === sunM;
+    const isSameMonth = satMIdx === sunMIdx;
     const shortRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}` : `${satMShort} ${satOrd} & ${sunMShort} ${sunOrd}`;
-    const dateRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}, ${year}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}, ${year}`;
+    const dateRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}, ${satY}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}, ${satY}`;
     const fullDisplay = `${dateRange} (Saturday & Sunday)`;
 
+    const matchedBatch = CLAUDE_ONLINE_BATCH_SCHEDULE.find(b => b.satIso === satIso)
+        || CLAUDE_ONLINE_BATCH_SCHEDULE[CLAUDE_ONLINE_BATCH_SCHEDULE.length - 1];
+
     return {
-        targetTimestamp: nextSat.getTime(),
+        targetTimestamp: nextSatIst.getTime() - IST_OFFSET_MS,
+        satIso: satIso,
         satDateText: `Day 1: Saturday, ${satM} ${satOrd}`,
         sunDateText: `Day 2: Sunday, ${sunM} ${sunOrd}`,
         shortRange: shortRange,
         dateRange: dateRange,
-        fullDisplay: fullDisplay
+        fullDisplay: fullDisplay,
+        batchName: matchedBatch.batch,
+        whatsappCommunityLink: matchedBatch.link
     };
 }
 
@@ -427,6 +445,8 @@ function showPortalView() {
     const mainContent = document.getElementById('masterclass-main-content');
     if (portalView) portalView.style.setProperty('display', 'block', 'important');
     if (mainContent) mainContent.style.setProperty('display', 'none', 'important');
+    const weekend = getUpcomingMasterclassWeekend();
+    if (document.getElementById('portal-online-date')) document.getElementById('portal-online-date').innerText = weekend.dateRange;
     if (window.history && window.history.replaceState) {
         window.history.replaceState(null, '', window.location.pathname);
     }
@@ -588,11 +608,14 @@ function switchMasterclassMode(mode) {
         if (document.getElementById('float-cta-btn')) document.getElementById('float-cta-btn').innerHTML = 'Register Now @ ₹499 <i class="fa-solid fa-arrow-right"></i>';
         if (document.getElementById('float-cta-btn')) document.getElementById('float-cta-btn').setAttribute('onclick', 'openPaymentModal(999)');
 
-        // Portal & Curriculum & Pricing dynamic updates
+        // Portal & Curriculum & Pricing & Footer dynamic updates
         if (document.getElementById('portal-online-date')) document.getElementById('portal-online-date').innerText = weekend.dateRange;
+        if (document.getElementById('curriculum-desc-el')) document.getElementById('curriculum-desc-el').innerText = `6 total hours of hands-on, live interactive training on ${weekend.shortRange} (Saturday & Sunday).`;
         if (document.getElementById('curriculum-day1-title')) document.getElementById('curriculum-day1-title').innerText = `${weekend.satDateText} • 5:30 PM – 8:30 PM IST`;
         if (document.getElementById('curriculum-day2-title')) document.getElementById('curriculum-day2-title').innerText = `${weekend.sunDateText} • 5:30 PM – 8:30 PM IST`;
         if (document.getElementById('pricing-online-date')) document.getElementById('pricing-online-date').innerText = `2-Day Live Online Session (${weekend.shortRange})`;
+        if (document.getElementById('footer-date-text')) document.getElementById('footer-date-text').innerText = `Conducted by TECH TYCOON Digital Solution LLP • ${weekend.dateRange}`;
+        if (document.getElementById('terms-schedule-text')) document.getElementById('terms-schedule-text').innerText = `The Claude MasterClass is a 2-Day Live Virtual Session taking place on ${weekend.dateRange} (5:30 PM – 8:30 PM IST). Access details and session meeting links are provided via the official WhatsApp group upon registration.`;
 
         selectedPlan = 999;
     }

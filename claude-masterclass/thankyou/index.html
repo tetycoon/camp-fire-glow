@@ -380,15 +380,15 @@
 
             <!-- RECOMMENDED WHATSAPP STEP (Get Session Date) -->
             <div class="whatsapp-recommend-box">
-                <span class="badge"><i class="fa-regular fa-calendar"></i> December 12th & 13th, 2026 (5:30 PM – 8:30 PM IST)</span>
+                <span class="badge" id="ty-session-badge"><i class="fa-regular fa-calendar"></i> December 19th & 20th, 2026 (5:30 PM – 8:30 PM IST)</span>
                 <h2>Join WhatsApp for Your Live Zoom Link</h2>
-                <p>
-                    Your 2-Day Live Online MasterClass is scheduled for <strong>December 12th & 13th, 2026 (Saturday & Sunday)</strong>. Please join our official WhatsApp group to receive your <strong>Live Zoom link and MCP code starter kit</strong>!
+                <p id="ty-session-desc">
+                    Your 2-Day Live Online MasterClass is scheduled for <strong>December 19th & 20th, 2026 (Saturday & Sunday)</strong>. Please join our official WhatsApp group to receive your <strong>Live Zoom link and MCP code starter kit</strong>!
                 </p>
 
-                <a href="https://chat.whatsapp.com/GgMP8b9Z5HIKn5duwqgnwU" id="btn-join-wa" target="_blank" class="btn-whatsapp-primary">
+                <a href="https://chat.whatsapp.com/LEKhjOr8FHyLQ1NnGw6PSw" id="btn-join-wa" target="_blank" class="btn-whatsapp-primary">
                     <i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i>
-                    <span>Join WhatsApp to Get Session Date</span>
+                    <span id="btn-join-wa-label">Join WhatsApp Community (Claude Batch-4)</span>
                 </a>
 
                 <a href="#" id="btn-chat-wa" target="_blank" class="btn-whatsapp-secondary">
@@ -478,8 +478,51 @@
                 }
             }
 
+            // Active Batch Schedule & Auto-Switching WhatsApp Community (Saturday 5:00 PM IST cutoff)
+            const CLAUDE_ONLINE_BATCH_SCHEDULE = [
+                { satIso: "2026-12-19", batch: "Claude Batch-4", link: "https://chat.whatsapp.com/LEKhjOr8FHyLQ1NnGw6PSw" },
+                { satIso: "2026-12-26", batch: "Claude Batch-5", link: "https://chat.whatsapp.com/HbPA8hjbhDHKd02NbVVMiZ" }
+            ];
+            function getActiveBatchInfo() {
+                const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+                const istNow = new Date(Date.now() + IST_OFFSET_MS);
+                const minSatIst = new Date(Date.UTC(2026, 11, 19, 17, 30, 0));
+                const day = istNow.getUTCDay();
+                let daysUntilSat = (6 - day + 7) % 7;
+                if (day === 6 && istNow.getUTCHours() >= 17) daysUntilSat = 7;
+                else if (day === 0) daysUntilSat = 6;
+                let nextSatIst = new Date(Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + daysUntilSat, 17, 30, 0));
+                if (nextSatIst.getTime() < minSatIst.getTime()) nextSatIst = minSatIst;
+                const nextSunIst = new Date(nextSatIst.getTime() + 24 * 60 * 60 * 1000);
+                const fullMonths = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+                const getOrd = function(n) { const s=["th","st","nd","rd"], v=n%100; return n + (s[(v-20)%10]||s[v]||s[0]); };
+                const satY = nextSatIst.getUTCFullYear(), satMIdx = nextSatIst.getUTCMonth(), satD = nextSatIst.getUTCDate();
+                const sunMIdx = nextSunIst.getUTCMonth(), sunD = nextSunIst.getUTCDate();
+                const satIso = satY + "-" + String(satMIdx + 1).padStart(2, "0") + "-" + String(satD).padStart(2, "0");
+                const dateRange = satMIdx === sunMIdx
+                    ? fullMonths[satMIdx] + " " + getOrd(satD) + " & " + getOrd(sunD) + ", " + satY
+                    : fullMonths[satMIdx] + " " + getOrd(satD) + " & " + fullMonths[sunMIdx] + " " + getOrd(sunD) + ", " + satY;
+                const matched = CLAUDE_ONLINE_BATCH_SCHEDULE.find(function(b) { return b.satIso === satIso; })
+                    || CLAUDE_ONLINE_BATCH_SCHEDULE[CLAUDE_ONLINE_BATCH_SCHEDULE.length - 1];
+                return { dateRange: dateRange, batch: matched.batch, link: matched.link };
+            }
+            const activeBatch = getActiveBatchInfo();
+            const modeParam = (params.get('mode') || '').toLowerCase();
+            const isOfflineMode = modeParam === 'offline' || Number(amount) >= 4000;
+            const WA_COMMUNITY = isOfflineMode ? "https://chat.whatsapp.com/DMp2tRRhjwN1fziYujeQhb" : activeBatch.link;
+
+            if (!isOfflineMode) {
+                const badgeEl = document.getElementById('ty-session-badge');
+                if (badgeEl) badgeEl.innerHTML = '<i class="fa-regular fa-calendar"></i> ' + activeBatch.dateRange + ' (5:30 PM – 8:30 PM IST)';
+                const descEl = document.getElementById('ty-session-desc');
+                if (descEl) descEl.innerHTML = 'Your 2-Day Live Online MasterClass is scheduled for <strong>' + activeBatch.dateRange + ' (Saturday & Sunday)</strong>. Please join our official WhatsApp group to receive your <strong>Live Zoom link and MCP code starter kit</strong>!';
+                const joinBtn = document.getElementById('btn-join-wa');
+                if (joinBtn) joinBtn.href = WA_COMMUNITY;
+                const joinLabel = document.getElementById('btn-join-wa-label');
+                if (joinLabel) joinLabel.innerText = 'Join WhatsApp Community (' + activeBatch.batch + ')';
+            }
+
             // Auto-redirect countdown to WhatsApp Community
-            const WA_COMMUNITY = "https://chat.whatsapp.com/GgMP8b9Z5HIKn5duwqgnwU";
             let seconds = 8;
             let cancelled = false;
 
