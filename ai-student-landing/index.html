@@ -12,6 +12,52 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="/ai-training-for-teachers/css/styles.css" />
+  <style>
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 75% center;
+      display: block;
+    }
+    .hero-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        #ffffff 0%,
+        rgba(255, 255, 255, 0.96) 40%,
+        rgba(255, 255, 255, 0.78) 54%,
+        rgba(255, 255, 255, 0.18) 76%,
+        rgba(255, 255, 255, 0) 100%
+      );
+    }
+    @media (max-width: 900px) {
+      .hero-media::after {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.96) 0%,
+          rgba(255, 255, 255, 0.9) 65%,
+          rgba(255, 255, 255, 0.55) 100%
+        );
+      }
+    }
+    .hero-stats {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.88) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.95) !important;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+    }
+  </style>
   <script>
     (function () {
       var d = document.documentElement;
