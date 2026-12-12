@@ -53,8 +53,8 @@ export const MASTERCLASS_TRACKS: MasterclassTrack[] = [
         scheduleTime: "5:30 PM – 8:30 PM IST",
         scheduleShort: "Every Friday • 5:30 PM – 8:30 PM IST",
         scheduleNote: "Weekly live cohort every Friday evening (5:30 PM – 8:30 PM IST). Joining link & reminders shared in our Official WhatsApp Community.",
-        outcomeHeadline: "Save 20+ hours/week across marketing, branding & client acquisition",
-        description: "Deploy structured, code-free AI workflows to scale marketing, generate high-converting proposals, build brand assets, and automate client follow-ups.",
+        outcomeHeadline: "Learn AI basics, prompt engineering, business generative model & chatbot creation",
+        description: "Learn basics of AI, prompt engineering tactics, business generative model (generate company name, logo, poster, website, video & song), chatbot creation, and AI tools from a business perspective.",
         whatsappCommunity: "https://chat.whatsapp.com/EIxqrADitiiI9qkCGrBy4r",
         highlights: [
             "Custom AI Business Advisor calibrated to your brand",
