@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams, useParams, useLocation } from "react-router-dom";
-import { Calendar, Clock, ArrowRight, ExternalLink, Sparkles } from "lucide-react";
+import { Calendar, Clock, ArrowRight, ExternalLink, Sparkles, Video } from "lucide-react";
 import AIMasterclassFooter from "./AIMasterclassFooter";
 import AIMasterclassRegisterModal from "./AIMasterclassRegisterModal";
 import {
@@ -184,8 +184,8 @@ const AIMasterclassCardsHub: React.FC = () => {
                     </a>
 
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        4 Specialized AI Masterclasses
+                        <Video className="w-3.5 h-3.5" />
+                        100% Live Online Sessions
                     </span>
                 </div>
             </header>
@@ -194,6 +194,10 @@ const AIMasterclassCardsHub: React.FC = () => {
             <main className="flex-1 py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
                 <div className="max-w-6xl mx-auto">
                     <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-4">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                            <span>All Classes Are 100% Live Online Interactive Sessions (Join from Anywhere)</span>
+                        </div>
                         <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 mb-3">
                             AI Secrets Revealed{" "}
                             <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
@@ -201,7 +205,7 @@ const AIMasterclassCardsHub: React.FC = () => {
                             </span>
                         </h1>
                         <p className="text-sm sm:text-base text-slate-600">
-                            Choose your category below to register directly or view full session details.
+                            Choose your category below to register directly or view full session details. Every batch is conducted live online — no travel or offline attendance required.
                         </p>
                     </div>
 
@@ -225,6 +229,10 @@ const AIMasterclassCardsHub: React.FC = () => {
                                         <span className="absolute top-3 left-3 inline-flex items-center px-3 py-1 rounded-full bg-white/95 backdrop-blur-sm text-slate-900 text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
                                             {track.shortName}
                                         </span>
+                                        <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600/95 backdrop-blur-sm text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
+                                            <Video className="w-3 h-3" />
+                                            Live Online
+                                        </span>
                                     </div>
 
                                     {/* Card Content */}
@@ -236,7 +244,7 @@ const AIMasterclassCardsHub: React.FC = () => {
                                             {track.description}
                                         </p>
 
-                                        {/* Session Date & Time */}
+                                        {/* Session Date, Time & Mode */}
                                         <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 mb-5 space-y-2 text-xs">
                                             <div className="flex items-center gap-2 text-slate-800 font-semibold">
                                                 <Calendar className="w-4 h-4 text-blue-600 shrink-0" />
@@ -251,6 +259,10 @@ const AIMasterclassCardsHub: React.FC = () => {
                                                     <strong className="text-slate-900">Timing:</strong>{" "}
                                                     {track.scheduleTime}
                                                 </span>
+                                            </div>
+                                            <div className="flex items-center gap-2 text-emerald-700 font-bold">
+                                                <Video className="w-4 h-4 text-emerald-600 shrink-0" />
+                                                <span>Mode: 100% Live Online Session</span>
                                             </div>
                                         </div>
 
