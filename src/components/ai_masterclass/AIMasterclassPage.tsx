@@ -10,6 +10,7 @@ import {
     Users,
     Sparkles,
     Languages,
+    MessageCircle,
 } from "lucide-react";
 import AIMasterclassFooter from "./AIMasterclassFooter";
 import AIMasterclassRegisterModal from "./AIMasterclassRegisterModal";
@@ -234,15 +235,40 @@ const AIMasterclassCardsHub: React.FC = () => {
                         </div>
                     </a>
 
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold">
+                    <nav className="hidden lg:flex items-center gap-5 text-xs font-bold text-slate-700">
+                        <a href="/ai-business/" className="hover:text-blue-600 transition-colors">
+                            AI for Business
+                        </a>
+                        <a href="/ai_teacher/" className="hover:text-blue-600 transition-colors">
+                            AI for Teachers
+                        </a>
+                        <a href="/working-professionals/" className="hover:text-blue-600 transition-colors">
+                            Working Professionals
+                        </a>
+                        <a href="/ai-student/" className="hover:text-blue-600 transition-colors">
+                            AI for Students
+                        </a>
+                    </nav>
+
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold shrink-0">
                         <Video className="w-3.5 h-3.5" />
                         3-Hour Live Online Sessions
                     </span>
                 </div>
+                {/* Mobile quick links bar for all 4 landing pages */}
+                <div className="lg:hidden border-t border-slate-100 bg-slate-50/90 px-4 py-2 flex items-center justify-center gap-3 overflow-x-auto text-[11px] font-bold text-slate-700 whitespace-nowrap">
+                    <a href="/ai-business/" className="hover:text-blue-600">Business</a>
+                    <span className="text-slate-300">•</span>
+                    <a href="/ai_teacher/" className="hover:text-blue-600">Teachers</a>
+                    <span className="text-slate-300">•</span>
+                    <a href="/working-professionals/" className="hover:text-blue-600">Professionals</a>
+                    <span className="text-slate-300">•</span>
+                    <a href="/ai-student/" className="hover:text-blue-600">Students</a>
+                </div>
             </header>
 
             {/* 4-Card AI Masterclass Hub */}
-            <main className="flex-1 relative py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+            <main className="flex-1 relative py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
                 {/* Ambient Animated Background Blobs */}
                 <div
                     className="absolute -top-20 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"
@@ -253,137 +279,136 @@ const AIMasterclassCardsHub: React.FC = () => {
                     style={{ animation: "floatSlow 10s ease-in-out infinite 1.5s" }}
                 />
 
-                <div className="relative z-10 max-w-6xl mx-auto">
+                <div className="relative z-10 max-w-7xl mx-auto">
                     <div
-                        className={`text-center max-w-3xl mx-auto mb-10 sm:mb-14 transition-all duration-700 ease-out ${
+                        className={`text-center max-w-3xl mx-auto mb-6 sm:mb-8 transition-all duration-700 ease-out ${
                             mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
                         }`}
                     >
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-5 shadow-2xs">
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-3 shadow-2xs">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                             <span>All Classes Are 3-Hour Live Online Interactive Sessions (Join from Anywhere)</span>
                         </div>
 
-                        <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 leading-[1.1] mb-4">
+                        <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 leading-[1.12] mb-2.5">
                             Master AI for Your{" "}
                             <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 bg-clip-text text-transparent">
                                 Exact Role.
-                            </span>
-                            <br className="hidden sm:inline" />{" "}
+                            </span>{" "}
                             Work 10x Faster. Grow Without Limits.
                         </h1>
 
-                        <p className="text-sm sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto mb-6">
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl mx-auto mb-4">
                             Skip generic tutorials. Pick your specialized 3-hour{" "}
                             <strong className="text-slate-900">live online hands-on session</strong>{" "}
                             built for your exact daily work — zero coding required, no offline travel.
                         </p>
 
                         {/* Compact Trust Strip */}
-                        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-xs font-bold text-slate-700">
-                            <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+                        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[11px] font-bold text-slate-700">
+                            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-full border border-slate-200 shadow-2xs">
                                 <Clock className="w-3.5 h-3.5 text-blue-600" />
                                 3-Hour Live Session
                             </span>
-                            <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+                            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-full border border-slate-200 shadow-2xs">
                                 <Users className="w-3.5 h-3.5 text-blue-600" />
                                 4,850+ Trained
                             </span>
-                            <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+                            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-full border border-slate-200 shadow-2xs">
                                 <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                                 4.9/5 Rating
                             </span>
-                            <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+                            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-full border border-slate-200 shadow-2xs">
                                 <Languages className="w-3.5 h-3.5 text-indigo-600" />
                                 Tamil &amp; English
                             </span>
-                            <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+                            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-full border border-slate-200 shadow-2xs">
                                 <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
                                 100% Practical &amp; Code-Free
                             </span>
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                         {orderedTracks.map((track, idx) => {
                             const meta = TRACK_CARD_META[track.id];
                             return (
                                 <article
                                     key={track.id}
-                                    style={{ transitionDelay: `${120 + idx * 100}ms` }}
+                                    style={{ transitionDelay: `${100 + idx * 80}ms` }}
                                     className={`group bg-white rounded-2xl border border-slate-200/90 hover:border-blue-300 shadow-[0_14px_40px_rgba(15,23,42,0.06)] hover:shadow-[0_24px_60px_rgba(37,99,235,0.14)] hover:-translate-y-1.5 transition-all duration-500 ease-out overflow-hidden flex flex-col ${
                                         mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
                                     }`}
                                 >
                                     {/* Course Image */}
-                                    <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-900">
+                                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
                                         <img
                                             src={meta.image}
                                             alt={track.name}
                                             loading="lazy"
                                             className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                                         />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent" />
-                                        <span className="absolute top-3 left-3 inline-flex items-center px-3 py-1 rounded-full bg-white/95 backdrop-blur-sm text-slate-900 text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
+                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+                                        <span className="absolute top-2.5 left-2.5 inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-sm text-slate-900 text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
                                             {track.shortName}
                                         </span>
-                                        <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600/95 backdrop-blur-sm text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
+                                        <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-600/95 backdrop-blur-sm text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
                                             <Video className="w-3 h-3" />
                                             Live Online
                                         </span>
-                                        <span className="absolute bottom-3 left-4 right-4 text-xs font-bold text-blue-200 tracking-wide">
+                                        <span className="absolute bottom-2.5 left-3 right-3 text-[11px] font-bold text-blue-200 leading-snug">
                                             {meta.catchyTag}
                                         </span>
                                     </div>
 
                                     {/* Card Content */}
-                                    <div className="p-6 flex-1 flex flex-col">
-                                        <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mb-2 group-hover:text-blue-700 transition-colors">
+                                    <div className="p-4 flex-1 flex flex-col">
+                                        <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mb-1.5 group-hover:text-blue-700 transition-colors leading-snug">
                                             {track.name}
                                         </h2>
-                                        <p className="text-sm text-slate-600 leading-relaxed mb-5 flex-1">
+                                        <p className="text-xs text-slate-600 leading-relaxed mb-3.5 flex-1">
                                             {track.description}
                                         </p>
 
                                         {/* Session Date, Time & Mode */}
-                                        <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 mb-5 space-y-2 text-xs">
-                                            <div className="flex items-center gap-2 text-slate-800 font-semibold">
-                                                <Calendar className="w-4 h-4 text-blue-600 shrink-0" />
+                                        <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 mb-3.5 space-y-1.5 text-[11px]">
+                                            <div className="flex items-start gap-1.5 text-slate-800 font-semibold">
+                                                <Calendar className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
                                                 <span>
-                                                    <strong className="text-slate-900">Session Date:</strong>{" "}
+                                                    <strong className="text-slate-900">Date:</strong>{" "}
                                                     {track.scheduleDay}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-2 text-slate-800 font-semibold">
-                                                <Clock className="w-4 h-4 text-indigo-600 shrink-0" />
+                                            <div className="flex items-start gap-1.5 text-slate-800 font-semibold">
+                                                <Clock className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
                                                 <span>
-                                                    <strong className="text-slate-900">Timing:</strong>{" "}
+                                                    <strong className="text-slate-900">Time:</strong>{" "}
                                                     {track.scheduleTime}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-2 text-emerald-700 font-bold">
-                                                <Video className="w-4 h-4 text-emerald-600 shrink-0" />
-                                                <span>Mode: 3-Hour Live Online Session</span>
+                                            <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
+                                                <Video className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                                <span>3-Hour Live Online</span>
                                             </div>
                                         </div>
 
                                         {/* Action Buttons */}
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div className="space-y-2">
                                             <button
                                                 type="button"
                                                 onClick={() => handleRegisterClick(track.id)}
-                                                className="hub-shine w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 hover:shadow-lg transition-all cursor-pointer"
+                                                className="hub-shine w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/20 hover:shadow-lg transition-all cursor-pointer"
                                             >
                                                 <span>Register Now — ₹{meta.price}</span>
-                                                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                                                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                                             </button>
 
                                             <a
                                                 href={meta.detailUrl}
-                                                className="w-full bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 border border-slate-200 transition-colors"
+                                                className="w-full bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 border border-slate-200 transition-colors"
                                             >
                                                 <span>View Detail</span>
-                                                <ExternalLink className="w-4 h-4 text-slate-500" />
+                                                <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
                                             </a>
                                         </div>
                                     </div>
@@ -395,6 +420,18 @@ const AIMasterclassCardsHub: React.FC = () => {
             </main>
 
             <AIMasterclassFooter />
+
+            {/* Floating WhatsApp Enquiry Button (Right Bottom Corner) */}
+            <a
+                href={`https://wa.me/916379209689?text=${encodeURIComponent("Hi, I have an enquiry about the 3-Hour Live Online AI Masterclasses.")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp Enquiry"
+                className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-full shadow-lg shadow-emerald-600/35 hover:shadow-xl hover:-translate-y-0.5 transition-all"
+            >
+                <MessageCircle className="w-5 h-5 shrink-0" />
+                <span>WhatsApp Enquiry</span>
+            </a>
 
             <AIMasterclassRegisterModal
                 lockedTrackId={modalConfig.lockedTrackId}
