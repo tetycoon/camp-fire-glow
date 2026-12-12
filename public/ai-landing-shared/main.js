@@ -393,6 +393,19 @@
     });
 
     set(50);
+
+    if (animate && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        io.disconnect();
+        var o = { p: 50 };
+        gsap.timeline({ delay: 0.4, onUpdate: function () { if (!dragging) set(o.p); } })
+          .to(o, { p: 34, duration: 0.7, ease: 'power2.inOut' })
+          .to(o, { p: 64, duration: 0.9, ease: 'power2.inOut' })
+          .to(o, { p: 50, duration: 0.6, ease: 'power2.inOut' });
+      }, { threshold: 0.5 });
+      io.observe(ba);
+    }
   }
 
   function initTimeline() {
@@ -423,6 +436,7 @@
   }
 
   function initRegisterBridge() {
+    if (document.body.getAttribute('data-no-bridge') === 'true') return;
     var embedEvent = document.body.getAttribute('data-embed-event') || 'OPEN_AI_MASTERCLASS_REGISTER';
     var trackId = document.body.getAttribute('data-track-id') || 'business';
 
@@ -478,6 +492,17 @@
     new IntersectionObserver(function (en) { pricingIn = en[0].isIntersecting; update(); }, { threshold: 0.2 }).observe($('#pricing'));
   }
 
+  function initParallax() {
+    if (!animate || isMobile()) return;
+    $$('[data-speed]').forEach(function (el) {
+      var speed = parseFloat(el.getAttribute('data-speed')) || 0.2;
+      gsap.to(el, {
+        '--py': (-400 * speed) + 'px', ease: 'none',
+        scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
+      });
+    });
+  }
+
   var year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
 
@@ -494,6 +519,7 @@
   safe('register bridge', initRegisterBridge);
   safe('header', initHeader);
   safe('sticky cta', initStickyCta);
+  safe('parallax', initParallax);
   safe('hero intro', heroIntro, true);
 
   if (hasGsap) {

@@ -13,9 +13,13 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="/ai-training-for-teachers/css/styles.css" />
   <style>
+    .hero-bg { z-index: 0; }
+    .hero-grid { position: relative; z-index: 2; }
+    .hero-bg::before, .hero-bg::after { z-index: 1; }
     .hero-media {
       position: absolute;
       inset: 0;
+      z-index: 0;
       overflow: hidden;
     }
     .hero-media img {
