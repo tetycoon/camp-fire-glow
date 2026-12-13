@@ -10,16 +10,16 @@ export const DEFAULT_FILMMAKING_WHATSAPP_LINK = 'https://chat.whatsapp.com/Cea4h
 // Any batch left as '' automatically falls back to DEFAULT_FILMMAKING_WHATSAPP_LINK.
 export const AI_FILMMAKING_BATCH_LINKS: Record<number, string> = {
   102: 'https://chat.whatsapp.com/Cea4hy25YmYKy8jEU2aovh', // 20th Dec 2026 (AI-Film Making Batch-102)
-  103: '', // 27th Dec 2026
-  104: '', // 3rd Jan 2027
-  105: '', // 10th Jan 2027
-  106: '', // 17th Jan 2027
-  107: '', // 24th Jan 2027
-  108: '', // 31st Jan 2027
-  109: '', // 7th Feb 2027
-  110: '', // 14th Feb 2027
-  111: '', // 21st Feb 2027
-  112: '', // 28th Feb 2027
+  103: 'https://chat.whatsapp.com/IAK1ChP77r94gLpKTv4LOG', // 27th Dec 2026 (AI-Film Making Batch-103)
+  104: 'https://chat.whatsapp.com/LQ5FsQwWGWrCgvQMsgz6ee', // 3rd Jan 2027 (AI-Film Making Batch-104)
+  105: 'https://chat.whatsapp.com/Gf5N790qqWh7Pb0a1NcDAv', // 10th Jan 2027 (AI-Film Making Batch-105)
+  106: 'https://chat.whatsapp.com/Hkb7oc93KNDL1Z2FOrfCis', // 17th Jan 2027 (AI-Film Making Batch-106)
+  107: 'https://chat.whatsapp.com/DZHqmLi1Ms3GPp08WMrdd1', // 24th Jan 2027 (AI-Film Making Batch-107)
+  108: 'https://chat.whatsapp.com/J3cLoTEYAvM2SADvYW8UmR', // 31st Jan 2027 (AI-Film Making Batch-108)
+  109: 'https://chat.whatsapp.com/CyWWKB4Ab472QcZirWqI2U', // 7th Feb 2027 (AI-Film Making Batch-109)
+  110: 'https://chat.whatsapp.com/JvROoRHWbFVKpH5kusWGnb', // 14th Feb 2027 (AI-Film Making Batch-110)
+  111: 'https://chat.whatsapp.com/GSYqsDJ4rs8FaypyTBYydR', // 21st Feb 2027 (AI-Film Making Batch-111)
+  112: 'https://chat.whatsapp.com/ImBy1oU7vrJ9XtTN5Of35K', // 28th Feb 2027 (AI-Film Making Batch-112)
   113: '', // 7th Mar 2027
   114: '', // 14th Mar 2027
   115: '', // 21st Mar 2027
