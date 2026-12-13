@@ -269,13 +269,38 @@ function validatePaymentEnvironment(paymentEntity) {
   }
 }
 
+const DEFAULT_FILMMAKING_WA_LINK = "https://chat.whatsapp.com/Cea4hy25YmYKy8jEU2aovh";
+const AI_FILMMAKING_BATCH_LINKS = {
+  102: "https://chat.whatsapp.com/Cea4hy25YmYKy8jEU2aovh", // 20th Dec 2026 (AI-Film Making Batch-102)
+  103: "", // 27th Dec 2026
+  104: "", // 3rd Jan 2027
+  105: ""  // Add upcoming batches 106..201 here
+};
+
+function getActiveFilmmakingBatchNumber(targetDate) {
+  const anchorMs = Date.UTC(2026, 11, 20); // Dec 20, 2026 = Batch 102
+  const istOffsetMs = 5.5 * 60 * 60 * 1000;
+  const targetIst = new Date(targetDate.getTime() + istOffsetMs);
+  const targetUtcMidnight = Date.UTC(targetIst.getUTCFullYear(), targetIst.getUTCMonth(), targetIst.getUTCDate());
+  const weeksDiff = Math.round((targetUtcMidnight - anchorMs) / (7 * 24 * 60 * 60 * 1000));
+  return 102 + weeksDiff;
+}
+
+function getActiveFilmmakingWhatsAppLink() {
+  const sessionDate = getUpcomingWebinarTime();
+  const batchNum = getActiveFilmmakingBatchNumber(sessionDate);
+  const batchLink = (AI_FILMMAKING_BATCH_LINKS[batchNum] || "").trim();
+  if (batchLink) return batchLink;
+  return DEFAULT_FILMMAKING_WA_LINK || getOptionalScriptSecret("WA_GROUP_LINK_FILMMAKING");
+}
+
 const WHATSAPP_CONFIG = {
   get ACCESS_TOKEN() { return getScriptSecret("WHATSAPP_ACCESS_TOKEN"); },
   get PHONE_NUMBER_ID() { return getWhatsAppPhoneNumberId(); },
   PHONE_NUMBER: "917010340494",
   SUPPORT_PHONE: "916379209689",
-  WA_GROUP_LINK: getOptionalScriptSecret("WA_GROUP_LINK_FILMMAKING") || "https://chat.whatsapp.com/GuJIGDcfIIfDZHlG0MduvM",
-  WA_COMMUNITY_LINK: "https://chat.whatsapp.com/GuJIGDcfIIfDZHlG0MduvM",
+  get WA_GROUP_LINK() { return getActiveFilmmakingWhatsAppLink(); },
+  get WA_COMMUNITY_LINK() { return getActiveFilmmakingWhatsAppLink(); },
   POSTER_URL: getOptionalScriptSecret("POSTER_URL_FILMMAKING") || ""
 };
 
@@ -300,19 +325,17 @@ const TEST_EMAILS = ["ambroseselva001@gmail.com", "techtycoondigitalsolutions@gm
 
 /**
  * Returns the upcoming Sunday Morning 10:00 AM IST session date/time.
+ * Cutoff: Sunday 9:00 AM IST rolls over automatically to next Sunday.
  */
 function getNextSundaySession(now) {
   now = now || new Date();
-  const day = now.getDay(); // 0: Sunday
-  const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0, 0);
-  if (day === 0) {
-    const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 11, 0, 0);
-    if (now.getTime() >= cutoff.getTime()) target.setDate(target.getDate() + 7);
-  } else {
-    const diff = (7 - day) % 7;
-    target.setDate(target.getDate() + diff);
-  }
-  return target;
+  const istOffsetMs = 5.5 * 60 * 60 * 1000;
+  const istNow = new Date(now.getTime() + istOffsetMs);
+  const day = istNow.getUTCDay(); // 0: Sunday
+  const istHour = istNow.getUTCHours();
+  const diff = day === 0 ? (istHour >= 9 ? 7 : 0) : (7 - day);
+  const targetUtcMs = Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + diff, 10, 0, 0) - istOffsetMs;
+  return new Date(targetUtcMs);
 }
 
 function getUpcomingWebinarTime() {

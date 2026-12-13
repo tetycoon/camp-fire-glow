@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { CheckCircle, MessageSquare, ShieldCheck, Tag, FileText, AlertTriangle, Loader2 } from "lucide-react";
 import { useLocation } from "react-router-dom";
+import { getAiFilmmakingSessionInfo } from "../lib/aiFilmmakingBatches";
 import {
     InvoicePrintParams,
     VERIFIED_BACKEND_ENDPOINTS,
@@ -159,7 +160,7 @@ const ThankYou = () => {
         : isClaude
         ? claudeActiveBatch.whatsappCommunityLink
         : isFilmmaking
-        ? "https://chat.whatsapp.com/GuJIGDcfIIfDZHlG0MduvM"
+        ? getAiFilmmakingSessionInfo().whatsappCommunityLink
         : isTeacherTrack
         ? "https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS"
         : isStudentTrack
