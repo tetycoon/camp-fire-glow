@@ -459,6 +459,47 @@ function doGet(e) {
 // ------------------------------------------------------------
 // 2. WEBHOOK: POST (Leads, Payments, & Incoming Messages)
 // ------------------------------------------------------------
+function isAiFilmmakingFrontendPayload(body) {
+  if (!body || typeof body !== "object") return false;
+  const pKey = String(body.product_key || body.target_product || "").trim().toLowerCase();
+  if (pKey) return pKey === EXPECTED_PRODUCT_KEY;
+
+  const pageUrl = String(body.pageUrl || "").trim().toLowerCase();
+  const course = String(body.course || "").trim().toLowerCase();
+  const otherMarkers = ["claude", "ai_masterclass", "ai-masterclass", "ai_bundle", "ai-bundle", "upscale", "academy", "ai_bgm", "ai-bgm", "consulting"];
+  for (let i = 0; i < otherMarkers.length; i++) {
+    if (pageUrl.indexOf(otherMarkers[i]) !== -1 || course.indexOf(otherMarkers[i]) !== -1) {
+      return false;
+    }
+  }
+  if (pageUrl) {
+    return pageUrl.indexOf("ai_filmmaking") !== -1 ||
+      pageUrl.indexOf("ai-filmmaking") !== -1 ||
+      pageUrl.indexOf("ai_video_generation") !== -1 ||
+      pageUrl.indexOf("ai-video-generation") !== -1;
+  }
+  if (course) {
+    return course.indexOf("filmmaking") !== -1 || course.indexOf("video generation") !== -1;
+  }
+  return false;
+}
+
+function orderExistsInFilmmakingSheet(orderId) {
+  const cleanOrd = String(orderId || "").trim();
+  if (!cleanOrd) return false;
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheetByName("Sheet1");
+    if (!sheet || sheet.getLastRow() <= 1) return false;
+    const layout = getRegSheetLayout(sheet);
+    const rows = sheet.getDataRange().getValues();
+    for (let i = rows.length - 1; i >= 1; i--) {
+      if (String(rows[i][layout.orderId] || "").trim() === cleanOrd) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
 function doPost(e) {
   const rawData = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
   writeToLogs("RAW_WEBHOOK", rawData.substring(0, 2000));
@@ -467,6 +508,10 @@ function doPost(e) {
     const body = JSON.parse(rawData);
 
     if (body.action === "saveLandingLead") {
+      if (!isAiFilmmakingFrontendPayload(body)) {
+        writeToLogs("ISOLATION_SKIP", "Ignored non-filmmaking saveLandingLead: " + String(body.pageUrl || ""));
+        return createJsonResponse({ success: false, ignored: true, reason: "Not AI-Filmmaking landing page" });
+      }
       return createJsonResponse(saveLandingLead(body));
     }
 
@@ -490,11 +535,14 @@ function doPost(e) {
       if (!paymentEntity || !paymentEntity.order_id || !paymentEntity.id) {
         return createJsonResponse({ success: false, error: "Invalid webhook payment entity" });
       }
-      // Strict isolation: only process ai_filmmaking payments, never ai_masterclass
+      // Strict isolation: only process ai_filmmaking payments (require matching product_key, course note, or existing order_id in this sheet)
       const noteProductKey = String((paymentEntity.notes && paymentEntity.notes.product_key) || body.target_product || "").trim().toLowerCase();
-      if (noteProductKey && noteProductKey !== EXPECTED_PRODUCT_KEY) {
-        writeToLogs("ISOLATION_SKIP", "Ignored non-filmmaking payment (" + noteProductKey + "): " + paymentEntity.id);
-        return createJsonResponse({ success: false, ignored: true, reason: "Belongs to " + noteProductKey + ", not ai_filmmaking" });
+      const noteCourse = String((paymentEntity.notes && paymentEntity.notes.course) || paymentEntity.description || "").trim().toLowerCase();
+      const isFilmmakingWebhook = (noteProductKey === EXPECTED_PRODUCT_KEY) ||
+        (!noteProductKey && (noteCourse.indexOf("filmmaking") !== -1 || orderExistsInFilmmakingSheet(paymentEntity.order_id)));
+      if (!isFilmmakingWebhook) {
+        writeToLogs("ISOLATION_SKIP", "Ignored non-filmmaking payment (" + (noteProductKey || "no_product_key") + "): " + paymentEntity.id);
+        return createJsonResponse({ success: false, ignored: true, reason: "Belongs to " + (noteProductKey || "other_product") + ", not ai_filmmaking" });
       }
       const res = updatePaymentStatusFromWebhook(
         paymentEntity.order_id,
@@ -513,11 +561,19 @@ function doPost(e) {
     }
 
     if (body.paymentSuccess === true || body.action === "payment_success") {
+      if (!isAiFilmmakingFrontendPayload(body) && !orderExistsInFilmmakingSheet(body.razorpay_order_id || body.orderId)) {
+        writeToLogs("ISOLATION_SKIP", "Ignored non-filmmaking payment_success: " + String(body.pageUrl || body.course || ""));
+        return createJsonResponse({ success: false, ignored: true, reason: "Not AI-Filmmaking landing page" });
+      }
       const res = updatePaymentStatus(body);
       return createJsonResponse(res);
     }
 
     if (body.name && body.email && body.phone && !body.object) {
+      if (!isAiFilmmakingFrontendPayload(body)) {
+        writeToLogs("ISOLATION_SKIP", "Ignored non-filmmaking checkout: " + String(body.pageUrl || body.course || ""));
+        return createJsonResponse({ success: false, ignored: true, reason: "Not AI-Filmmaking landing page" });
+      }
       const isIntl = isForeignUser(body);
       let orderId = "";
       try {
@@ -2289,6 +2345,38 @@ function checkAndSendReminders() {
   }
 }
 
+function fetchCapturedPaymentForOrder(orderId) {
+  const cleanOrderId = String(orderId || "").trim();
+  if (!cleanOrderId || !cleanOrderId.startsWith("order_")) return null;
+  const keyPairs = [
+    { id: getOptionalScriptSecret("RAZORPAY_KEY_ID"), secret: getOptionalScriptSecret("RAZORPAY_KEY_SECRET") },
+    { id: getOptionalScriptSecret("RAZORPAY_KEY_ID_INTL"), secret: getOptionalScriptSecret("RAZORPAY_KEY_SECRET_INTL") }
+  ];
+  for (let k = 0; k < keyPairs.length; k++) {
+    const pair = keyPairs[k];
+    if (!pair.id || !pair.secret) continue;
+    try {
+      const creds = Utilities.base64Encode(pair.id + ":" + pair.secret);
+      const res = UrlFetchApp.fetch("https://api.razorpay.com/v1/orders/" + encodeURIComponent(cleanOrderId) + "/payments", {
+        method: "get",
+        headers: { Authorization: "Basic " + creds },
+        muteHttpExceptions: true
+      });
+      if (res.getResponseCode() === 200) {
+        const parsed = JSON.parse(res.getContentText() || "{}");
+        const items = Array.isArray(parsed.items) ? parsed.items : [];
+        for (let j = 0; j < items.length; j++) {
+          if (items[j] && items[j].status === "captured") {
+            return items[j];
+          }
+        }
+        return null;
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+
 function reconcileAiFilmmakingRows() {
   const recovery = recoverAllFromLogsAndLeads();
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -2296,12 +2384,30 @@ function reconcileAiFilmmakingRows() {
   const layout = getRegSheetLayout(sheet);
   const rows = sheet.getDataRange().getValues();
   let resolvedCount = 0;
+  let razorpayRecoveredCount = 0;
 
-  for (let i = 1; i < rows.length; i++) {
+  // Check recent INITIATED rows (last 50 rows) directly against Razorpay Orders API
+  const startIdx = Math.max(1, rows.length - 50);
+  for (let i = startIdx; i < rows.length; i++) {
     const row = rows[i];
-    const status = String(row[layout.status] || "").trim();
+    const status = String(row[layout.status] || "").trim().toUpperCase();
     const orderId = String(row[layout.orderId] || "").trim();
     const payId = String(row[layout.paymentId] || "").trim().replace(/^'/, "");
+
+    if (status === "INITIATED" && orderId.startsWith("order_") && !payId.startsWith("pay_")) {
+      const captured = fetchCapturedPaymentForOrder(orderId);
+      if (captured && captured.id) {
+        const amtInr = captured.amount ? Math.round(Number(captured.amount) / 100) : (Number(row[6]) || 99);
+        processVerifiedFilmmakingPayment(orderId, captured.id, false, amtInr, {
+          email: captured.email || row[2],
+          phone: captured.contact || row[3],
+          name: row[1]
+        });
+        razorpayRecoveredCount++;
+        continue;
+      }
+    }
+
     if (payId.startsWith("pay_") && status !== "✅ PAID" && !status.includes("TEST_VERIFIED")) {
       const name = String(row[1] || "Learner").replace(/^'/, "");
       const email = String(row[2] || "").replace(/^'/, "");
@@ -2318,7 +2424,7 @@ function reconcileAiFilmmakingRows() {
     }
   }
   SpreadsheetApp.flush();
-  return `Reconciliation complete. Recovered ${recovery.paidRecoveredCount} paid & ${recovery.syncedCount} total users from Logs/Landing_Leads and resolved ${resolvedCount} pending payment rows.`;
+  return `Reconciliation complete. Recovered ${recovery.paidRecoveredCount} from Logs, ${razorpayRecoveredCount} directly from Razorpay API, and resolved ${resolvedCount} pending rows.`;
 }
 
 function setupAutoReconcileTrigger() {
