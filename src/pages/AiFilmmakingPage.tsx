@@ -625,8 +625,8 @@ const AiFilmmakingPage: React.FC = () => {
       let activeKeyId = '';
       const fullPhone = `${formData.countryCode}${cleanDigits}`;
       const modeLabel = includePdfMaterial
-        ? 'Live Masterclass + Session PDF & Material'
-        : 'Live Masterclass';
+        ? 'Live +PDF Resources'
+        : 'Live AI Film making Session';
       const attribution = getTrackingAttribution();
       const clientLeadId =
         'lead_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 9);

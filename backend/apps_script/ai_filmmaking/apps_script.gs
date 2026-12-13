@@ -3,16 +3,16 @@
  * 3-HOURS AI FILMMAKING & VIDEO GENERATION LIVE WEBINAR — APPS SCRIPT SYSTEM
  * Schedule: Every Sunday Morning (10:00 AM – 1:00 PM IST)
  * Pricing: ₹99 (Live Session) | ₹499 (₹99 Live Session + ₹400 Session PDF & Material)
- * Technical logs go to "Logs" | Registrations go to "Sheet1" | Leads go to "Landing_Leads"
+ * Technical logs go to "Logs" | Registrations go to "AI-Filmmaking" | Leads go to "Landing_Leads"
  * ============================================================================
  */
 
-const SHEET_NAME_REG = "Sheet1";
+const SHEET_NAME_REG = "AI-Filmmaking";
 const SHEET_NAME_LOGS = "Logs";
 const SHEET_NAME_LANDING_LEADS = "Landing_Leads";
 const REG_SHEET_HEADERS = [
-  "Timestamp", "Name", "Email", "Phone", "Profession", "Language", "Amount",
-  "Status", "Batch", "SessionDate", "Order ID", "Payment ID", "Email Status",
+  "Timestamp", "Name", "Email", "Phone", "Profession", "Payment Type", "Amount",
+  "", "Status", "SessionDate", "Order ID", "Payment ID", "Email Status",
   "WhatsApp Clicked", "Reminder 24h", "Reminder 2h", "Reminder 15m",
   "Page URL", "Session Time", "Preferred Slot"
 ];
@@ -1220,9 +1220,9 @@ function createRazorpayOrder(data) {
 }
 
 function getRegSheetLayout(sheet) {
-  return {
-    status: 7,
-    batch: 8,
+  const layout = {
+    status: 8,
+    batch: 7,
     sessionDate: 9,
     orderId: 10,
     paymentId: 11,
@@ -1236,6 +1236,30 @@ function getRegSheetLayout(sheet) {
     preferredSlot: 19,
     isCustomOrder: true
   };
+  try {
+    if (sheet && sheet.getLastRow() >= 1) {
+      const headers = sheet.getRange(1, 1, 1, Math.max(20, sheet.getLastColumn())).getValues()[0]
+        .map(function(h) { return String(h || "").trim().toLowerCase(); });
+      const findCol = function(name, fallback) {
+        const idx = headers.indexOf(name);
+        return idx !== -1 ? idx : fallback;
+      };
+      layout.status = findCol("status", layout.status);
+      layout.batch = findCol("batch", layout.batch);
+      layout.sessionDate = findCol("sessiondate", layout.sessionDate);
+      layout.orderId = findCol("order id", layout.orderId);
+      layout.paymentId = findCol("payment id", layout.paymentId);
+      layout.emailStatus = findCol("email status", layout.emailStatus);
+      layout.whatsappClicked = findCol("whatsapp clicked", layout.whatsappClicked);
+      layout.reminder24h = findCol("reminder 24h", layout.reminder24h);
+      layout.reminder2h = findCol("reminder 2h", layout.reminder2h);
+      layout.reminder15m = findCol("reminder 15m", layout.reminder15m);
+      layout.pageUrl = findCol("page url", layout.pageUrl);
+      layout.sessionTime = findCol("session time", layout.sessionTime);
+      layout.preferredSlot = findCol("preferred slot", layout.preferredSlot);
+    }
+  } catch (e) {}
+  return layout;
 }
 
 function buildRegSheetRow(layout, fields) {
@@ -1292,7 +1316,7 @@ function saveToSheet(data, orderId) {
     email: sanitizeCell(data.email),
     phone: "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""),
     profession: sanitizeCell(data.userType || "Content Creator / Filmmaker"),
-    language: sanitizeCell(data.modeOfSession || data.language || "Sunday 10 AM - 1 PM IST (Live Webinar)"),
+    language: sanitizeCell(data.modeOfSession || data.language || (Number(data.amount) === 499 ? "Live +PDF Resources" : "Live AI Film making Session")),
     amount: validAmount,
     status: "INITIATED",
     batch: sanitizeCell(data.batch || "Sunday Morning 10:00 AM - 1:00 PM IST"),
@@ -1609,7 +1633,7 @@ function recoverAllFromLogsAndLeads() {
           email: sanitizeCell(pu.email),
           phone: "'" + String(pu.phone || "").replace(/[^\d+\-\s]/g, ""),
           profession: "Content Creator / Filmmaker",
-          language: sanitizeCell(pu.language || (pu.amount === 499 ? "Sunday 10 AM - 1 PM IST (Live + Session PDF & Material)" : "Sunday 10 AM - 1 PM IST (Live Webinar)")),
+          language: sanitizeCell(pu.language || (pu.amount === 499 ? "Live +PDF Resources" : "Live AI Film making Session")),
           amount: pu.amount || 99,
           status: targetStatus,
           batch: "Sunday Morning 10:00 AM - 1:00 PM IST",
@@ -1662,7 +1686,7 @@ function recoverAllFromLogsAndLeads() {
         email: sanitizeCell(iu.email),
         phone: "'" + String(iu.phone || "").replace(/[^\d+\-\s]/g, ""),
         profession: sanitizeCell(iu.userType || "Content Creator / Filmmaker"),
-        language: sanitizeCell(iu.language || "Sunday 10 AM - 1 PM IST (Live Webinar)"),
+        language: sanitizeCell(iu.language || "Live AI Film making Session"),
         amount: amt,
         status: "INITIATED",
         batch: "Sunday Morning 10:00 AM - 1:00 PM IST",
@@ -1767,7 +1791,7 @@ function syncLandingLeadsToSheet1() {
         email: sanitizeCell(leadEmail),
         phone: "'" + leadPhoneRaw.replace(/[^\d+\-\s]/g, ""),
         profession: "Content Creator / Filmmaker",
-        language: "Sunday 10 AM - 1 PM IST (Live Webinar)",
+        language: "Live AI Film making Session",
         amount: amt,
         status: "INITIATED",
         batch: "Sunday Morning 10:00 AM - 1:00 PM IST",
@@ -2006,7 +2030,7 @@ function processVerifiedFilmmakingPayment(orderId, paymentId, isInternational, c
         ? cleanOrderId
         : ("order_" + (cleanPaymentId ? cleanPaymentId.replace(/^pay_/, "") : Date.now()));
       const modeLabel = (extraData && (extraData.modeOfSession || extraData.language)) ||
-        (Number(clientSuppliedAmount) === 499 ? "Online Live Session + Session PDF & Material" : "Online Live Session (Sunday 10 AM - 1 PM)");
+        (Number(clientSuppliedAmount) === 499 ? "Live +PDF Resources" : "Live AI Film making Session");
       sheet.appendRow(buildRegSheetRow(layout, {
         timestamp: new Date(),
         name: sanitizeCell((extraData && extraData.name) || "Learner"),
