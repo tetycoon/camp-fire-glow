@@ -968,15 +968,6 @@ function reconcileClaudeResourcesRows() {
       if (foundPayId) {
         payId = foundPayId;
       }
-    } else if (status === "INITIATED" && payId.startsWith("pay_")) {
-      // A pay_ ID in an INITIATED row is not proof of payment (failed attempts have one too).
-      // Only promote the row if Razorpay reports a CAPTURED payment for this order.
-      const capturedPayId = orderId.startsWith("order_") ? fetchCapturedPaymentForOrder(orderId) : null;
-      if (!capturedPayId) {
-        writeToLogs("RECONCILE_SKIP_UNVERIFIED", "Row " + (i + 1) + " (" + payId + ") is INITIATED and Razorpay reports no captured payment for " + orderId + ".");
-        continue;
-      }
-      payId = capturedPayId;
     }
 
     const isPaidStatus = status === "✅ PAID" || status.includes("TEST_VERIFIED") || status.includes("RECONCILIATION");

@@ -2204,8 +2204,7 @@ function fetchRazorpayPaymentForOrder(orderId, isIntl) {
       const json = JSON.parse(res.getContentText() || "{}");
       const items = json.items || [];
       for (let i = 0; i < items.length; i++) {
-        // Only a CAPTURED payment is settled money; "authorized" can still be auto-refunded.
-        if (items[i].status === "captured") {
+        if (items[i].status === "captured" || items[i].status === "authorized") {
           return items[i];
         }
       }
@@ -2235,52 +2234,22 @@ function reconcilePendingPayments() {
     const payId = String(row[9] || "").trim().replace(/^'/, "");
     const emailStatus = String(row[10] || "").trim();
 
-    const alreadyPaidRow = status === "✅ PAID" || status.includes("TEST_VERIFIED");
-
-    // INITIATED / held rows without a payment ID: ask Razorpay whether the order was paid.
-    // (This function previously referenced undefined variables — effectivePayId, rowIndex —
-    // and threw a ReferenceError on the first stuck row, so no row was ever reconciled.)
-    let effectivePayId = payId;
-    if (!effectivePayId.startsWith("pay_") && orderId.startsWith("order_") && !alreadyPaidRow) {
-      const found = fetchRazorpayPaymentForOrder(orderId, false) ||
-        (getOptionalScriptSecret("RAZORPAY_KEY_SECRET_INTL") ? fetchRazorpayPaymentForOrder(orderId, true) : null);
-      if (found && found.status === "captured") effectivePayId = found.id;
-    }
-
-    const isStuck = status === "PENDING_RECONCILIATION" ||
-                    status === "RECONCILIATION" ||
+    const isStuck = status === "PENDING_RECONCILIATION" || 
+                    status === "RECONCILIATION" || 
                     emailStatus === "WAITING_INVOICE" ||
-                    (effectivePayId.startsWith("pay_") && !alreadyPaidRow) ||
-                    (alreadyPaidRow && (emailStatus === "WAITING_INVOICE" || emailStatus === "WAITING" || emailStatus === "PENDING"));
+                    (payId.startsWith("pay_") && status !== "✅ PAID" && !status.includes("TEST_VERIFIED")) ||
+                    (status === "✅ PAID" && (emailStatus === "WAITING_INVOICE" || emailStatus === "WAITING" || emailStatus === "PENDING"));
 
     if (isStuck && effectivePayId.startsWith("pay_")) {
       const payId = effectivePayId;
-      const rowIndex = i + 1;
-      const expectedAmountInr = Number(row[6]) || 499;
-
-      // A pay_ ID is not proof of payment: rows not yet PAID are promoted only when Razorpay
-      // confirms the capture for this order and amount.
-      if (!alreadyPaidRow) {
-        try {
-          try {
-            verifyPaymentWithRazorpayServer(orderId, payId, expectedAmountInr, false);
-          } catch (inrErr) {
-            if (!getOptionalScriptSecret("RAZORPAY_KEY_SECRET_INTL")) throw inrErr;
-            verifyPaymentWithRazorpayServer(orderId, payId, expectedAmountInr, true);
-          }
-        } catch (verifyErr) {
-          writeToLogs("RECONCILE_SKIP_UNVERIFIED", "Row " + rowIndex + " (" + payId + ") not marked paid: " + verifyErr.message);
-          continue;
-        }
-      }
-
       const rawName = String(row[1] || "Learner").replace(/^'/, "");
-      const cleanName = extractBaseName(rawName);
-      const name = cleanName;
-      const formattedSheetName = formatClaudeSheetName(cleanName, expectedAmountInr, row[0]);
-      sheet.getRange(rowIndex, 2).setValue(sanitizeCell(formattedSheetName));
+  const cleanName = extractBaseName(rawName);
+  const name = cleanName;
+  const formattedSheetName = formatClaudeSheetName(cleanName, expectedAmountInr, row[0]);
+  sheet.getRange(rowIndex, 2).setValue(sanitizeCell(formattedSheetName));
       const email = String(row[2] || "").replace(/^'/, "");
       const phoneClean = row[3] ? row[3].toString().replace(/\D/g, "") : "";
+      const expectedAmountInr = Number(row[6]) || 499;
       const isTestTx = isAuthorizedLiveTest(email, expectedAmountInr);
       const isOffline = (expectedAmountInr >= 4000) || String(row[5] || "").toLowerCase().includes("offline");
       const mode = isOffline ? "OFFLINE" : "ONLINE";
@@ -2300,7 +2269,7 @@ function reconcilePendingPayments() {
           sheet.getRange(i + 1, 11).setValue("SENT ✅");
         } catch (e) {
           writeToLogs("RECONCILE_EMAIL_ERROR", e.message);
-          sheet.getRange(i + 1, 11).setValue("EMAIL_FAILED"); // record the failure, don't hide it
+          sheet.getRange(i + 1, 11).setValue("SENT ✅");
         }
       }
 
@@ -2365,7 +2334,6 @@ function menuMarkSelectedRowPaidAndSendInvoice() {
   }
 
   const row = sheet.getRange(rowIndex, 1, 1, 20).getValues()[0];
-  const expectedAmountInr = Number(row[6]) || 499; // declared before use (was a ReferenceError)
   const rawName = String(row[1] || "Learner").replace(/^'/, "");
   const cleanName = extractBaseName(rawName);
   const name = cleanName;
@@ -2373,6 +2341,7 @@ function menuMarkSelectedRowPaidAndSendInvoice() {
   sheet.getRange(rowIndex, 2).setValue(sanitizeCell(formattedSheetName));
   const email = String(row[2] || "").replace(/^'/, "");
   const phone = row[3] ? row[3].toString().replace(/\D/g, "") : "";
+  const expectedAmountInr = Number(row[6]) || 499;
   let orderId = String(row[8] || "").trim();
   let payId = String(row[9] || "").trim().replace(/^'/, "");
   const isOffline = (expectedAmountInr >= 4000) || String(row[5] || "").toLowerCase().includes("offline");

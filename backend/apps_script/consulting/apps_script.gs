@@ -509,7 +509,6 @@ function doPost(e) {
     // Razorpay Server Webhook Fallback — verified via proxy signature + Razorpay API
     let isWebhook = false;
     let cleanEventId = "";
-    let webhookPayloadDigest = "";
     if (data.event === "payment.captured" || data.event === "order.paid") {
       const paymentEntity = data.payload && data.payload.payment && data.payload.payment.entity;
       if (!paymentEntity || !paymentEntity.id || !paymentEntity.order_id) {
@@ -525,7 +524,6 @@ function doPost(e) {
       const cleanTimestamp = Number(data.timestamp) || 0;
       const cleanTargetProduct = String(data.target_product || "").trim().toLowerCase();
       const cleanPayloadDigest = String(data.payload_digest || "").trim().toLowerCase();
-      webhookPayloadDigest = cleanPayloadDigest;
       const cleanEventType = String(data.event || (paymentEntity && paymentEntity.event) || "payment.captured").trim();
       const cleanAmount = paymentEntity && paymentEntity.amount !== undefined ? String(paymentEntity.amount).trim() : "";
       const cleanCurrency = paymentEntity && paymentEntity.currency ? String(paymentEntity.currency).trim() : "INR";
@@ -844,7 +842,7 @@ function doPost(e) {
       if (props && isWebhook && cleanEventId) {
         props.setProperty("PROCESSED_EVT_" + cleanEventId, JSON.stringify({
           timestamp: new Date().toISOString(),
-          payloadDigest: webhookPayloadDigest,
+          payloadDigest: cleanPayloadDigest,
           paymentId: paymentId,
           orderId: orderIdToFind
         }));
