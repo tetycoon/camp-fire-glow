@@ -158,7 +158,8 @@ function createRuntime(initialSheets: Record<string, Row[]>, payments: Payment[]
   return { ctx, sheets, props, mails, notified, fetchLog };
 }
 
-// Sheet1 layout used by the ai_filmmaking script (getRegSheetLayout): H status, K order, L payment.
+// Registrations tab ("AI-Filmmaking", SHEET_NAME_REG) layout used by the ai_filmmaking script (getRegSheetLayout): H status, K order, L payment.
+const REG = "AI-Filmmaking";
 const HEADER = ["Timestamp", "Name", "Email", "Phone", "Profession", "Language", "Amount", "Status", "batch",
   "sessionDate", "Order ID", "Payment ID", "Email Status", "WA", "R24", "R2", "R15", "Page URL", "sessionTime", "slot"];
 const initiatedRow = (name: string, email: string, phone: string, orderId: string, amount = 99): Row => {
@@ -174,7 +175,7 @@ const pay = (id: string, orderId: string | null, status: Payment["status"], amou
 });
 const sign = (orderId: string, payId: string) => crypto.createHmac("sha256", KEY_SECRET).update(`${orderId}|${payId}`).digest("hex");
 const rowsFor = (sheets: Record<string, Row[]>, key: string) =>
-  sheets.Sheet1.filter((r) => r.includes(key));
+  sheets[REG].filter((r) => r.includes(key));
 const post = (ctx: any, body: unknown) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(body) } }).getContent());
 
 // --------------------------------------------------------------------------
@@ -184,7 +185,7 @@ describe("RazorpayReconciler on the real ai_filmmaking script", () => {
   beforeEach(() => {
     rt = createRuntime(
       {
-        Sheet1: [
+        [REG]: [
           HEADER,
           initiatedRow("Asha Paid", "asha@example.test", "9811111111", "order_PAID1"),
           initiatedRow("Bala Failed", "bala@example.test", "9822222222", "order_FAIL1"),
@@ -250,11 +251,11 @@ describe("RazorpayReconciler on the real ai_filmmaking script", () => {
 
   it("running repeatedly creates no duplicate rows and sends each confirmation once", () => {
     rt.ctx.reconcileRazorpayPayments();
-    const rowCount = rt.sheets.Sheet1.length;
+    const rowCount = rt.sheets[REG].length;
     const logCount = rt.sheets.Payment_Reconciliation.length;
     rt.ctx.reconcileRazorpayPayments();
     rt.ctx.reconcileRazorpayPayments();
-    expect(rt.sheets.Sheet1.length).toBe(rowCount);
+    expect(rt.sheets[REG].length).toBe(rowCount);
     expect(rt.sheets.Payment_Reconciliation.length).toBe(logCount);
     expect(rt.notified.filter((p) => p === "pay_PAID1")).toHaveLength(1);
     expect(rt.notified.filter((p) => p === "pay_MISSING1")).toHaveLength(1);
@@ -306,13 +307,13 @@ describe("RazorpayReconciler on the real ai_filmmaking script", () => {
       name: "Mallory", email: "mallory@example.test", phone: "+919855555555", amount: 99,
     })]);
     rt.ctx.recoverAllFromLogsAndLeads();
-    const paidRows = rt.sheets.Sheet1.filter((r) => String(r[7]).includes("PAID"));
+    const paidRows = rt.sheets[REG].filter((r) => String(r[7]).includes("PAID"));
     expect(paidRows).toHaveLength(0);
   });
 
   it("the existing 5-minute trigger (reconcileAiFilmmakingRows) only promotes captured payments", () => {
     // a row that already holds a FAILED payment's ID must not be promoted
-    rt.sheets.Sheet1[2][11] = "pay_FAIL1";
+    rt.sheets[REG][2][11] = "pay_FAIL1";
     rt.ctx.reconcileAiFilmmakingRows();
     expect(rowsFor(rt.sheets, "order_FAIL1")[0][7]).toBe("INITIATED");
     expect(rowsFor(rt.sheets, "order_PAID1")[0][7]).toBe("✅ PAID");
@@ -322,14 +323,14 @@ describe("RazorpayReconciler on the real ai_filmmaking script", () => {
 // --------------------------------------------------------------------------
 describe("RazorpayReconciler safety rules (generic adapter)", () => {
   function genericRuntime(adapterOverrides: string, rows: Row[], payments: Payment[]) {
-    const rt = createRuntime({ Sheet1: [HEADER, ...rows], Logs: [["Timestamp", "Event", "Details"]] }, payments);
+    const rt = createRuntime({ [REG]: [HEADER, ...rows], Logs: [["Timestamp", "Event", "Details"]] }, payments);
     vm.runInContext(`
       RECON_ADAPTER = {
         productKey: "ai_filmmaking",
         noteKeys: ["product_key"],
-        getSheets: function (ss) { return [ss.getSheetByName("Sheet1")]; },
+        getSheets: function (ss) { return [ss.getSheetByName("${REG}")]; },
         getColumns: function () { return { name: 1, email: 2, phone: 3, amount: 6, status: 7, orderId: 10, paymentId: 11 }; },
-        createRow: function (ss, info) { RECON_appendRow_(ss.getSheetByName("Sheet1"), this.getColumns(), info, {}); },
+        createRow: function (ss, info) { RECON_appendRow_(ss.getSheetByName("${REG}"), this.getColumns(), info, {}); },
         ${adapterOverrides}
       };
     `, rt.ctx);
@@ -368,7 +369,7 @@ describe("RazorpayReconciler safety rules (generic adapter)", () => {
     expect(rt.mails).toHaveLength(1);
     expect(String(rt.mails[0].body)).toContain("pay_NEW1");
     // once the problem is fixed the next run records the payment
-    vm.runInContext(`RECON_ADAPTER.createRow = function (ss, info) { RECON_appendRow_(ss.getSheetByName("Sheet1"), this.getColumns(), info, {}); };`, rt.ctx);
+    vm.runInContext(`RECON_ADAPTER.createRow = function (ss, info) { RECON_appendRow_(ss.getSheetByName("${REG}"), this.getColumns(), info, {}); };`, rt.ctx);
     rt.ctx.reconcileRazorpayPayments();
     expect(rowsFor(rt.sheets, "order_NEW1")[0][7]).toBe("✅ PAID");
     expect(rt.props["RECON_TRY_pay_NEW1"]).toBeUndefined();
