@@ -156,6 +156,21 @@ export async function handleRequest(req, res, configOverrides = {}) {
       });
 
       if (!webhookResult.success) {
+        // A correctly signed payment for a product this proxy has no route for (ai_filmmaking,
+        // ai_bundle, claude_resources, career_development, …) is not an error Razorpay can fix
+        // by retrying. Answering 4xx made Razorpay retry for 24h and then DISABLE the webhook for
+        // every product. Acknowledge it instead; each product's Apps Script RazorpayReconciler
+        // records captured payments straight from Razorpay's API.
+        const unroutable = /UNKNOWN_PRODUCT_MAPPING|MISSING_PRODUCT_IDENTIFIER|CONFLICTING_PRODUCT_MAPPING/.test(String(webhookResult.error || ''));
+        if (unroutable) {
+          console.warn(`[WEBHOOK_UNROUTED_ACK] ${webhookResult.error}`);
+          return sendJsonResponse(res, 200, {
+            success: true,
+            ignored: true,
+            unrouted: true,
+            message: 'No proxy route for this product; recorded by the product reconciler instead.',
+          });
+        }
         const statusCode = webhookResult.status || 400;
         console.warn(`[WEBHOOK_REJECTED] HTTP ${statusCode} - ${webhookResult.error}`);
         return sendJsonResponse(res, statusCode, {

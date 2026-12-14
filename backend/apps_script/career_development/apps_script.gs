@@ -183,10 +183,18 @@ function verifyPayment(d) {
  * Safe to call more than once for the same payment.
  */
 function confirmPaid(order, paymentId) {
-  const payment = fetchRazorpay("payments/" + encodeURIComponent(paymentId));
+  let payment = fetchRazorpay("payments/" + encodeURIComponent(paymentId));
+  // Auto-capture usually lands within seconds of checkout. Give it a moment; if it is still
+  // only authorized, the scheduled RazorpayReconciler records it once Razorpay captures it.
+  for (let wait = 0; wait < 3 && payment.status === "authorized"; wait++) {
+    Utilities.sleep(2000);
+    payment = fetchRazorpay("payments/" + encodeURIComponent(paymentId));
+  }
   if (payment.order_id !== order.id) throw new Error("Payment " + paymentId + " belongs to a different order.");
-  if (payment.status !== "captured" && payment.status !== "authorized") {
-    throw new Error("Payment " + paymentId + " status is " + payment.status);
+  // Only a captured payment is settled money. "authorized" can still be auto-refunded by
+  // Razorpay if it is never captured, so it must not be recorded as PAID.
+  if (payment.status !== "captured") {
+    throw new Error("Payment " + paymentId + " status is " + payment.status + " (not captured)");
   }
   if (Number(payment.amount) !== Number(order.amount)) {
     throw new Error("Payment amount " + payment.amount + " does not match order amount " + order.amount);

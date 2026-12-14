@@ -1336,7 +1336,8 @@ function fetchRazorpayPaymentForOrder(orderId, isIntl) {
       const json = JSON.parse(res.getContentText() || "{}");
       const items = json.items || [];
       for (let i = 0; i < items.length; i++) {
-        if (items[i].status === "captured" || items[i].status === "authorized") {
+        // Only a CAPTURED payment is settled money; "authorized" can still be auto-refunded.
+        if (items[i].status === "captured") {
           return items[i];
         }
       }
@@ -1362,11 +1363,19 @@ function reconcilePendingPayments() {
     let payId = String(row[9] || "").trim().replace(/^'/, "");
     const emailStatus = String(row[10] || "").trim();
 
-    if (!payId.startsWith("pay_") && orderId.startsWith("order_") && status !== "✅ PAID") {
+    const alreadyPaidRow = status === "✅ PAID" || status.includes("TEST_VERIFIED");
+    if (!alreadyPaidRow && orderId.startsWith("order_")) {
+      // Never trust a pay_ ID already in the row (failed attempts have one too): ask Razorpay
+      // for a CAPTURED payment on this order and use only that.
       const rzpPay = fetchRazorpayPaymentForOrder(orderId, false) || fetchRazorpayPaymentForOrder(orderId, true);
       if (rzpPay && rzpPay.id) {
         payId = rzpPay.id;
+      } else if (payId.startsWith("pay_")) {
+        writeToLogs("RECONCILE_SKIP_UNVERIFIED", "Row " + (i + 1) + " (" + payId + "): Razorpay reports no captured payment for " + orderId + ".");
+        continue;
       }
+    } else if (!alreadyPaidRow && payId.startsWith("pay_")) {
+      continue; // no Razorpay order to verify against; the shared reconciler handles order-less payments
     }
 
     const needsFulfillment =

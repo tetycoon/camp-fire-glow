@@ -3171,6 +3171,23 @@ function reconcileAiMasterclassRows() {
                       (status === "✅ PAID" && (emailStatus === "WAITING_INVOICE" || emailStatus === "WAITING"));
 
       if (isStuck && payId.startsWith("pay_")) {
+        // A pay_ ID in the row is NOT proof of payment (failed attempts have pay_ IDs too).
+        // Rows that are not yet PAID are promoted only after Razorpay confirms the capture.
+        const alreadyPaidRow = status === "✅ PAID" || status.indexOf("TEST_VERIFIED") !== -1;
+        if (!alreadyPaidRow) {
+          try {
+            const rowAmount = Number(row[6]);
+            try {
+              verifyPaymentWithRazorpayServer(orderId, payId, rowAmount, false);
+            } catch (inrErr) {
+              if (!getOptionalScriptSecret("RAZORPAY_KEY_SECRET_INTL")) throw inrErr;
+              verifyPaymentWithRazorpayServer(orderId, payId, rowAmount, true);
+            }
+          } catch (verifyErr) {
+            writeToLogs("RECONCILE_SKIP_UNVERIFIED", "Row " + (i + 1) + " in " + sheet.getName() + " (" + payId + ") not marked paid: " + verifyErr.message);
+            continue;
+          }
+        }
         const name = String(row[1] || "Learner").replace(/^'/, "");
         const email = String(row[2] || "").replace(/^'/, "");
         const phoneClean = row[3] ? row[3].toString().replace(/\D/g, '') : "";
@@ -3286,7 +3303,8 @@ function reconcileAiMasterclassRows() {
             }
           } catch (mailErr) {
             writeToLogs("RECONCILE_MAIL_ERROR", "Failed to send email to " + email + ": " + mailErr.message);
-            sheet.getRange(i + 1, layout.emailStatus + 1).setValue("SENT ✅");
+            // Record the failure instead of pretending the email went out.
+            sheet.getRange(i + 1, layout.emailStatus + 1).setValue("EMAIL_FAILED");
           }
         }
 

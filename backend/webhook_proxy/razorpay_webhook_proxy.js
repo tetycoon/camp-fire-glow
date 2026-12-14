@@ -809,7 +809,52 @@ export async function forwardWebhookToAppsScript(options) {
     body: JSON.stringify(forwardPayload),
   });
 
-  return response;
+  // Apps Script answers HTTP 200 even when it REJECTS the event (createJsonResponse with
+  // success:false — e.g. ORDER_NOT_FOUND, lock timeout, invoice held, script error). Treating
+  // every 200 as delivered meant the proxy logged FORWARD_SUCCESS, Razorpay got 200 and never
+  // retried, and the paid registration was silently lost. Inspect the body.
+  const result = await assertAppsScriptAccepted(response);
+  return { status: response.status, ok: true, body: result };
+}
+
+/**
+ * Throws unless the Apps Script reply shows the event was applied (or deliberately ignored
+ * / already processed). The caller turns a throw into DLQ + HTTP 503 so Razorpay retries.
+ */
+export async function assertAppsScriptAccepted(response) {
+  if (!response || typeof response.status !== "number") {
+    throw new Error("APPS_SCRIPT_NO_RESPONSE");
+  }
+  if (response.status < 200 || response.status >= 300) {
+    throw new Error(`APPS_SCRIPT_HTTP_${response.status}`);
+  }
+  let body;
+  if (typeof response.text === "function") {
+    let text = "";
+    try {
+      text = await response.text();
+    } catch (readErr) {
+      throw new Error(`APPS_SCRIPT_UNREADABLE_RESPONSE: ${readErr.message}`);
+    }
+    try {
+      body = JSON.parse(text);
+    } catch {
+      // An HTML page here means a Google error / login page, not a processed webhook.
+      throw new Error(`APPS_SCRIPT_NON_JSON_RESPONSE: ${String(text).slice(0, 120)}`);
+    }
+  } else if (typeof response.json === "function") {
+    try {
+      body = await response.json();
+    } catch (readErr) {
+      throw new Error(`APPS_SCRIPT_NON_JSON_RESPONSE: ${readErr.message}`);
+    }
+  } else {
+    throw new Error("APPS_SCRIPT_UNREADABLE_RESPONSE");
+  }
+  if (body && (body.success === true || body.ignored === true || body.alreadyProcessed === true || body.duplicate === true)) {
+    return body;
+  }
+  throw new Error(`APPS_SCRIPT_REJECTED: ${String((body && (body.error || body.message)) || "success:false").slice(0, 300)}`);
 }
 
 /**
@@ -1449,12 +1494,25 @@ export async function handleAdminReconciliationRequest(options) {
     },
   };
 
-  // 7. Dispatch to Destination Apps Script Web App
-  const forwardResponse = await forwardWebhookToAppsScript({
-    forwardPayload,
-    targetUrl: routeRes.targetUrl,
-    fetchImpl,
-  });
+  // 7. Dispatch to Destination Apps Script Web App (fails if Apps Script rejected the event)
+  let forwardResponse;
+  try {
+    forwardResponse = await forwardWebhookToAppsScript({
+      forwardPayload,
+      targetUrl: routeRes.targetUrl,
+      fetchImpl,
+    });
+  } catch (forwardErr) {
+    return {
+      success: false,
+      status: 502,
+      reconciled: false,
+      paymentId,
+      orderId,
+      targetProduct: routeRes.productKey,
+      error: `RECONCILIATION_FORWARD_FAILED: ${forwardErr.message}`,
+    };
+  }
 
   return {
     success: true,

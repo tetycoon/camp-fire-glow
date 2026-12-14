@@ -1618,8 +1618,14 @@ function recoverAllFromLogsAndLeads() {
     let syncedCount = 0;
     const defaultSessionDate = getUpcomingWebinarTime().toDateString();
 
-    // 1. Recover all paid users from Logs into Sheet1
-    for (let p = 0; p < parsedLogs.paidUsers.length; p++) {
+    // 1. Paid users are NO LONGER recovered from the Logs tab. A log line only proves that
+    //    someone POSTed JSON that looked like a payment — not that Razorpay captured money —
+    //    and this used to create or upgrade "✅ PAID" rows (even "pay_recovered" ones) with no
+    //    verification. Paid recovery now comes exclusively from Razorpay's API via
+    //    reconcileRazorpayPayments() (RazorpayReconciler.gs). Logged checkouts are still
+    //    synced below as INITIATED leads.
+    const unverifiedLogPayments = [];
+    for (let p = 0; p < unverifiedLogPayments.length; p++) {
       const pu = parsedLogs.paidUsers[p];
       const puPhone10 = pu.phone.replace(/\D/g, "").slice(-10);
       const isTest = isAuthorizedLiveTest(pu.email, pu.amount);
@@ -2023,29 +2029,97 @@ function updatePaymentStatus(data) {
   const signature = data.razorpay_signature || "";
   const isInternational = Boolean(data.countryCode && data.countryCode !== "+91");
 
-  if (orderId && paymentId && signature) {
+  // A payment_success request without a valid Razorpay signature used to fall straight through
+  // to "✅ PAID" — anyone could POST one. Now:
+  //  • order checkout (order_… id): the Razorpay signature is mandatory and must verify;
+  //  • order-less fallback checkout (page could not pre-create an order): Razorpay issues no
+  //    signature, so the request is accepted only if Razorpay's API reports the payment
+  //    captured AND tagged product_key=ai_filmmaking, and each payment ID can be used once.
+  // In both cases processVerifiedFilmmakingPayment re-checks the payment with Razorpay.
+  if (!/^pay_[A-Za-z0-9]+$/.test(String(paymentId))) {
+    writeToLogs("SECURITY_REJECT", "payment_success without a real Razorpay payment ID: " + paymentId);
+    throw new Error("INVALID_PAYMENT_ID: A Razorpay payment ID is required.");
+  }
+  // The page substitutes "order_<payment suffix>" or a lead ID when there was no Razorpay order.
+  const syntheticOrderId = "order_" + String(paymentId).replace(/^pay_/, "");
+  const hasRealOrder = /^order_[A-Za-z0-9]+$/.test(String(orderId)) && orderId !== syntheticOrderId && orderId !== "order_direct";
+  if (hasRealOrder || signature) {
+    if (!signature) {
+      writeToLogs("SECURITY_REJECT", "Missing Razorpay signature for order: " + orderId);
+      throw new Error("MISSING_SIGNATURE: razorpay_signature is required for order checkouts.");
+    }
     const sigOk = verifyRazorpayPaymentSignature(orderId, paymentId, signature, isInternational);
     if (!sigOk) {
       writeToLogs("SECURITY_REJECT", "Invalid Razorpay signature for order: " + orderId);
       throw new Error("INVALID_SIGNATURE: Payment signature verification failed.");
     }
+    return processVerifiedFilmmakingPayment(orderId, paymentId, isInternational, data.amount, data);
   }
 
-  return processVerifiedFilmmakingPayment(orderId, paymentId, isInternational, data.amount, data);
+  return processVerifiedFilmmakingPayment("", paymentId, isInternational, data.amount, data);
 }
 
+// Webhooks reach Apps Script without the X-Razorpay-Signature header, so the payload itself is
+// never trusted: processVerifiedFilmmakingPayment re-fetches the payment from Razorpay and only
+// proceeds if Razorpay reports it captured for this order.
 function updatePaymentStatusFromWebhook(orderId, paymentId, email, proxySignature, timestamp, eventId, targetProduct, payloadDigest, paymentEntity, proxyVersion, eventType) {
-  return processVerifiedFilmmakingPayment(orderId, paymentId, false, paymentEntity ? (Number(paymentEntity.amount) / 100) : undefined, { email: email });
+  return processVerifiedFilmmakingPayment(orderId, paymentId, undefined, undefined, { email: email, notes: (paymentEntity && paymentEntity.notes) || {} });
+}
+
+/**
+ * Source-of-truth check against Razorpay's API. Returns the payment entity when Razorpay
+ * reports it captured for this order and product; throws otherwise. Tries the account
+ * indicated by isIntl first, then the other one (webhooks do not say which account).
+ */
+function verifyFilmmakingPaymentWithRazorpay(orderId, paymentId, isIntl) {
+  // orderId "" = order-less fallback checkout: the payment must then be explicitly tagged ai_filmmaking.
+  if (orderId && !/^order_[A-Za-z0-9]+$/.test(orderId)) throw new Error("INVALID_ORDER_ID: " + orderId);
+  if (!/^pay_[A-Za-z0-9]+$/.test(paymentId)) throw new Error("INVALID_PAYMENT_ID: " + paymentId);
+  const tryOrder = isIntl === true ? [true, false] : [false, true];
+  let lastErr = null;
+  for (let i = 0; i < tryOrder.length; i++) {
+    const intl = tryOrder[i];
+    const secret = getOptionalScriptSecret(intl ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET");
+    if (!secret) continue;
+    const auth = Utilities.base64Encode(getRazorpayKeyId(intl) + ":" + secret);
+    const res = UrlFetchApp.fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId), {
+      method: "get", headers: { Authorization: "Basic " + auth }, muteHttpExceptions: true
+    });
+    if (res.getResponseCode() !== 200) {
+      lastErr = new Error("PAYMENT_NOT_FOUND: Razorpay returned " + res.getResponseCode() + " for " + paymentId);
+      continue;
+    }
+    const payment = JSON.parse(res.getContentText() || "{}");
+    if (orderId && payment.order_id !== orderId) throw new Error("ORDER_MISMATCH: payment " + paymentId + " belongs to " + payment.order_id);
+    if (payment.status !== "captured") throw new Error("PAYMENT_NOT_CAPTURED: status is '" + payment.status + "'");
+    const productKey = String((payment.notes && payment.notes.product_key) || "").trim().toLowerCase();
+    if (productKey && productKey !== EXPECTED_PRODUCT_KEY) throw new Error("FOREIGN_PRODUCT: payment belongs to " + productKey);
+    if (!orderId && productKey !== EXPECTED_PRODUCT_KEY) {
+      throw new Error("UNVERIFIABLE_PRODUCT: order-less payment " + paymentId + " is not tagged product_key=ai_filmmaking");
+    }
+    payment.__isIntl = intl;
+    return payment;
+  }
+  throw lastErr || new Error("MISSING_RAZORPAY_SECRET: RAZORPAY_KEY_SECRET is not configured.");
 }
 
 function processVerifiedFilmmakingPayment(orderId, paymentId, isInternational, clientSuppliedAmount, extraData) {
+  const cleanPaymentId = String(paymentId || "").trim();
+  const requestedOrderId = String(orderId || "").trim();
+
+  // 1. Source of truth: Razorpay must report this payment captured (outside the lock: network call).
+  const verifiedPayment = verifyFilmmakingPaymentWithRazorpay(
+    /^order_[A-Za-z0-9]+$/.test(requestedOrderId) && requestedOrderId !== "order_" + cleanPaymentId.replace(/^pay_/, "") ? requestedOrderId : "",
+    cleanPaymentId,
+    isInternational
+  );
+  const cleanOrderId = String(verifiedPayment.order_id || "").trim();
+  const paidAmountInr = Number(verifiedPayment.amount) / 100;
+
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const cleanOrderId = String(orderId || "").trim();
-    const cleanPaymentId = String(paymentId || "").trim();
     const props = PropertiesService.getScriptProperties();
-
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     assertSpreadsheetIsolation(ss);
     let sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.insertSheet(SHEET_NAME_REG);
@@ -2056,24 +2130,43 @@ function processVerifiedFilmmakingPayment(orderId, paymentId, isInternational, c
     const layout = getRegSheetLayout(sheet);
     let rows = sheet.getDataRange().getValues();
 
-    let targetRowIndex = -1;
-    for (let i = rows.length - 1; i >= 1; i--) {
-      if (String(rows[i][layout.orderId] || "").trim() === cleanOrderId && cleanOrderId && cleanOrderId !== "order_direct") {
-        targetRowIndex = i;
-        break;
+    // 2. Duplicate protection: a payment ID that is already recorded as paid is never processed
+    //    again (no second row, no second confirmation email, no reuse for another registration).
+    for (let i = 1; i < rows.length; i++) {
+      const rowPayId = String(rows[i][layout.paymentId] || "").replace(/^'/, "").trim();
+      const rowStatus = String(rows[i][layout.status] || "").trim();
+      if (rowPayId === cleanPaymentId && (rowStatus === "✅ PAID" || rowStatus.indexOf("TEST_VERIFIED") !== -1)) {
+        return {
+          success: true,
+          alreadyProcessed: true,
+          verified: true,
+          paymentId: cleanPaymentId,
+          orderId: cleanOrderId || String(rows[i][layout.orderId] || ""),
+          invoiceNumber: "TT/26-27/AIF-" + (cleanPaymentId.replace(/\D/g, "").slice(-4) || "1099")
+        };
       }
     }
 
-    // Fallback: match the most recent INITIATED row for the same email or 10-digit phone
+    // 3. Find the registration row: by payment ID, then Razorpay order ID, then (order-less
+    //    checkout only) the buyer's latest INITIATED row by email / phone.
+    let targetRowIndex = -1;
+    for (let i = rows.length - 1; i >= 1 && targetRowIndex === -1; i--) {
+      if (String(rows[i][layout.paymentId] || "").replace(/^'/, "").trim() === cleanPaymentId) targetRowIndex = i;
+    }
+    for (let i = rows.length - 1; i >= 1 && targetRowIndex === -1 && cleanOrderId; i--) {
+      if (String(rows[i][layout.orderId] || "").trim() === cleanOrderId) targetRowIndex = i;
+    }
     if (targetRowIndex === -1 && extraData) {
-      const targetEmail = String(extraData.email || "").trim().toLowerCase();
-      const targetPhone10 = String(extraData.phone || "").replace(/\D/g, "").slice(-10);
+      const targetEmail = String(extraData.email || verifiedPayment.email || "").trim().toLowerCase();
+      const targetPhone10 = String(extraData.phone || verifiedPayment.contact || "").replace(/\D/g, "").slice(-10);
       for (let i = rows.length - 1; i >= 1; i--) {
         const rowStatus = String(rows[i][layout.status] || "").trim().toUpperCase();
-        if (rowStatus === "INITIATED" || rowStatus === "LEAD") {
+        const rowOrderId = String(rows[i][layout.orderId] || "").trim();
+        // Never steal another real Razorpay order's row.
+        if ((rowStatus === "INITIATED" || rowStatus === "LEAD") && (!/^order_/.test(rowOrderId) || !cleanOrderId)) {
           const rowEmail = String(rows[i][2] || "").replace(/^'/, "").trim().toLowerCase();
           const rowPhone10 = String(rows[i][3] || "").replace(/\D/g, "").slice(-10);
-          if ((targetEmail && rowEmail === targetEmail) || (targetPhone10 && targetPhone10.length === 10 && rowPhone10 === targetPhone10)) {
+          if ((targetEmail && rowEmail === targetEmail) || (targetPhone10.length === 10 && rowPhone10 === targetPhone10)) {
             targetRowIndex = i;
             break;
           }
@@ -2082,24 +2175,21 @@ function processVerifiedFilmmakingPayment(orderId, paymentId, isInternational, c
     }
 
     if (targetRowIndex === -1) {
-      const safeNewOrderId = (cleanOrderId && cleanOrderId !== "order_direct")
-        ? cleanOrderId
-        : ("order_" + (cleanPaymentId ? cleanPaymentId.replace(/^pay_/, "") : Date.now()));
       const modeLabel = (extraData && (extraData.modeOfSession || extraData.language)) ||
-        (Number(clientSuppliedAmount) === 499 ? "Live +PDF Resources" : "Live AI Film making Session");
+        (paidAmountInr >= 499 ? "Live +PDF Resources" : "Live AI Film making Session");
       sheet.appendRow(buildRegSheetRow(layout, {
         timestamp: new Date(),
         name: sanitizeCell((extraData && extraData.name) || "Learner"),
-        email: sanitizeCell((extraData && extraData.email) || ""),
-        phone: "'" + String((extraData && extraData.phone) || "").replace(/[^\d+\-\s]/g, ""),
+        email: sanitizeCell((extraData && extraData.email) || verifiedPayment.email || ""),
+        phone: "'" + String((extraData && extraData.phone) || verifiedPayment.contact || "").replace(/[^\d+\-\s]/g, ""),
         profession: sanitizeCell((extraData && extraData.userType) || "Content Creator / Filmmaker"),
         language: modeLabel,
-        amount: clientSuppliedAmount || 99,
+        amount: paidAmountInr,
         status: "INITIATED",
         batch: "Sunday Morning 10:00 AM - 1:00 PM IST",
         sessionDate: sanitizeCell((extraData && extraData.sessionDate) || getUpcomingWebinarTime().toDateString()),
-        orderId: safeNewOrderId,
-        paymentId: cleanPaymentId,
+        orderId: cleanOrderId || ("order_" + cleanPaymentId.replace(/^pay_/, "")),
+        paymentId: "",
         emailStatus: "WAITING",
         whatsappClicked: "NO",
         reminder24h: "NO",
@@ -2115,43 +2205,42 @@ function processVerifiedFilmmakingPayment(orderId, paymentId, isInternational, c
     }
 
     const row = rows[targetRowIndex];
-    const expectedAmountInr = Number((extraData && extraData.amount) || clientSuppliedAmount || row[6]) || 99;
     const name = String((extraData && extraData.name) || row[1] || "Learner").replace(/^'/, "");
-    const email = String((extraData && extraData.email) || row[2] || "").replace(/^'/, "");
+    const email = String((extraData && extraData.email) || row[2] || verifiedPayment.email || "").replace(/^'/, "");
     const sessionDate = (extraData && extraData.sessionDate) || row[layout.sessionDate] || getUpcomingWebinarTime().toDateString();
     const sessionTime = (extraData && extraData.sessionTime) || row[layout.sessionTime] || "10:00 AM – 1:00 PM IST";
-    const rawPhone = (extraData && extraData.phone) ? String(extraData.phone) : (row[3] ? row[3].toString() : "");
+    const rawPhone = (extraData && extraData.phone) ? String(extraData.phone) : (row[3] ? row[3].toString() : String(verifiedPayment.contact || ""));
     const phoneClean = rawPhone.replace(/\D/g, '');
     const modeOrLang = (extraData && (extraData.language || extraData.modeOfSession)) || row[5] || "";
+    const isTestTx = isAuthorizedLiveTest(email, paidAmountInr);
 
-    let emailResult = { invoiceNumber: "TT/26-27/AIF-" + (cleanPaymentId.replace(/\D/g, "").slice(-4) || "1099"), courseTitle: "3-Hours AI Filmmaking & Video Generation Live Webinar" };
-    try {
-      emailResult = sendMasterclassEmail(email, name, sessionDate, sessionTime, expectedAmountInr, cleanPaymentId, cleanOrderId, phoneClean, modeOrLang) || emailResult;
-      triggerWhatsAppCampaign(name, email, phoneClean, sessionDate, sessionTime);
-      // Calendar invite intentionally omitted to avoid Google Meet attachments
-    } catch (err) {
-      writeToLogs("EMAIL_OR_WA_ERROR", "Failed email/wa to " + email + ": " + err.message);
-    }
-
-    const isTestTx = isAuthorizedLiveTest(email, expectedAmountInr);
-    if (name && name !== "Learner") {
-      sheet.getRange(targetRowIndex + 1, 2).setValue(sanitizeCell(name));
-    }
-    if (email) {
-      sheet.getRange(targetRowIndex + 1, 3).setValue(sanitizeCell(email));
-    }
-    if (rawPhone) {
-      sheet.getRange(targetRowIndex + 1, 4).setValue("'" + rawPhone.replace(/[^\d+\-\s]/g, ""));
-    }
-    sheet.getRange(targetRowIndex + 1, 7).setValue(expectedAmountInr);
+    // 4. Record the payment FIRST. Email / invoice / WhatsApp come after, so a slow or failing
+    //    notification can no longer leave a captured payment stuck at INITIATED.
+    if (name && name !== "Learner") sheet.getRange(targetRowIndex + 1, 2).setValue(sanitizeCell(name));
+    if (email) sheet.getRange(targetRowIndex + 1, 3).setValue(sanitizeCell(email));
+    if (rawPhone) sheet.getRange(targetRowIndex + 1, 4).setValue("'" + rawPhone.replace(/[^\d+\-\s]/g, ""));
+    sheet.getRange(targetRowIndex + 1, 7).setValue(paidAmountInr);
+    if (cleanOrderId) sheet.getRange(targetRowIndex + 1, layout.orderId + 1).setValue(cleanOrderId);
     sheet.getRange(targetRowIndex + 1, layout.status + 1).setValue(isTestTx ? "✅ TEST_VERIFIED (₹1)" : "✅ PAID");
     sheet.getRange(targetRowIndex + 1, layout.paymentId + 1).setValue(sanitizeCell(cleanPaymentId));
-    sheet.getRange(targetRowIndex + 1, layout.emailStatus + 1).setValue("SENT ✅");
+    sheet.getRange(targetRowIndex + 1, layout.emailStatus + 1).setValue("WAITING");
     SpreadsheetApp.flush();
-
     if (props && cleanPaymentId) {
       props.setProperty("PROCESSED_PAY_" + cleanPaymentId, new Date().toISOString());
     }
+
+    let emailResult = { invoiceNumber: "TT/26-27/AIF-" + (cleanPaymentId.replace(/\D/g, "").slice(-4) || "1099"), courseTitle: "3-Hours AI Filmmaking & Video Generation Live Webinar" };
+    let emailStatus = "SENT ✅";
+    try {
+      emailResult = sendMasterclassEmail(email, name, sessionDate, sessionTime, paidAmountInr, cleanPaymentId, cleanOrderId, phoneClean, modeOrLang) || emailResult;
+      triggerWhatsAppCampaign(name, email, phoneClean, sessionDate, sessionTime);
+      // Calendar invite intentionally omitted to avoid Google Meet attachments
+    } catch (err) {
+      emailStatus = "EMAIL_FAILED";
+      writeToLogs("EMAIL_OR_WA_ERROR", "Failed email/wa to " + email + " (" + cleanPaymentId + "): " + err.message);
+    }
+    sheet.getRange(targetRowIndex + 1, layout.emailStatus + 1).setValue(emailStatus);
+    SpreadsheetApp.flush();
 
     return {
       success: true,
@@ -2345,86 +2434,16 @@ function checkAndSendReminders() {
   }
 }
 
-function fetchCapturedPaymentForOrder(orderId) {
-  const cleanOrderId = String(orderId || "").trim();
-  if (!cleanOrderId || !cleanOrderId.startsWith("order_")) return null;
-  const keyPairs = [
-    { id: getOptionalScriptSecret("RAZORPAY_KEY_ID"), secret: getOptionalScriptSecret("RAZORPAY_KEY_SECRET") },
-    { id: getOptionalScriptSecret("RAZORPAY_KEY_ID_INTL"), secret: getOptionalScriptSecret("RAZORPAY_KEY_SECRET_INTL") }
-  ];
-  for (let k = 0; k < keyPairs.length; k++) {
-    const pair = keyPairs[k];
-    if (!pair.id || !pair.secret) continue;
-    try {
-      const creds = Utilities.base64Encode(pair.id + ":" + pair.secret);
-      const res = UrlFetchApp.fetch("https://api.razorpay.com/v1/orders/" + encodeURIComponent(cleanOrderId) + "/payments", {
-        method: "get",
-        headers: { Authorization: "Basic " + creds },
-        muteHttpExceptions: true
-      });
-      if (res.getResponseCode() === 200) {
-        const parsed = JSON.parse(res.getContentText() || "{}");
-        const items = Array.isArray(parsed.items) ? parsed.items : [];
-        for (let j = 0; j < items.length; j++) {
-          if (items[j] && items[j].status === "captured") {
-            return items[j];
-          }
-        }
-        return null;
-      }
-    } catch (e) {}
-  }
-  return null;
-}
-
+/**
+ * Runs on the existing 5-minute trigger. It used to mark every row that merely contained a
+ * pay_… ID as "✅ PAID" without asking Razorpay (a failed payment also has a pay_ ID).
+ * Now: sync logged checkouts as INITIATED leads, then let RazorpayReconciler.gs bring every
+ * payment Razorpay reports as CAPTURED to "✅ PAID" (creating the row if it is missing).
+ */
 function reconcileAiFilmmakingRows() {
   const recovery = recoverAllFromLogsAndLeads();
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
-  const layout = getRegSheetLayout(sheet);
-  const rows = sheet.getDataRange().getValues();
-  let resolvedCount = 0;
-  let razorpayRecoveredCount = 0;
-
-  // Check recent INITIATED rows (last 50 rows) directly against Razorpay Orders API
-  const startIdx = Math.max(1, rows.length - 50);
-  for (let i = startIdx; i < rows.length; i++) {
-    const row = rows[i];
-    const status = String(row[layout.status] || "").trim().toUpperCase();
-    const orderId = String(row[layout.orderId] || "").trim();
-    const payId = String(row[layout.paymentId] || "").trim().replace(/^'/, "");
-
-    if (status === "INITIATED" && orderId.startsWith("order_") && !payId.startsWith("pay_")) {
-      const captured = fetchCapturedPaymentForOrder(orderId);
-      if (captured && captured.id) {
-        const amtInr = captured.amount ? Math.round(Number(captured.amount) / 100) : (Number(row[6]) || 99);
-        processVerifiedFilmmakingPayment(orderId, captured.id, false, amtInr, {
-          email: captured.email || row[2],
-          phone: captured.contact || row[3],
-          name: row[1]
-        });
-        razorpayRecoveredCount++;
-        continue;
-      }
-    }
-
-    if (payId.startsWith("pay_") && status !== "✅ PAID" && !status.includes("TEST_VERIFIED")) {
-      const name = String(row[1] || "Learner").replace(/^'/, "");
-      const email = String(row[2] || "").replace(/^'/, "");
-      const phoneClean = row[3] ? row[3].toString().replace(/\D/g, '') : "";
-      const amount = Number(row[6]) || 99;
-      const sessionDate = row[layout.sessionDate] || getUpcomingWebinarTime().toDateString();
-      const sessionTime = row[layout.sessionTime] || "10:00 AM – 1:00 PM IST";
-      const modeOrLang = row[5] || "";
-
-      sendMasterclassEmail(email, name, sessionDate, sessionTime, amount, payId, orderId, phoneClean, modeOrLang);
-      sheet.getRange(i + 1, layout.status + 1).setValue("✅ PAID");
-      sheet.getRange(i + 1, layout.emailStatus + 1).setValue("SENT ✅");
-      resolvedCount++;
-    }
-  }
-  SpreadsheetApp.flush();
-  return `Reconciliation complete. Recovered ${recovery.paidRecoveredCount} from Logs, ${razorpayRecoveredCount} directly from Razorpay API, and resolved ${resolvedCount} pending rows.`;
+  const summary = reconcileRazorpayPayments();
+  return "Synced " + recovery.syncedCount + " logged checkouts. Razorpay reconciliation: " + JSON.stringify(summary);
 }
 
 function setupAutoReconcileTrigger() {
