@@ -10,7 +10,6 @@ import {
     Loader2,
     Sparkles,
     ArrowRight,
-    X,
 } from "lucide-react";
 import AIMasterclassFooter from "./AIMasterclassFooter";
 import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
@@ -311,41 +310,17 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                         />
                                     </button>
 
-                                    {/* Mobile & Tablet Backdrop for Sheet (<lg) */}
-                                    {dropdownOpen && (
-                                        <div
-                                            className="lg:hidden fixed inset-0 bg-slate-950/45 backdrop-blur-[2px] z-40"
-                                            onClick={() => setDropdownOpen(false)}
-                                            aria-hidden="true"
-                                        />
-                                    )}
-
-                                    {/* Mobile & Tablet Sheet (<lg) + Desktop 2-Column Drop-Up (lg+) */}
+                                    {/* Mobile & Tablet Drop-Down (<lg) + Desktop 2-Column Drop-Up (lg+) */}
                                     <div
                                         role="listbox"
                                         aria-label="Profession and Course Options"
-                                        className={`fixed inset-x-3 bottom-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:bottom-6 sm:w-[640px] lg:translate-x-0 lg:absolute lg:inset-auto lg:left-0 lg:bottom-full lg:mb-2 lg:w-[660px] bg-white rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.24)] lg:shadow-[0_-20px_55px_rgba(15,23,42,0.18)] overflow-hidden transition-all duration-250 origin-bottom z-50 ${
+                                        className={`absolute left-0 right-0 top-full mt-2 lg:right-auto lg:top-auto lg:bottom-full lg:mt-0 lg:mb-2 lg:w-[660px] bg-white rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.20)] lg:shadow-[0_-20px_55px_rgba(15,23,42,0.18)] overflow-hidden transition-all duration-250 origin-top lg:origin-bottom z-50 ${
                                             dropdownOpen
                                                 ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
-                                                : "opacity-0 translate-y-4 lg:translate-y-2 scale-[0.98] pointer-events-none"
+                                                : "opacity-0 -translate-y-2 lg:translate-y-2 scale-[0.98] pointer-events-none"
                                         }`}
                                     >
-                                        {/* Mobile & Tablet Sheet Header */}
-                                        <div className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/80">
-                                            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
-                                                Choose Your Session
-                                            </span>
-                                            <button
-                                                type="button"
-                                                onClick={() => setDropdownOpen(false)}
-                                                aria-label="Close options"
-                                                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 hover:text-slate-900"
-                                            >
-                                                <X className="w-4 h-4" />
-                                            </button>
-                                        </div>
-
-                                        <div className="max-h-[75vh] lg:max-h-[420px] overflow-y-auto overscroll-contain p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                                        <div className="max-h-[60vh] lg:max-h-[420px] overflow-y-auto overscroll-contain p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                             {/* Column 1: By Profession */}
                                             <div>
                                                 <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
