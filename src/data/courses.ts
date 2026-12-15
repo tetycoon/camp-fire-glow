@@ -86,7 +86,7 @@ export const courses: Course[] = [
     schedule: "Tentative every Friday, 5:30 – 8:30 PM IST",
     format: "Online Live",
     image: imgEntrepreneur,
-    link: "/ai_masterclass",
+    link: "/ai-business/",
     isStatic: false,
     highlights: [
       "Hands-on practice with 10+ AI productivity tools",
