@@ -38,6 +38,8 @@ export interface Course {
    * page load so the browser gets the static page instead of a client-side SPA route.
    */
   isStatic: boolean;
+  /** Hides the card from the homepage catalog. The course page and its link keep working. */
+  hidden?: boolean;
   highlights: string[];
 }
 
@@ -94,6 +96,7 @@ export const courses: Course[] = [
   },
   {
     id: "advanced-masterclass",
+    hidden: true,
     title: "Executive AI Mastery: 3-Day Live Masterclass",
     category: "online",
     tag: "Executive Advanced",
@@ -211,6 +214,7 @@ export const courses: Course[] = [
   },
   {
     id: "bootcamp",
+    hidden: true,
     title: "AI Summer Bootcamp",
     category: "bootcamp",
     tag: "30-Day Bootcamp",
@@ -230,6 +234,7 @@ export const courses: Course[] = [
   },
   {
     id: "college-bootcamp",
+    hidden: true,
     title: "AI Mastery Bootcamp for College Students",
     category: "bootcamp",
     tag: "Students & Entrepreneurs",
@@ -250,6 +255,7 @@ export const courses: Course[] = [
   },
   {
     id: "academy",
+    hidden: true,
     title: "Tech Tycoon AI Academy",
     category: "self-paced",
     tag: "Pre-Register",
@@ -287,6 +293,7 @@ export const courses: Course[] = [
   },
   {
     id: "professionals",
+    hidden: true,
     title: "Advance AI for Non-Tech Working Professionals",
     category: "self-paced",
     tag: "No Coding",
@@ -323,3 +330,6 @@ export const courses: Course[] = [
     ],
   },
 ];
+
+/** Courses shown as cards in the homepage catalog. */
+export const visibleCourses = courses.filter(c => !c.hidden);

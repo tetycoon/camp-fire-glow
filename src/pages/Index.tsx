@@ -10,7 +10,7 @@ import {
   Terminal, Shield, Compass, ArrowUpRight
 } from "lucide-react";
 
-import { courses, courseCategories, type Course } from "../data/courses";
+import { courses, visibleCourses, courseCategories, type Course } from "../data/courses";
 import event1 from "../assets/event-1.jpg";
 import event2 from "../assets/event-2.jpg";
 import event3 from "../assets/event-3.jpg";
@@ -275,13 +275,13 @@ const Index: React.FC = () => {
   };
 
   const filteredCourses = activeTab === "all"
-    ? courses
-    : courses.filter(c => c.category === activeTab);
+    ? visibleCourses
+    : visibleCourses.filter(c => c.category === activeTab);
 
   const categoryTabs = courseCategories
     .map(cat => ({
       ...cat,
-      count: cat.id === "all" ? courses.length : courses.filter(c => c.category === cat.id).length,
+      count: cat.id === "all" ? visibleCourses.length : visibleCourses.filter(c => c.category === cat.id).length,
     }))
     .filter(cat => cat.count > 0);
 
@@ -453,7 +453,7 @@ const Index: React.FC = () => {
                 onClick={() => scrollToSection("programs")} 
                 className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-7 py-4 rounded-xl shadow-lg shadow-indigo-600/25 transition-all hover:shadow-indigo-600/35 hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-3 text-sm"
               >
-                <span>Explore All {courses.length} Programs</span>
+                <span>Explore All {visibleCourses.length} Programs</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               <button 
@@ -567,7 +567,7 @@ const Index: React.FC = () => {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-[11px] font-bold uppercase tracking-wider mb-3">
               <BookOpen className="w-3.5 h-3.5" />
-              All {courses.length} Programs In One Place
+              All {visibleCourses.length} Programs In One Place
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight">
               Explore Our <span className="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">AI Courses</span>
