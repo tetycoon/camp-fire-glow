@@ -22,32 +22,27 @@ interface ProfessionOption {
 const PROFESSION_OPTIONS: ProfessionOption[] = [
     {
         value: "entrepreneur",
-        label: "1. Entrepreneur",
+        label: "I am an Entrepreneur",
         targetUrl: "/ai-business/",
     },
     {
         value: "business-owner",
-        label: "2. Business Owner",
+        label: "I am a Business Owner",
         targetUrl: "/ai-business/",
     },
     {
-        value: "non-tech-working-professional",
-        label: "3. Non-Tech Working Professional",
-        targetUrl: "/working-professionals/",
-    },
-    {
         value: "working-professional",
-        label: "4. Working Professional",
+        label: "I am a Working Professional",
         targetUrl: "/working-professionals/",
     },
     {
         value: "student",
-        label: "5. Student",
+        label: "I am a Student",
         targetUrl: "/ai-student/",
     },
     {
         value: "teacher-professor",
-        label: "6. Teacher / Professor",
+        label: "I am a Teacher / Professor",
         targetUrl: "/ai_teacher/",
     },
 ];
@@ -178,7 +173,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                         className="w-full appearance-none bg-slate-50 hover:bg-white focus:bg-white border-2 border-slate-200 focus:border-blue-600 rounded-xl px-4 py-3.5 pr-11 text-sm sm:text-base font-bold text-slate-900 outline-none transition-all cursor-pointer disabled:opacity-70"
                                     >
                                         <option value="" disabled>
-                                            — Choose your profession —
+                                            I am a (Select your profession)
                                         </option>
                                         {PROFESSION_OPTIONS.map((opt) => (
                                             <option key={opt.value} value={opt.value}>
