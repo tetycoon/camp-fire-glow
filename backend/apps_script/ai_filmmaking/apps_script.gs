@@ -1563,6 +1563,15 @@ function parseLogsForPaymentsAndLeads() {
  * Recovers all completed payments and checkout/lead initiations from both "Logs"
  * and "Landing_Leads" into "Sheet1" without creating duplicates or overwriting other users.
  */
+const MIN_SYNC_TIMESTAMP_MS = new Date("2026-12-01T00:00:00+05:30").getTime();
+
+function isOnOrAfterDec2026(tsVal) {
+  if (!tsVal) return false;
+  const d = tsVal instanceof Date ? tsVal : new Date(tsVal);
+  if (isNaN(d.getTime())) return false;
+  return d.getTime() >= MIN_SYNC_TIMESTAMP_MS;
+}
+
 function recoverAllFromLogsAndLeads() {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -1618,9 +1627,10 @@ function recoverAllFromLogsAndLeads() {
     let syncedCount = 0;
     const defaultSessionDate = getUpcomingWebinarTime().toDateString();
 
-    // 1. Recover all paid users from Logs into Sheet1
+    // 1. Recover all paid users from Logs into AI-Filmmaking (December 2026+ only)
     for (let p = 0; p < parsedLogs.paidUsers.length; p++) {
       const pu = parsedLogs.paidUsers[p];
+      if (!isOnOrAfterDec2026(pu.timestamp)) continue;
       const puPhone10 = pu.phone.replace(/\D/g, "").slice(-10);
       const isTest = isAuthorizedLiveTest(pu.email, pu.amount);
       const targetStatus = isTest ? "✅ TEST_VERIFIED (₹1)" : "✅ PAID";
@@ -1727,6 +1737,7 @@ function recoverAllFromLogsAndLeads() {
 
     for (let k = 0; k < parsedLogs.initiatedUsers.length; k++) {
       const iu = parsedLogs.initiatedUsers[k];
+      if (!isOnOrAfterDec2026(iu.timestamp)) continue;
       if (!iu.name && !iu.phone) continue;
       const ph10 = iu.phone.replace(/\D/g, "").slice(-10);
       const em = String(iu.email || "").trim().toLowerCase();
@@ -1824,6 +1835,7 @@ function syncLandingLeadsToSheet1() {
     for (let i = 1; i < leadRows.length; i++) {
       const lRow = leadRows[i];
       const leadTs = lRow[0] || new Date();
+      if (!isOnOrAfterDec2026(leadTs)) continue;
       const leadId = String(lRow[1] || "").trim() || ("lead_sync_" + i);
       const leadName = String(lRow[2] || "").replace(/^'/, "").trim();
       const leadPhoneRaw = String(lRow[3] || "").replace(/^'/, "").trim();
