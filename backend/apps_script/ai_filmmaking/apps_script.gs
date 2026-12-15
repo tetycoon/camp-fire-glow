@@ -2389,7 +2389,34 @@ function fetchCapturedPaymentForOrder(orderId) {
   return null;
 }
 
+function purgePreDec2026RowsFromAiFilmmaking() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName("AI-Filmmaking");
+    if (!sheet || sheet.getLastRow() <= 1) return 0;
+    const rows = sheet.getDataRange().getValues();
+    const keptRows = [rows[0]];
+    let removed = 0;
+    for (let i = 1; i < rows.length; i++) {
+      if (isOnOrAfterDec2026(rows[i][0])) {
+        keptRows.push(rows[i]);
+      } else {
+        removed++;
+      }
+    }
+    if (removed > 0) {
+      sheet.getRange(1, 1, rows.length, rows[0].length).clearContent();
+      sheet.getRange(1, 1, keptRows.length, keptRows[0].length).setValues(keptRows);
+      SpreadsheetApp.flush();
+    }
+    return removed;
+  } catch (e) {
+    return 0;
+  }
+}
+
 function reconcileAiFilmmakingRows() {
+  purgePreDec2026RowsFromAiFilmmaking();
   const recovery = recoverAllFromLogsAndLeads();
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
@@ -2440,6 +2467,7 @@ function reconcileAiFilmmakingRows() {
 }
 
 function setupAutoReconcileTrigger() {
+  purgePreDec2026RowsFromAiFilmmaking();
   const triggers = ScriptApp.getProjectTriggers();
   for (let i = 0; i < triggers.length; i++) {
     if (triggers[i].getHandlerFunction() === "reconcileAiFilmmakingRows") {
