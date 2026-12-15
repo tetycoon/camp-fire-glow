@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Build Your First AI Agent | Tech Tycoon</title>
+    <meta name="description" content="A practical live hands-on session using ChatGPT, Claude, DeepSeek and Gemini. Build one Marketing Assistant Agent that drafts email follow-ups and WhatsApp replies, with a human approval step." />
+    <meta property="og:title" content="Build Your First AI Agent | Tech Tycoon" />
+    <meta property="og:description" content="A practical live hands-on session using ChatGPT, Claude, DeepSeek and Gemini. Build one Marketing Assistant Agent that drafts email follow-ups and WhatsApp replies, with a human approval step." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#f0f8ff" />
+    <link rel="icon" type="image/png" href="./icon.png" />
+    <link rel="preload" href="./assets/host-grotesk-CBa0fl4q.woff2" as="font" type="font/woff2" crossorigin />
+    <script>document.documentElement.classList.add('js')</script>
+    <script type="module" crossorigin src="./assets/index-mz0jCCo3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B4HSoqZz.css">
+  </head>
+  <body>
+    
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header" data-header>
+  <nav class="nav-side" aria-label="Sections"><a href="#agent">What it is</a></nav>
+  <a class="brand" href="#top" aria-label="Tech Tycoon, back to top"><img src="./icon.webp" width="30" height="30" alt="" /><span>Tech Tycoon</span></a>
+  <nav class="nav-side nav-end" aria-label="Actions"><a href="#top">Try the agent</a></nav>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu" data-menu-button>Menu</button>
+</header>
+<div class="menu" id="menu" data-menu hidden><nav aria-label="Menu"><a href="#agent">What it is</a><a href="#top">Try the agent</a></nav></div><main id="main">
+<section class="hero" id="top" aria-label="Introduction">
+  <div class="hero-pin" data-pin>
+    <div class="word hero-word" data-word aria-hidden="true"></div>
+    <div class="hero-stage" data-stage>
+<svg class="flat-robot" viewBox="0 0 300 330" aria-hidden="true">
+  <ellipse cx="150" cy="316" rx="92" ry="9" fill="#172b4d" opacity=".16"/>
+  <path d="M196 226c34-20 66-24 70-10s-30 24-66 26z" fill="#c3d3e3"/>
+  <rect x="103" y="196" width="94" height="116" rx="42" fill="#d3e0ec"/>
+  <rect x="22" y="88" width="34" height="70" rx="17" fill="#b7c9db"/><rect x="244" y="88" width="34" height="70" rx="17" fill="#d3e0ec"/>
+  <ellipse cx="150" cy="118" rx="114" ry="106" fill="#dfe9f3"/>
+  <rect x="64" y="42" width="172" height="152" rx="72" fill="#0b1830"/>
+  <path d="M104 134q18-30 36 0M160 134q18-30 36 0" fill="none" stroke="#eaf6ff" stroke-width="8" stroke-linecap="round"/>
+</svg></div>
+
+    <div class="hero-copy" data-fade>
+      <h1>Build Your Own AI Agent Using AI Tools.</h1>
+      <p class="hero-sub">Learn practical AI Agent building using ChatGPT, Claude, DeepSeek and Gemini.</p>
+      <ul class="highlights"><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17v12.5h-17zM4 6.5l8 6.5 8-6.5"/></svg>Email Automation</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19zM9 10.5h6M9 13.5h4"/></svg>WhatsApp Automation</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z"/></svg>AI Marketing Agent</li></ul>
+    </div>
+
+    <button class="btn btn-solid register-open" type="button" aria-haspopup="dialog" aria-controls="register-popup" data-open>Register Now<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    
+<div class="register-popup" id="register-popup" tabindex="-1" data-popup>
+  <button class="register-close" type="button" aria-label="Close registration form" data-close><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+  
+<div class="register" id="register" data-fade data-register>
+  <form method="post" data-register-form aria-labelledby="register-title">
+    <h2 id="register-title">Register for the workshop</h2>
+    <fieldset class="plans" data-lock>
+      <legend class="sr">Choose your plan</legend>
+      
+      <label class="plan">
+        <input type="radio" name="plan" value="live" checked />
+        <span class="plan-text"><b>Live Hands-on Class</b><small>Build your agent in the live session</small></span>
+        <strong>₹99</strong>
+      </label>
+      <label class="plan">
+        <input type="radio" name="plan" value="resources"  />
+        <span class="plan-text"><b>Live Class + Resources</b><small>Recording, Prompts and Learning Materials</small></span>
+        <strong>₹499</strong>
+      </label>
+    </fieldset>
+    <fieldset class="fields" data-lock>
+      <legend class="sr">Your details</legend>
+      
+  <div class="field">
+    <label for="reg-name">Full Name</label>
+    <input id="reg-name" name="name" required aria-describedby="reg-name-error" type="text" autocomplete="name" maxlength="80" />
+    <p class="field-error" id="reg-name-error" hidden></p>
+  </div>
+  <div class="field">
+    <label for="reg-mobile">Mobile Number</label>
+    <input id="reg-mobile" name="mobile" required aria-describedby="reg-mobile-error" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" />
+    <p class="field-error" id="reg-mobile-error" hidden></p>
+  </div>
+  <div class="field">
+    <label for="reg-email">Email Address</label>
+    <input id="reg-email" name="email" required aria-describedby="reg-email-error" type="email" inputmode="email" autocomplete="email" maxlength="120" />
+    <p class="field-error" id="reg-email-error" hidden></p>
+  </div>
+    </fieldset>
+    <p class="total" aria-live="polite"><span data-plan-name>Live Hands-on Class</span><strong data-plan-price>₹99</strong></p>
+    <button class="btn btn-solid" type="submit" data-pay><span>Proceed to Payment</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <p class="register-note" role="status" data-note>You will pay securely through Razorpay.</p>
+  </form>
+  <div class="registered" tabindex="-1" data-registered hidden>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.6 4.6L19.5 7"/></svg>
+    <h2>You are registered.</h2>
+    <p data-registered-text></p>
+    <small data-registered-id></small>
+  </div>
+</div>
+</div>
+
+    <div class="hero-dark" data-dark aria-hidden="true"></div>
+  </div>
+  <figure class="hero-picture" data-picture>
+<div class="laptop" data-laptop><div class="laptop-photo">
+  <img src="./chat-ai.jpg" width="626" height="418" alt="Hands typing on a laptop while an AI assistant creates pictures and designs on its screen" />
+  <div class="ai-fit" data-fit aria-hidden="true" hidden>
+    <div class="ai-screen" style="width:480px;height:300px;transform:matrix3d(0.24295393,0.05711604,0,-0.00043262,-0.16339947,0.48918173,0,0.0000266,0,0,1,0,324.4,49.6,0,1)">
+      <div class="ai-aura" data-aura></div>
+      <div class="ai-bar">
+<svg class="ai-face" viewBox="18 8 264 220" data-face><rect x="22" y="88" width="34" height="70" rx="17" fill="#b7c9db"/><rect x="244" y="88" width="34" height="70" rx="17" fill="#d3e0ec"/>
+  <ellipse cx="150" cy="118" rx="114" ry="106" fill="#dfe9f3"/><rect x="64" y="42" width="172" height="152" rx="72" fill="#0b1830"/>
+  <g data-eyes fill="#eaf6ff"><ellipse cx="118" cy="122" rx="15" ry="21"/><ellipse cx="182" cy="122" rx="15" ry="21"/></g></svg><b>AI Agent</b><span data-status></span></div>
+      <div class="ai-ask" data-ask>
+        <p class="ai-title">What should I create?</p>
+        <div class="ai-box" data-box><p><span data-typed></span><span class="ai-caret" data-caret></span><span class="ai-rest" data-rest></span></p></div>
+        <div class="ai-go" data-go><svg viewBox="0 0 24 24"><path d="M12 2.5l2.3 7.2 7.2 2.3-7.2 2.3L12 21.5l-2.3-7.2L2.5 12l7.2-2.300z"/></svg>Generate<i data-ripple></i></div>
+      </div>
+      <div class="ai-load" data-load>
+        <div class="ai-orb"><i></i><canvas width="232" height="232" data-ring></canvas><canvas width="232" height="232" data-ring></canvas><svg viewBox="0 0 24 24" data-star><path d="M12 2.500l2.3 7.2 7.2 2.3-7.2 2.300L12 21.500l-2.3-7.200L2.5 12l7.2-2.300z"/></svg></div>
+        <p data-making></p><div class="ai-track"><i data-progress></i></div>
+      </div>
+      <div class="ai-out" data-out><canvas width="912" height="496" data-canvas></canvas>
+<div class="ai-site" data-site>
+  <div class="cs-nav" data-block><b>Bean &amp; Bloom</b><i></i><i></i><i></i></div>
+  <h4 data-block>Slow mornings,<br>good coffee.</h4>
+  <p data-block>Fresh roasts and warm bakes, every day from seven.</p>
+  <span class="cs-btn" data-block>See the menu</span>
+  <svg class="cs-cup" viewBox="0 0 200 200" data-block><circle cx="100" cy="104" r="92" fill="#e9cfb4"/><circle cx="100" cy="104" r="78" fill="#fffaf3"/><path d="M172 92c30-6 34 34 4 34" fill="none" stroke="#fffaf3" stroke-width="13"/><circle cx="100" cy="104" r="62" fill="#8a5433"/><circle cx="100" cy="104" r="55" fill="#b97a4c"/><path d="M100 146c-30-18-40-36-34-52 6-13 24-13 34 2 10-15 28-15 34-2 6 16-4 34-34 52z" fill="#fbead3"/><path d="M100 132c-18-12-26-23-22-33 4-8 15-8 22 3 7-11 18-11 22-3 4 10-4 21-22 33z" fill="#c98e60"/></svg>
+  <div class="cs-card" style="left:18px" data-block><i></i><b>Roasts</b></div><div class="cs-card" style="left:161px" data-block><i></i><b>Bakes</b></div><div class="cs-card" style="left:304px" data-block><i></i><b>Visit</b></div>
+</div><div class="ai-sweep" data-sweep></div></div>
+      <svg class="ai-cursor" viewBox="0 0 24 24" data-cursor><path d="M4 2.500l15.5 9.3-7 1.5-3.7 6.200z" fill="#fff" stroke="#0b1830" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <div class="ai-glass"></div>
+    </div>
+  </div>
+</div></div></figure>
+</section>
+
+<section class="agent tint" id="agent" aria-label="What an agent does">
+  <div class="wrap">
+    <div class="lanes">
+<div class="lane lane-agent" data-reveal>
+  <p class="lane-text"><strong>An agent</strong> can take part in a larger workflow.</p>
+  <ol class="lane-steps"><li style="--i:0"><span>New enquiry</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li><li style="--i:1"><span>AI reads details</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li><li style="--i:2"><span>Draft response</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li><li style="--i:3" class="is-human"><span>Human approves</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li><li style="--i:4"><span>Send + log</span></li></ol>
+</div></div>
+  </div>
+</section>
+
+<section class="parts" id="parts">
+  <div class="parts-stage" aria-hidden="true">
+    <div class="word" data-word></div>
+    <div class="parts-robot" data-stage>
+<svg class="flat-robot" viewBox="0 0 300 330" aria-hidden="true">
+  <ellipse cx="150" cy="316" rx="92" ry="9" fill="#172b4d" opacity=".16"/>
+  <path d="M196 226c34-20 66-24 70-10s-30 24-66 26z" fill="#c3d3e3"/>
+  <rect x="103" y="196" width="94" height="116" rx="42" fill="#d3e0ec"/>
+  <rect x="22" y="88" width="34" height="70" rx="17" fill="#b7c9db"/><rect x="244" y="88" width="34" height="70" rx="17" fill="#d3e0ec"/>
+  <ellipse cx="150" cy="118" rx="114" ry="106" fill="#dfe9f3"/>
+  <rect x="64" y="42" width="172" height="152" rx="72" fill="#0b1830"/>
+  <path d="M104 134q18-30 36 0M160 134q18-30 36 0" fill="none" stroke="#eaf6ff" stroke-width="8" stroke-linecap="round"/>
+</svg></div>
+  </div>
+  <div class="parts-copy">
+    <h2 data-reveal>The five parts of a useful agent</h2>
+    <ol>
+      <li data-part="goal">
+        <h3>Goal</h3>
+        <p class="parts-does">Defines the job and success result.</p>
+        <p class="parts-example"><span>In this session</span>Help the team follow up with new course enquiries.</p>
+      </li>
+      <li data-part="instructions">
+        <h3>Instructions</h3>
+        <p class="parts-does">Sets role, tone, limits and process.</p>
+        <p class="parts-example"><span>In this session</span>Use clear English. Never invent fees or dates.</p>
+      </li>
+      <li data-part="knowledge">
+        <h3>Knowledge</h3>
+        <p class="parts-does">Provides trusted business facts.</p>
+        <p class="parts-example"><span>In this session</span>Course details, FAQs, schedule and contact info.</p>
+      </li>
+      <li data-part="tools">
+        <h3>Tools</h3>
+        <p class="parts-does">Lets the agent work with other apps.</p>
+        <p class="parts-example"><span>In this session</span>Email platform, approved WhatsApp tool, spreadsheet.</p>
+      </li>
+      <li data-part="review">
+        <h3>Review</h3>
+        <p class="parts-does">Checks quality before an action.</p>
+        <p class="parts-example"><span>In this session</span>Human approves the message before it is sent.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="models" id="models">
+  <div class="wrap">
+    <div class="model-stage">
+      <header class="heading" data-reveal><h2>Choose your AI model</h2><p>These models are alternatives. Pick one for the live build, then compare the same task in the others.</p></header>
+      <ul class="model-logos" role="list">
+      <li data-reveal style="--i:0;--x:22%;--y:17%;--glow:#64b5f6;--time:7.2s">
+        <div class="logo-float"><img src="./logos/chatgpt.svg" width="96" height="96" alt="" /></div>
+        <span class="logo-shadow"></span>
+        <span>ChatGPT</span>
+      </li>
+      <li data-reveal style="--i:1;--x:50%;--y:11%;--glow:#d97757;--time:8.1s">
+        <div class="logo-float"><img src="./logos/claude.svg" width="96" height="96" alt="" /></div>
+        <span class="logo-shadow"></span>
+        <span>Claude</span>
+      </li>
+      <li data-reveal style="--i:2;--x:78%;--y:17%;--glow:#4d6bfe;--time:7.6s">
+        <div class="logo-float"><img src="./logos/deepseek.svg" width="96" height="96" alt="" /></div>
+        <span class="logo-shadow"></span>
+        <span>DeepSeek</span>
+      </li>
+      <li data-reveal style="--i:3;--x:92%;--y:50%;--glow:#3186ff;--time:8.6s">
+        <div class="logo-float"><img src="./logos/gemini.svg" width="96" height="96" alt="" /></div>
+        <span class="logo-shadow"></span>
+        <span>Gemini</span>
+      </li>
+      <li data-reveal style="--i:4;--x:8%;--y:50%;--glow:#1783ff;--time:7.9s">
+        <div class="logo-float"><img src="./logos/kimi.svg" width="96" height="96" alt="" /></div>
+        <span class="logo-shadow"></span>
+        <span>Kimi</span>
+      </li>
+      <li data-reveal style="--i:5;--x:22%;--y:85%;--glow:#64b5f6;--time:8.4s">
+        <div class="logo-float"><img src="./logos/grok.svg" width="96" height="96" alt="" /></div>
+        <span class="logo-shadow"></span>
+        <span>Grok</span>
+      </li>
+      <li data-reveal style="--i:6;--x:50%;--y:91%;--glow:#22b8cd;--time:7.4s">
+        <div class="logo-float"><img src="./logos/perplexity.svg" width="96" height="96" alt="" /></div>
+        <span class="logo-shadow"></span>
+        <span>Perplexity</span>
+      </li>
+      <li data-reveal style="--i:7;--x:78%;--y:85%;--glow:#082dff;--time:8.8s">
+        <div class="logo-float"><img src="./logos/qwen.svg" width="96" height="96" alt="" /></div>
+        <span class="logo-shadow"></span>
+        <span>Qwen</span>
+      </li>
+      </ul>
+    </div>
+  </div>
+</section></main>
+<footer class="footer">
+  <div class="wrap">
+    <span class="footer-mark"><img src="./wordmark.webp" width="480" height="125" alt="Tech Tycoon Digital Solution LLP" loading="lazy" /></span>
+    <nav aria-label="Footer"><a href="#agent">What it is</a><a href="#top">Try the agent</a></nav>
+    <p>Tool interfaces and policies may change. Use test data and get consent before sending messages.</p>
+  </div>
+</footer>
+  </body>
+</html>
