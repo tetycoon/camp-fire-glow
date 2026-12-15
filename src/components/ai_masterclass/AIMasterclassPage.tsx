@@ -1,10 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-    Video,
-    Clock,
-    Users,
-    Star,
-    Languages,
     ChevronDown,
     MessageCircle,
     Loader2,
@@ -172,10 +167,6 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                     0%, 100% { transform: translateY(0px) scale(1); }
                     50% { transform: translateY(-14px) scale(1.03); }
                 }
-                @keyframes trainerFloat {
-                    0%, 100% { transform: translateY(0px); }
-                    50% { transform: translateY(-6px); }
-                }
                 @keyframes shineSweep {
                     0% { transform: translateX(-120%) skewX(-20deg); }
                     100% { transform: translateX(220%) skewX(-20deg); }
@@ -222,32 +213,35 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                             </span>
                         </div>
                     </a>
-
-                    <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[11px] sm:text-xs font-bold shrink-0">
-                        <Video className="w-3.5 h-3.5 shrink-0" />
-                        <span className="sm:hidden">3-Hr Live Online</span>
-                        <span className="hidden sm:inline">3-Hour Live Online Session</span>
-                    </span>
                 </div>
             </header>
 
-            {/* Hero Section Only */}
-            <main className="flex-1 flex items-start lg:items-center relative pt-4 pb-24 sm:pt-10 sm:pb-16 px-3.5 sm:px-6 lg:px-8">
+            {/* Hero Section Only with Background Gradient Image */}
+            <main className="flex-1 flex items-start lg:items-center relative pt-6 pb-24 sm:py-16 px-3.5 sm:px-6 lg:px-8 overflow-hidden">
+                {/* Background Image + Elegant White-to-Gradient Overlay */}
+                <img
+                    src="/working-professionals/assets/hero-classroom-1280.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 w-full h-full object-cover object-center opacity-45 sm:opacity-55 pointer-events-none select-none"
+                />
+                <div className="absolute inset-0 bg-gradient-to-b sm:bg-gradient-to-r from-white via-white/95 sm:via-white/90 to-white/75 sm:to-blue-950/25 pointer-events-none" />
+
                 {/* Ambient Animated Background Accents */}
                 <div
-                    className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"
+                    className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/12 rounded-full blur-3xl pointer-events-none"
                     style={{ animation: "floatSlow 9s ease-in-out infinite" }}
                 />
                 <div
-                    className="absolute -bottom-24 -right-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"
+                    className="absolute -bottom-24 -right-24 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"
                     style={{ animation: "floatSlow 11s ease-in-out infinite 1.5s" }}
                 />
 
                 <div className="relative z-40 max-w-6xl w-full mx-auto">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start lg:items-center">
-                        {/* Left Column: Upper-Side Profession Selector */}
+                    <div className="max-w-2xl">
+                        {/* Left-Aligned Elegant Profession Selector */}
                         <div
-                            className={`relative z-50 lg:col-span-7 transition-all duration-700 ease-out ${
+                            className={`relative z-50 transition-all duration-700 ease-out ${
                                 mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
                             }`}
                         >
@@ -484,9 +478,9 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                 )}
                             </div>
 
-                            {/* Subtitle + Compact Trust Strip (Below Upper-Side Dropdown) */}
+                            {/* Subtitle (Below Upper-Side Dropdown) */}
                             <p
-                                className={`text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mb-4 transition-all duration-700 delay-150 ease-out ${
+                                className={`text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl transition-all duration-700 delay-150 ease-out ${
                                     mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
                                 }`}
                             >
@@ -495,61 +489,6 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                 <strong className="text-slate-900">3-hour live online session</strong>{" "}
                                 — 100% practical and code-free.
                             </p>
-
-                            <div
-                                className={`flex flex-wrap items-center gap-2.5 text-xs font-bold text-slate-700 transition-all duration-700 delay-200 ease-out ${
-                                    mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-                                }`}
-                            >
-                                <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs hover:-translate-y-0.5 transition-transform">
-                                    <Clock className="w-3.5 h-3.5 text-blue-600" />
-                                    3-Hour Live Session
-                                </span>
-                                <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs hover:-translate-y-0.5 transition-transform">
-                                    <Users className="w-3.5 h-3.5 text-blue-600" />
-                                    4,850+ Trained
-                                </span>
-                                <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs hover:-translate-y-0.5 transition-transform">
-                                    <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                                    4.9/5 Rating
-                                </span>
-                                <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs hover:-translate-y-0.5 transition-transform">
-                                    <Languages className="w-3.5 h-3.5 text-indigo-600" />
-                                    Tamil &amp; English
-                                </span>
-                            </div>
-                        </div>
-
-                        {/* Right Column: Trainer Image */}
-                        <div
-                            className={`relative z-10 lg:col-span-5 transition-all duration-700 delay-150 ease-out ${
-                                mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-                            }`}
-                        >
-                            <div
-                                className="relative max-w-xs sm:max-w-md mx-auto"
-                                style={{ animation: "trainerFloat 6s ease-in-out infinite" }}
-                            >
-                                <div className="group relative rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 shadow-[0_24px_60px_rgba(15,23,42,0.14)] hover:shadow-[0_28px_70px_rgba(37,99,235,0.2)] transition-shadow duration-500 bg-slate-900 aspect-[4/4.2] sm:aspect-[4/5]">
-                                    <img
-                                        src="/images/antony-praveen-trainer.jpg"
-                                        alt="Antony Praveen - AI Specialist Engineer, Founder of Tech Tycoon"
-                                        className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
-                                    <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 text-white">
-                                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-blue-600/90 text-[10px] font-extrabold uppercase tracking-wider mb-1.5 sm:mb-2">
-                                            Your Lead Trainer
-                                        </span>
-                                        <h2 className="text-lg sm:text-2xl font-black tracking-tight leading-tight">
-                                            Antony Praveen
-                                        </h2>
-                                        <p className="text-xs sm:text-sm text-blue-200 font-semibold mt-0.5">
-                                            AI Specialist Engineer, Founder of Tech Tycoon
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>
