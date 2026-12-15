@@ -247,7 +247,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start lg:items-center">
                         {/* Left Column: Upper-Side Profession Selector */}
                         <div
-                            className={`lg:col-span-7 transition-all duration-700 ease-out ${
+                            className={`relative z-50 lg:col-span-7 transition-all duration-700 ease-out ${
                                 mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
                             }`}
                         >
@@ -522,7 +522,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
 
                         {/* Right Column: Trainer Image */}
                         <div
-                            className={`lg:col-span-5 transition-all duration-700 delay-150 ease-out ${
+                            className={`relative z-10 lg:col-span-5 transition-all duration-700 delay-150 ease-out ${
                                 mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
                             }`}
                         >
