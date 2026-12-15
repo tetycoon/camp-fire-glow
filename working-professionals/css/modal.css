@@ -18,10 +18,25 @@
   margin: auto;
 }
 .reg::backdrop { background: rgba(5, 15, 44, .62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
-.reg[open] { animation: regIn .35s ease; }
-.reg[open]::backdrop { animation: fadeIn .3s ease; }
-@keyframes regIn { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
-@keyframes fadeIn { from { opacity: 0; } }
+/* Opens and closes with the same movement. Browsers without discrete transitions simply show and hide it. */
+.reg {
+  --reg-from: translateY(28px) scale(.97);
+  opacity: 0; transform: var(--reg-from);
+  transition: opacity .22s ease-in, transform .26s ease-in, display .26s allow-discrete, overlay .26s allow-discrete;
+}
+.reg::backdrop { opacity: 0; transition: opacity .26s ease, display .26s allow-discrete, overlay .26s allow-discrete; }
+.reg[open] { opacity: 1; transform: none; transition-duration: .25s, .42s, .42s, .42s; transition-timing-function: cubic-bezier(.22, .8, .24, 1); }
+.reg[open]::backdrop { opacity: 1; }
+@starting-style {
+  .reg[open] { opacity: 0; transform: var(--reg-from); }
+  .reg[open]::backdrop { opacity: 0; }
+}
+/* undo leftovers from the shared stylesheet's different popup, which reuses these class names */
+.reg .reg-form { display: block; margin-top: 0; }
+.reg .reg-summary { border: 0; }
+.reg [hidden] { display: none !important; }
+@keyframes regNote { from { opacity: 0; transform: translateY(6px); } }
+.field-error:not(:empty), .form-alert:not([hidden]) { animation: regNote .3s ease; }
 body.modal-open { overflow: hidden; }
 
 .reg-inner { position: relative; padding: 32px; }
@@ -116,8 +131,7 @@ body.modal-open { overflow: hidden; }
 
 @media (max-width: 560px) {
   .reg { width: 100%; max-width: 100%; max-height: 94dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; }
-  .reg[open] { animation-name: sheetUp; }
-  @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
+  .reg { --reg-from: translateY(100%); } /* slides up as a bottom sheet */
   .reg-inner { padding: 24px 18px calc(20px + env(safe-area-inset-bottom)); }
   .reg h2 { font-size: 22px; }
   .field-row { grid-template-columns: 1fr; }

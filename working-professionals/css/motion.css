@@ -1,0 +1,173 @@
+/* =========================================================
+   Motion and UX layer for the Working Professionals page only.
+   Loaded after the shared landing stylesheet, which other pages use
+   and which must not be edited from here.
+
+   - Entrances animate opacity + translate/scale, never layout.
+   - Below-the-fold content is hidden only by js/motion.js, right before
+     it animates. If that script fails, everything stays visible.
+   ========================================================= */
+/* Fallback fonts resized to match the web fonts, so the page does not shift when those arrive */
+@font-face { font-family: "Fraunces Fallback"; src: local("Georgia Bold"), local("Georgia-Bold"); size-adjust: 78%; ascent-override: 125%; descent-override: 33%; line-gap-override: 0%; }
+@font-face { font-family: "Inter Fallback"; src: local("Arial"); size-adjust: 106.8%; ascent-override: 91%; descent-override: 22.5%; line-gap-override: 0%; }
+:root {
+  --font-head: "Fraunces", "Fraunces Fallback", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ease: cubic-bezier(.22, .8, .24, 1);
+  --ease-pop: cubic-bezier(.3, 1.5, .5, 1);
+  --sbw: 0px;          /* scrollbar width, set by JS: no page jump when the popup opens */
+  --statsbar-h: 0px;   /* the shared CSS reserves room for a bar this page does not have */
+}
+
+@keyframes rise   { from { opacity: 0; translate: 0 26px; } }
+@keyframes fromL  { from { opacity: 0; translate: -16px 0; } }
+@keyframes zoom   { from { opacity: 0; translate: 0 28px; scale: .955; } }
+@keyframes title  { from { opacity: 0; translate: 0 44px; } }
+@keyframes pop    { from { opacity: 0; scale: .5; } }
+@keyframes settle { from { scale: 1.07; } }
+@keyframes ruleIn { from { transform: scaleX(0); } }
+
+/* ---------- Scroll reveal (classes added and removed by JS) ---------- */
+.rv:not(.in) { opacity: 0; }
+.rv.in { animation: rise .7s var(--ease) var(--d, 0ms) backwards; }
+.rv-left.in { animation-name: fromL; }
+.rv-zoom.in { animation: zoom .9s var(--ease) var(--d, 0ms) backwards; }
+.rv-title.in { animation: none; }
+.rv-title.in .line-inner { animation: title .85s var(--ease) var(--d, 0ms) backwards; }
+.rv.in .price-icon, .rv.in .tl-dot, .rv-left.in .icon { animation: pop .55s var(--ease-pop) calc(var(--d, 0ms) + 180ms) backwards; }
+.rv.in .price-badge { animation: pop .5s var(--ease-pop) calc(var(--d, 0ms) + 380ms) backwards; }
+
+/* ---------- Header and navigation ---------- */
+.header-inner { position: relative; }
+.scroll-bar {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none;
+  background: var(--grad-brand); transform: scaleX(0); transform-origin: left;
+}
+.main-nav a.active { color: var(--indigo-strong); }
+.main-nav a.active::after { transform: scaleX(1); transform-origin: left; }
+.menu-toggle {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--navy);
+}
+.menu-toggle span { display: grid; gap: 4px; }
+.menu-toggle i { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .35s var(--ease), opacity .2s; }
+.menu-toggle[aria-expanded="true"] i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] i:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded="true"] i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+@media (min-width: 1024px) { .menu-toggle { display: none; } }
+@media (max-width: 1023px) {
+  .header-inner { gap: 10px; }
+  .header-inner > .btn { margin-left: auto; }
+  .main-nav {
+    display: grid; gap: 0; position: absolute; top: 100%; left: 0; right: 0; padding: 6px var(--gutter) 14px;
+    background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 22px 36px -12px rgba(11, 42, 92, .25);
+    visibility: hidden; opacity: 0; transform: translateY(-10px);
+    transition: opacity .2s, transform .3s var(--ease), visibility 0s linear .2s;
+  }
+  .main-nav.open { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+  .main-nav a { padding: 13px 0 13px 14px; font-size: 16px; border-bottom: 1px solid var(--line); }
+  .main-nav a:last-child { border-bottom: 0; }
+  .main-nav a::after { right: auto; top: 13px; bottom: 13px; width: 3px; height: auto; border-radius: 3px; transform: scaleY(0); }
+  .main-nav a:hover::after { transform: scaleY(0); }
+  .main-nav a.active::after { transform: none; }
+}
+@media (max-width: 480px) {
+  .header-inner { gap: 8px; }
+  .brand { gap: 7px; }
+  .brand-text { white-space: nowrap; padding-left: 7px; }
+  .site-header .btn-sm { padding: 0 12px; font-size: 13px; }
+}
+@media (max-width: 369px) { .site-header .brand-mark { display: none; } .brand-text { padding-left: 0; border-left: 0; } }
+main > section:focus { outline: none; } /* sections get focus after a nav click; they are not controls */
+
+/* ---------- Hero ---------- */
+.hero-media img { transform-origin: 70% 40%; animation: settle 2.2s var(--ease) both; }
+.hero .line { overflow: visible; }
+.hero .line-inner { text-wrap: balance; }
+/* em widths: line breaks stay the same before and after the web fonts load */
+@media (min-width: 901px) { .hero-title { max-width: 8.6em; } }
+.hero-sub { max-width: 21em; text-wrap: pretty; }
+.hero-title .w { display: inline-block; animation: rise .75s var(--ease) calc(100ms + var(--i) * 65ms) both; }
+.hero-eyebrow { animation: rise .7s var(--ease) both; }
+.hero-eyebrow-rule { transform-origin: left; animation: ruleIn .7s var(--ease) .25s both; }
+.hero-sub { animation: rise .75s var(--ease) .5s both; }
+.hero-points li { animation: rise .7s var(--ease) both; }
+.hero-points li:nth-child(1) { animation-delay: .62s; } .hero-points li:nth-child(2) { animation-delay: .7s; } .hero-points li:nth-child(3) { animation-delay: .78s; }
+.hero-point-icon { transition: transform .35s var(--ease-pop), box-shadow .35s var(--ease); }
+.hero-ctas { animation: rise .75s var(--ease) .88s both; }
+@media (max-width: 560px) {
+  .hero-eyebrow { font-size: 11px; letter-spacing: .1em; gap: 10px; }
+  .hero-eyebrow-rule { width: 24px; }
+}
+
+@media (max-width: 359px) {
+  .hero-points { flex-wrap: nowrap; }
+  .hero-points li { padding: 0 8px; font-size: 12px; }
+}
+
+/* ---------- Sections: backgrounds melt into each other ---------- */
+.pain { background: linear-gradient(180deg, #fff 0, var(--ice) 140px); }
+.demo { background: linear-gradient(180deg, var(--ice) 0, #fff 140px); }
+.compare { background: linear-gradient(180deg, #fff 0, var(--ice) 140px); }
+.session { background: linear-gradient(180deg, var(--ice) 0, #fff 140px); }
+.faq { background: linear-gradient(180deg, #fff 0, var(--ice) 140px); }
+.pricing { background: linear-gradient(180deg, var(--ice) 0, #fff 140px); }
+.marquee-track { animation-duration: 38s; }
+.roles { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.section-title .line-inner, .pain-answer { text-wrap: balance; will-change: auto; }
+.lead, .pain-answer-sub { text-wrap: pretty; }
+
+/* ---------- Prompt cards ---------- */
+.pcard-flip .icon, .pcard-unflip .icon { transition: transform .5s var(--ease); }
+.tab, .btn-copy, .btn-replay, .pcard-flip, .pcard-unflip { transition: background-color .25s, color .25s, border-color .25s, transform .2s var(--ease); }
+.tab:active, .btn:active, .btn-copy:active, .btn-replay:active, .pcard-flip:active, .pcard-unflip:active { transform: scale(.97); }
+
+/* ---------- Agenda timeline ---------- */
+.tl-fill { transition: transform .25s linear; }
+.tl-step > div { transition: transform .45s var(--ease); }
+.timeline .tl-step.wait .tl-dot { background: #fff; border-color: var(--line); color: var(--muted); box-shadow: none; }
+
+/* ---------- Pricing ---------- */
+.price-icon { transition: transform .35s var(--ease-pop); }
+.faq-item { transition: box-shadow .35s var(--ease), border-color .3s; }
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-points li:hover .hero-point-icon { transform: translateY(-4px) scale(1.06); box-shadow: 0 14px 26px -12px rgba(31, 107, 221, .7), inset 0 1px 0 #fff; }
+  .pcard-flip:hover .icon { transform: rotate(180deg); }
+  .pcard-unflip:hover .icon { transform: rotate(-180deg); }
+  .tl-step:hover > div { transform: translateX(6px); }
+  .faq-item:hover { border-color: #C2DBF8; box-shadow: var(--shadow-sm); }
+  .price-card:hover .price-icon { transform: scale(1.1) rotate(-5deg); }
+}
+
+/* ---------- Footer ---------- */
+.site-footer .brand > span { display: grid; line-height: 1.15; }
+.site-footer .brand b { color: #fff; font-size: 18px; }
+.site-footer .brand small { color: var(--cyan); font-size: 12px; font-weight: 600; }
+
+/* ---------- Bottom bar (phones): shown between the hero and pricing ---------- */
+.sticky-cta { display: none; }
+@media (max-width: 767px) {
+  :root { --statsbar-h: 72px; }
+  .sticky-cta {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom, 0px));
+    background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -10px 26px -14px rgba(11, 42, 92, .3);
+    transform: translateY(115%); visibility: hidden; transition: transform .35s var(--ease), visibility 0s linear .35s;
+  }
+  .sticky-cta.is-visible { transform: none; visibility: visible; transition-delay: 0s; }
+  .sticky-cta-text { display: grid; line-height: 1.3; min-width: 0; }
+  .sticky-cta-text strong { color: var(--navy); font-size: 15px; }
+  .sticky-cta-text span { color: var(--muted); font-size: 12.5px; }
+  .sticky-cta .btn { --h: 48px; flex: none; padding: 0 20px; font-size: 15px; white-space: nowrap; }
+}
+
+/* ---------- Popup companions (the dialog itself is in modal.css) ---------- */
+body.modal-open, body.modal-open .site-header { padding-right: var(--sbw); }
+
+/* ---------- Reduced motion and print ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.spinner), *:not(.spinner)::before, *:not(.spinner)::after { animation: none !important; transition: none !important; }
+}
+@media print { .rv { opacity: 1 !important; } }
