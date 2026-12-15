@@ -218,14 +218,14 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
 
             {/* Hero Section Only with Background Gradient Image */}
             <main className="flex-1 flex items-start lg:items-center relative pt-6 pb-24 sm:py-16 px-3.5 sm:px-6 lg:px-8 overflow-hidden">
-                {/* Background Image + Elegant White-to-Gradient Overlay */}
+                {/* Background Image + Centered Soft White Gradient Overlay */}
                 <img
                     src="/working-professionals/assets/hero-classroom-1280.jpg"
                     alt=""
                     aria-hidden="true"
-                    className="absolute inset-0 w-full h-full object-cover object-center opacity-45 sm:opacity-55 pointer-events-none select-none"
+                    className="absolute inset-0 w-full h-full object-cover object-center opacity-35 sm:opacity-45 pointer-events-none select-none"
                 />
-                <div className="absolute inset-0 bg-gradient-to-b sm:bg-gradient-to-r from-white via-white/95 sm:via-white/90 to-white/75 sm:to-blue-950/25 pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-b from-white/95 via-white/88 to-blue-50/85 pointer-events-none" />
 
                 {/* Ambient Animated Background Accents */}
                 <div
@@ -238,8 +238,8 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                 />
 
                 <div className="relative z-40 max-w-6xl w-full mx-auto">
-                    <div className="max-w-2xl">
-                        {/* Left-Aligned Elegant Profession Selector */}
+                    <div className="max-w-2xl mx-auto text-center">
+                        {/* Centered Profession Selector */}
                         <div
                             className={`relative z-50 transition-all duration-700 ease-out ${
                                 mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
@@ -257,10 +257,10 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                 </span>
                             </h1>
 
-                            {/* Profession & Course Animated Dropdown Box (Upper Side) */}
+                            {/* Profession & Course Animated Dropdown Box (Centered) */}
                             <div
                                 ref={dropdownRef}
-                                className={`relative z-50 bg-white rounded-2xl border border-slate-200/90 shadow-[0_18px_45px_rgba(15,23,42,0.08)] hover:shadow-[0_22px_55px_rgba(37,99,235,0.12)] p-4 sm:p-6 max-w-xl mb-4 sm:mb-5 transition-all duration-700 delay-100 ease-out ${
+                                className={`relative z-50 bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/90 shadow-[0_18px_45px_rgba(15,23,42,0.08)] hover:shadow-[0_22px_55px_rgba(37,99,235,0.12)] p-4 sm:p-6 max-w-xl mx-auto text-left mb-4 sm:mb-5 transition-all duration-700 delay-100 ease-out ${
                                     mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
                                 }`}
                             >
@@ -308,7 +308,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                     <div
                                         role="listbox"
                                         aria-label="Profession and Course Options"
-                                        className={`absolute left-0 right-0 top-full mt-2 lg:right-auto lg:top-auto lg:bottom-full lg:mt-0 lg:mb-2 lg:w-[660px] bg-white rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.20)] lg:shadow-[0_-20px_55px_rgba(15,23,42,0.18)] overflow-hidden transition-all duration-250 origin-top lg:origin-bottom z-50 ${
+                                        className={`absolute left-0 right-0 top-full mt-2 lg:right-auto lg:left-1/2 lg:-translate-x-1/2 lg:top-auto lg:bottom-full lg:mt-0 lg:mb-2 lg:w-[660px] bg-white rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.20)] lg:shadow-[0_-20px_55px_rgba(15,23,42,0.18)] overflow-hidden transition-all duration-250 origin-top lg:origin-bottom z-50 ${
                                             dropdownOpen
                                                 ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
                                                 : "opacity-0 -translate-y-2 lg:translate-y-2 scale-[0.98] pointer-events-none"
@@ -480,7 +480,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
 
                             {/* Subtitle (Below Upper-Side Dropdown) */}
                             <p
-                                className={`text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl transition-all duration-700 delay-150 ease-out ${
+                                className={`text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mx-auto transition-all duration-700 delay-150 ease-out ${
                                     mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
                                 }`}
                             >
