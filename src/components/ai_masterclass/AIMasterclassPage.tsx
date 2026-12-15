@@ -202,7 +202,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
             `}</style>
 
             {/* Minimal Header */}
-            <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+            <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
                 <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
                     <a
                         href="/"
@@ -244,7 +244,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                     style={{ animation: "floatSlow 11s ease-in-out infinite 1.5s" }}
                 />
 
-                <div className="relative z-10 max-w-6xl w-full mx-auto">
+                <div className="relative z-40 max-w-6xl w-full mx-auto">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start lg:items-center">
                         {/* Left Column: Upper-Side Profession Selector */}
                         <div
@@ -311,27 +311,27 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                         />
                                     </button>
 
-                                    {/* Mobile Backdrop for Bottom Sheet */}
+                                    {/* Mobile & Tablet Backdrop for Sheet (<lg) */}
                                     {dropdownOpen && (
                                         <div
-                                            className="sm:hidden fixed inset-0 bg-slate-950/45 backdrop-blur-[2px] z-40"
+                                            className="lg:hidden fixed inset-0 bg-slate-950/45 backdrop-blur-[2px] z-40"
                                             onClick={() => setDropdownOpen(false)}
                                             aria-hidden="true"
                                         />
                                     )}
 
-                                    {/* Mobile Bottom Sheet (<sm) + Desktop 2-Column Drop-Up (sm+) */}
+                                    {/* Mobile & Tablet Sheet (<lg) + Desktop 2-Column Drop-Up (lg+) */}
                                     <div
                                         role="listbox"
                                         aria-label="Profession and Course Options"
-                                        className={`fixed inset-x-3 bottom-3 sm:inset-auto sm:left-0 sm:bottom-full sm:mb-2 sm:w-[660px] bg-white rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.24)] sm:shadow-[0_-20px_55px_rgba(15,23,42,0.18)] overflow-hidden transition-all duration-250 origin-bottom z-50 ${
+                                        className={`fixed inset-x-3 bottom-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:bottom-6 sm:w-[640px] lg:translate-x-0 lg:absolute lg:inset-auto lg:left-0 lg:bottom-full lg:mb-2 lg:w-[660px] bg-white rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.24)] lg:shadow-[0_-20px_55px_rgba(15,23,42,0.18)] overflow-hidden transition-all duration-250 origin-bottom z-50 ${
                                             dropdownOpen
                                                 ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
-                                                : "opacity-0 translate-y-4 sm:translate-y-2 scale-[0.98] pointer-events-none"
+                                                : "opacity-0 translate-y-4 lg:translate-y-2 scale-[0.98] pointer-events-none"
                                         }`}
                                     >
-                                        {/* Mobile Sheet Header */}
-                                        <div className="sm:hidden flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/80">
+                                        {/* Mobile & Tablet Sheet Header */}
+                                        <div className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/80">
                                             <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
                                                 Choose Your Session
                                             </span>
@@ -345,7 +345,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                             </button>
                                         </div>
 
-                                        <div className="max-h-[70vh] sm:max-h-[420px] overflow-y-auto overscroll-contain p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                                        <div className="max-h-[75vh] lg:max-h-[420px] overflow-y-auto overscroll-contain p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                             {/* Column 1: By Profession */}
                                             <div>
                                                 <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
@@ -497,11 +497,11 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                     </div>
                                 ) : (
                                     <p className="mt-2.5 text-xs text-slate-500 font-medium">
-                                        <span className="sm:hidden">
+                                        <span className="lg:hidden">
                                             Tap above to pick your profession or course and open your
                                             session.
                                         </span>
-                                        <span className="hidden sm:inline">
+                                        <span className="hidden lg:inline">
                                             Hover over any option to preview the course, then click
                                             to open its session page.
                                         </span>
@@ -589,7 +589,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                 rel="noopener noreferrer"
                 aria-label="WhatsApp Enquiry"
                 className={`fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-30 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full shadow-lg shadow-emerald-600/35 hover:shadow-xl hover:-translate-y-0.5 transition-all ${
-                    dropdownOpen ? "opacity-0 pointer-events-none sm:opacity-100 sm:pointer-events-auto" : ""
+                    dropdownOpen ? "opacity-0 pointer-events-none lg:opacity-100 lg:pointer-events-auto" : ""
                 }`}
             >
                 <MessageCircle className="w-5 h-5 shrink-0" />
