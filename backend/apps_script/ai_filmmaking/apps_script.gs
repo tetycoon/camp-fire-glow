@@ -1563,7 +1563,7 @@ function parseLogsForPaymentsAndLeads() {
  * Recovers all completed payments and checkout/lead initiations from both "Logs"
  * and "Landing_Leads" into "Sheet1" without creating duplicates or overwriting other users.
  */
-const MIN_SYNC_TIMESTAMP_MS = new Date("2026-12-01T00:00:00+05:30").getTime();
+const MIN_SYNC_TIMESTAMP_MS = new Date("2026-12-13T15:00:00+05:30").getTime();
 
 function isOnOrAfterDec2026(tsVal) {
   if (!tsVal) return false;
