@@ -202,36 +202,37 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
 
             {/* Minimal Header */}
             <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+                <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
                     <a
                         href="/"
-                        className="flex items-center gap-3 hover:opacity-90 transition-opacity"
+                        className="flex items-center gap-2.5 sm:gap-3 hover:opacity-90 transition-opacity min-w-0"
                         title={AI_MASTERCLASS_CONFIG.ORGANIZATION_NAME}
                     >
                         <img
                             src="/logo.png"
                             alt={AI_MASTERCLASS_CONFIG.ORGANIZATION_NAME}
-                            className="w-9 h-9 rounded-full border border-slate-200 shrink-0"
+                            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-slate-200 shrink-0"
                         />
                         <div className="flex flex-col leading-none">
-                            <span className="text-sm sm:text-base font-black tracking-tight text-slate-900">
+                            <span className="text-xs sm:text-base font-black tracking-tight text-slate-900">
                                 TECH TYCOON
                             </span>
-                            <span className="text-[9px] sm:text-[10px] font-bold tracking-widest text-slate-500 uppercase mt-0.5">
+                            <span className="text-[8px] sm:text-[10px] font-bold tracking-widest text-slate-500 uppercase mt-0.5">
                                 DIGITAL SOLUTION LLP
                             </span>
                         </div>
                     </a>
 
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold shrink-0">
-                        <Video className="w-3.5 h-3.5" />
-                        3-Hour Live Online Session
+                    <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[11px] sm:text-xs font-bold shrink-0">
+                        <Video className="w-3.5 h-3.5 shrink-0" />
+                        <span className="sm:hidden">3-Hr Live Online</span>
+                        <span className="hidden sm:inline">3-Hour Live Online Session</span>
                     </span>
                 </div>
             </header>
 
             {/* Hero Section Only */}
-            <main className="flex-1 flex items-start lg:items-center relative py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
+            <main className="flex-1 flex items-start lg:items-center relative pt-4 pb-20 sm:py-10 px-3.5 sm:px-6 lg:px-8">
                 {/* Ambient Animated Background Accents */}
                 <div
                     className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"
@@ -243,19 +244,19 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                 />
 
                 <div className="relative z-10 max-w-6xl w-full mx-auto">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start lg:items-center">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start lg:items-center">
                         {/* Left Column: Upper-Side Profession Selector */}
                         <div
                             className={`lg:col-span-7 transition-all duration-700 ease-out ${
                                 mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
                             }`}
                         >
-                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-4 shadow-2xs">
-                                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                                <span>Live Online Interactive AI Masterclass • Join from Anywhere</span>
+                            <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] sm:text-xs font-bold mb-3 sm:mb-4 shadow-2xs">
+                                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                                <span>Live Online AI Masterclass • Join from Anywhere</span>
                             </div>
 
-                            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-[1.12] mb-5">
+                            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-[1.14] mb-4 sm:mb-5">
                                 Choose Your AI Session{" "}
                                 <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 bg-clip-text text-transparent">
                                     Based on Your Profession
@@ -265,7 +266,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                             {/* Profession & Course Animated Dropdown Box (Upper Side) */}
                             <div
                                 ref={dropdownRef}
-                                className={`relative z-30 bg-white rounded-2xl border border-slate-200/90 shadow-[0_18px_45px_rgba(15,23,42,0.08)] hover:shadow-[0_22px_55px_rgba(37,99,235,0.12)] p-5 sm:p-6 max-w-xl mb-5 transition-all duration-700 delay-100 ease-out ${
+                                className={`relative z-50 bg-white rounded-2xl border border-slate-200/90 shadow-[0_18px_45px_rgba(15,23,42,0.08)] hover:shadow-[0_22px_55px_rgba(37,99,235,0.12)] p-4 sm:p-6 max-w-xl mb-4 sm:mb-5 transition-all duration-700 delay-100 ease-out ${
                                     mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
                                 }`}
                             >
@@ -311,13 +312,13 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                     <div
                                         role="listbox"
                                         aria-label="Profession and Course Options"
-                                        className={`absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.16)] overflow-hidden transition-all duration-250 origin-top z-50 ${
+                                        className={`absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.18)] overflow-hidden transition-all duration-250 origin-top z-50 ${
                                             dropdownOpen
                                                 ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
                                                 : "opacity-0 -translate-y-2 scale-[0.98] pointer-events-none"
                                         }`}
                                     >
-                                        <div className="max-h-[380px] overflow-y-auto p-2 space-y-2">
+                                        <div className="max-h-[54vh] sm:max-h-[380px] overflow-y-auto overscroll-contain p-2 space-y-2">
                                             {/* Group 1: By Profession */}
                                             <div>
                                                 <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
@@ -364,7 +365,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                                                     className={`grid transition-all duration-300 ease-out ${
                                                                         isExpanded
                                                                             ? "grid-rows-[1fr] opacity-100 mt-1.5"
-                                                                            : "grid-rows-[0fr] opacity-0 mt-0"
+                                                                            : "grid-rows-[1fr] sm:grid-rows-[0fr] opacity-100 sm:opacity-0 mt-1 sm:mt-0"
                                                                     }`}
                                                                 >
                                                                     <p className="overflow-hidden text-xs text-slate-600 leading-relaxed font-medium">
@@ -440,7 +441,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                                                     className={`grid transition-all duration-300 ease-out ${
                                                                         isExpanded
                                                                             ? "grid-rows-[1fr] opacity-100 mt-1.5"
-                                                                            : "grid-rows-[0fr] opacity-0 mt-0"
+                                                                            : "grid-rows-[1fr] sm:grid-rows-[0fr] opacity-100 sm:opacity-0 mt-1 sm:mt-0"
                                                                     }`}
                                                                 >
                                                                     <p className="overflow-hidden text-xs text-slate-600 leading-relaxed font-medium">
@@ -514,21 +515,21 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                             }`}
                         >
                             <div
-                                className="relative max-w-md mx-auto"
+                                className="relative max-w-xs sm:max-w-md mx-auto"
                                 style={{ animation: "trainerFloat 6s ease-in-out infinite" }}
                             >
-                                <div className="group relative rounded-3xl overflow-hidden border border-slate-200/90 shadow-[0_24px_60px_rgba(15,23,42,0.14)] hover:shadow-[0_28px_70px_rgba(37,99,235,0.2)] transition-shadow duration-500 bg-slate-900 aspect-[4/5]">
+                                <div className="group relative rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 shadow-[0_24px_60px_rgba(15,23,42,0.14)] hover:shadow-[0_28px_70px_rgba(37,99,235,0.2)] transition-shadow duration-500 bg-slate-900 aspect-[4/4.2] sm:aspect-[4/5]">
                                     <img
                                         src="/images/antony-praveen-trainer.jpg"
                                         alt="Antony Praveen - AI Specialist Engineer, Founder of Tech Tycoon"
                                         className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
-                                    <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 text-white">
-                                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-blue-600/90 text-[10px] font-extrabold uppercase tracking-wider mb-2">
+                                    <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 text-white">
+                                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-blue-600/90 text-[10px] font-extrabold uppercase tracking-wider mb-1.5 sm:mb-2">
                                             Your Lead Trainer
                                         </span>
-                                        <h2 className="text-xl sm:text-2xl font-black tracking-tight leading-tight">
+                                        <h2 className="text-lg sm:text-2xl font-black tracking-tight leading-tight">
                                             Antony Praveen
                                         </h2>
                                         <p className="text-xs sm:text-sm text-blue-200 font-semibold mt-0.5">
@@ -550,9 +551,9 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp Enquiry"
-                className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-full shadow-lg shadow-emerald-600/35 hover:shadow-xl hover:-translate-y-0.5 transition-all"
+                className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-30 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full shadow-lg shadow-emerald-600/35 hover:shadow-xl hover:-translate-y-0.5 transition-all"
             >
-                <MessageCircle className="w-5 h-5 shrink-0" />
+                <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                 <span>WhatsApp Enquiry</span>
             </a>
         </div>
