@@ -6,7 +6,7 @@
   <title>AI Skills for Working Professionals | Tech Tycoon Academy</title>
   <meta name="description" content="A 3-hour practical AI session for working professionals. Learn to create content, prepare reports, automate daily tasks and save hours every week. No coding needed." />
   <link rel="canonical" href="https://course.techtycoon.in/working-professionals/" />
-  <meta name="theme-color" content="#003884" />
+  <meta name="theme-color" content="#5271FF" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Upgrade Your Skills and Grow Your Career With AI" />
@@ -18,72 +18,40 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="/ai-training-for-teachers/css/styles.css" />
-  <link rel="stylesheet" href="/working-professionals/css/modal.css" />
+  <link rel="stylesheet" href="/working-professionals/css/modal.css?v=2" />
   <style>
     .hero-bg { z-index: 0; }
     .hero-grid { position: relative; z-index: 2; }
     .hero-bg::before, .hero-bg::after { z-index: 1; }
-    .hero-media {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .hero-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 75% center;
-      display: block;
-    }
+    /* Only the photo below is used; this stops the shared stylesheet loading its own hidden one */
+    .hero .hero-bg { background: var(--ice); }
+    .hero-media { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+    .hero-media img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 30% center; display: block; }
+    /* Solid behind the text, gone before the trainer, so the photo itself stays clear */
     .hero-media::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        90deg,
-        #ffffff 0%,
-        rgba(255, 255, 255, 0.96) 40%,
-        rgba(255, 255, 255, 0.78) 54%,
-        rgba(255, 255, 255, 0.18) 76%,
-        rgba(255, 255, 255, 0) 100%
-      );
+      --text-end: calc(max(0px, (100vw - 1240px) / 2) + 620px);
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg,
+        rgba(246, 251, 255, .97) 0, rgba(246, 251, 255, .95) calc(var(--text-end) - 220px),
+        rgba(246, 251, 255, .78) calc(var(--text-end) - 70px), rgba(246, 251, 255, .25) calc(var(--text-end) + 60px),
+        rgba(246, 251, 255, 0) calc(var(--text-end) + 170px));
     }
+    /* Phones and tablets: text on a clean background, photo shown clearly underneath it */
     @media (max-width: 900px) {
-      .hero-media::after {
-        background: linear-gradient(
-          180deg,
-          rgba(255, 255, 255, 0.96) 0%,
-          rgba(255, 255, 255, 0.9) 65%,
-          rgba(255, 255, 255, 0.55) 100%
-        );
-      }
-    }
-    .hero-stats {
-      position: relative;
-      z-index: 2;
-      background: rgba(255, 255, 255, 0.88) !important;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.95) !important;
-      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+      .hero { --photo-h: clamp(300px, 62vw, 480px); padding-bottom: calc(var(--photo-h) - 24px); }
+      .hero-media { top: auto; height: var(--photo-h); }
+      .hero-media img { object-position: 56% center; }
+      .hero-media::after { background: linear-gradient(180deg, var(--ice) 0, rgba(240, 248, 254, .6) 12%, rgba(240, 248, 254, 0) 30%); }
     }
   </style>
 
-  <script>
-    (function () {
-      var d = document.documentElement;
-      d.classList.add('js');
-      try {
-        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!reduced) d.classList.add('anim');
-      } catch (e) {}
-      setTimeout(function () { if (!window.__ttReady) d.classList.remove('anim'); }, 3400);
-    })();
-  </script>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <link rel="stylesheet" href="/working-professionals/css/motion.css?v=3" />
+  <link rel="stylesheet" href="/working-professionals/css/cards.css?v=1" />
+  <link rel="stylesheet" href="/working-professionals/css/theme.css?v=2" />
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
   <!-- Meta Pixel Code -->
   <script>
     !function(f,b,e,v,n,t,s)
@@ -152,7 +120,7 @@
         <span class="brand-sub">Digital Solution LLP</span>
       </span>
     </a>
-    <nav class="main-nav" aria-label="Main">
+    <nav class="main-nav" id="nav" aria-label="Main">
       <a href="#problems">Work tasks</a>
       <a href="#demo">Live demo</a>
       <a href="#session">Agenda</a>
@@ -160,6 +128,7 @@
       <a href="#pricing">Fee</a>
     </nav>
     <a class="btn btn-primary btn-sm" href="#pricing" data-cta>Join the Session</a>
+    <button type="button" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span><i></i><i></i><i></i></span></button>
   </div>
 </header>
 
@@ -168,7 +137,7 @@
   <section class="hero" id="hero" aria-labelledby="hero-title">
     <div class="hero-bg" aria-hidden="true">
       <div class="hero-media">
-        <img src="/working-professionals/assets/hero-classroom-1280.jpg" width="1280" height="720" fetchpriority="high" decoding="async" alt="" />
+        <img src="/working-professionals/assets/hero-professionals-1847.webp" srcset="/working-professionals/assets/hero-professionals-960.webp 960w, /working-professionals/assets/hero-professionals-1440.webp 1440w, /working-professionals/assets/hero-professionals-1847.webp 1847w, /working-professionals/assets/hero-professionals-2560.webp 2560w" sizes="(max-width: 900px) max(100vw, 800px), max(100vw, min(217vh, 2130px))" width="1847" height="852" fetchpriority="high" decoding="async" alt="" />
       </div>
       <span class="hero-glow"></span>
     </div>
@@ -178,8 +147,8 @@
         <p class="hero-eyebrow hero-anim"><span class="hero-eyebrow-rule" aria-hidden="true"></span>Upcoming Batch • 3-Hour Live Session</p>
 
         <h1 class="hero-title" id="hero-title">
-          <span class="line"><span class="line-inner">Work <span class="hero-hl">Smarter.</span></span></span>
-          <span class="line"><span class="line-inner">Grow Your Career With <span class="hero-hl">AI.</span></span></span>
+          <span class="line"><span class="line-inner"><span class="w" style="--i:0">Work</span> <span class="w hero-hl" style="--i:1">Smarter.</span></span></span>
+          <span class="line"><span class="line-inner"><span class="w" style="--i:2">Grow</span> <span class="w" style="--i:3">Your</span> <span class="w" style="--i:4">Career</span> <span class="w" style="--i:5">With</span> <span class="w hero-hl" style="--i:6">AI.</span></span></span>
         </h1>
 
         <p class="hero-sub hero-anim">Learn to create content, prepare reports, write Excel formulas, automate daily tasks, and save 10+ hours every week. No coding needed.</p>
@@ -194,16 +163,9 @@
           <a class="btn btn-primary btn-lg" href="#pricing" data-cta data-package="session">
             Join the Session — ₹99 <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
           </a>
-          <a class="btn btn-ghost btn-lg" href="#demo"><svg class="icon icon-play" aria-hidden="true"><use href="#i-play"/></svg> Watch Demo</a>
         </div>
       </div>
 
-      <ul class="hero-stats hero-anim" aria-label="Why professionals choose us">
-        <li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span><strong>Corporate</strong> Teams &amp; Managers</span></li>
-        <li><svg class="icon icon-star" aria-hidden="true"><use href="#i-star"/></svg><span><strong>4.9/5</strong> Session Rating</span></li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg><span><strong>6 Hands-On</strong> Real Exercises</span></li>
-        <li><svg class="icon icon-shield" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Zero Coding</strong> Practical Focus</span></li>
-      </ul>
     </div>
   </section>
 
@@ -685,10 +647,8 @@
   </div>
 </dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
 <script src="/ai-landing-shared/main.js" defer></script>
-<script src="/working-professionals/js/main.js" defer></script>
+<script src="/working-professionals/js/main.js?v=2" defer></script>
+<script src="/working-professionals/js/motion.js?v=2" defer></script>
 </body>
 </html>
