@@ -1,220 +1,104 @@
 import React, { useEffect, useState } from "react";
-import { useSearchParams, useParams, useLocation } from "react-router-dom";
 import {
-    Calendar,
-    Clock,
-    ArrowRight,
-    ExternalLink,
     Video,
-    Star,
+    Clock,
     Users,
-    Sparkles,
+    Star,
     Languages,
+    ChevronDown,
     MessageCircle,
+    Loader2,
+    Sparkles,
 } from "lucide-react";
 import AIMasterclassFooter from "./AIMasterclassFooter";
-import AIMasterclassRegisterModal from "./AIMasterclassRegisterModal";
-import {
-    AIMasterclassRegisterModalProvider,
-    useAIMasterclassRegisterModal,
-} from "./AIMasterclassRegisterModalContext";
-import {
-    AI_MASTERCLASS_CONFIG,
-    MASTERCLASS_TRACKS,
-    MasterclassTrackId,
-} from "./aiMasterclassConfig";
+import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
 
-interface TrackCardMeta {
-    image: string;
-    detailUrl: string;
-    price: number;
-    catchyTag: string;
-    hideGst?: boolean;
+interface ProfessionOption {
+    value: string;
+    label: string;
+    targetUrl: string;
 }
 
-const TRACK_CARD_META: Record<MasterclassTrackId, TrackCardMeta> = {
-    business: {
-        image: "/working-professionals/assets/hero-training-1280.jpg",
-        detailUrl: "/ai-business/",
-        price: 99,
-        catchyTag: "Automate Marketing, Sales & Brand Systems",
+const PROFESSION_OPTIONS: ProfessionOption[] = [
+    {
+        value: "entrepreneur",
+        label: "1. Entrepreneur",
+        targetUrl: "/ai-business/",
     },
-    teachers: {
-        image: "/ai-training-for-teachers/assets/teachers-session-live.jpg",
-        detailUrl: "/ai_teacher/",
-        price: 299,
-        catchyTag: "Teach Smarter & Cut Prep Time by 70%",
-        hideGst: true,
+    {
+        value: "business-owner",
+        label: "2. Business Owner",
+        targetUrl: "/ai-business/",
     },
-    professionals: {
-        image: "/working-professionals/assets/hero-classroom-1280.jpg",
-        detailUrl: "/working-professionals/",
-        price: 99,
-        catchyTag: "Cut 10+ Hours of Weekly Office Work",
+    {
+        value: "non-tech-working-professional",
+        label: "3. Non-Tech Working Professional",
+        targetUrl: "/working-professionals/",
     },
-    students: {
-        image: "/images/summer_camp.jpg",
-        detailUrl: "/ai-student/",
-        price: 99,
-        catchyTag: "Your 90-Day AI Career & Placement Edge",
+    {
+        value: "working-professional",
+        label: "4. Working Professional",
+        targetUrl: "/working-professionals/",
     },
-};
-
-const DISPLAY_ORDER: MasterclassTrackId[] = [
-    "business",
-    "teachers",
-    "professionals",
-    "students",
+    {
+        value: "student",
+        label: "5. Student",
+        targetUrl: "/ai-student/",
+    },
+    {
+        value: "teacher-professor",
+        label: "6. Teacher / Professor",
+        targetUrl: "/ai_teacher/",
+    },
 ];
 
-interface ModalOverrides {
-    lockedTrackId?: MasterclassTrackId;
-    basePriceOverride?: number;
-    completePriceOverride?: number;
-    hideGst?: boolean;
+interface AIMasterclassPageProps {
+    showLeadGate?: boolean;
 }
 
-const AIMasterclassUrlTrigger: React.FC<{
-    onSelectModalConfig: (cfg: ModalOverrides) => void;
-}> = ({ onSelectModalConfig }) => {
-    const { openRegisterModal } = useAIMasterclassRegisterModal();
-    const [searchParams] = useSearchParams();
-    const { slug } = useParams();
-    const location = useLocation();
-
-    useEffect(() => {
-        const trackParam = (searchParams.get("track") || "").toLowerCase();
-        const validTrack: MasterclassTrackId | undefined =
-            trackParam === "business" ||
-            trackParam === "professionals" ||
-            trackParam === "teachers" ||
-            trackParam === "students"
-                ? trackParam
-                : undefined;
-
-        let affiliateId =
-            searchParams.get("ai") ||
-            searchParams.get("ref") ||
-            searchParams.get("affiliate") ||
-            searchParams.get("lead");
-
-        if (!affiliateId && slug) {
-            affiliateId = slug.startsWith("ai=") ? slug.replace(/^ai=/, "") : slug;
-        }
-
-        if (!affiliateId) {
-            const match = location.pathname.match(/\/ai[=_]([a-zA-Z0-9_-]+)/i);
-            if (
-                match &&
-                match[1] &&
-                match[1].toLowerCase() !== "masterclass" &&
-                match[1].toLowerCase() !== "masterclass2"
-            ) {
-                affiliateId = match[1];
-            }
-        }
-
-        if (affiliateId) {
-            sessionStorage.setItem("ai_affiliate_id", affiliateId);
-            localStorage.setItem("ai_affiliate_id", affiliateId);
-        }
-
-        const shouldOpen =
-            AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN &&
-            (Boolean(affiliateId) ||
-                searchParams.get("popup") === "true" ||
-                searchParams.get("popup") === "open" ||
-                searchParams.get("register") === "true" ||
-                searchParams.get("open") === "true" ||
-                searchParams.get("form") === "true" ||
-                window.location.hash === "#register");
-
-        if (shouldOpen) {
-            const timer = setTimeout(() => {
-                if (validTrack === "teachers") {
-                    onSelectModalConfig({
-                        lockedTrackId: "teachers",
-                        basePriceOverride: 299,
-                        completePriceOverride: 799,
-                        hideGst: true,
-                    });
-                } else if (validTrack) {
-                    onSelectModalConfig({ lockedTrackId: validTrack });
-                }
-                openRegisterModal(validTrack ? { trackId: validTrack } : undefined);
-            }, 350);
-            return () => clearTimeout(timer);
-        }
-    }, [searchParams, slug, location.pathname, openRegisterModal, onSelectModalConfig]);
-
-    return null;
-};
-
-const AIMasterclassCardsHub: React.FC = () => {
-    const { openRegisterModal } = useAIMasterclassRegisterModal();
-    const [modalConfig, setModalConfig] = useState<ModalOverrides>({});
+const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
+    const [selectedProfession, setSelectedProfession] = useState("");
+    const [redirectingLabel, setRedirectingLabel] = useState<string | null>(null);
     const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
+        document.title = `${AI_MASTERCLASS_CONFIG.PROGRAM_FULL_NAME} | ${AI_MASTERCLASS_CONFIG.ORGANIZATION_NAME}`;
+        if (typeof (window as any).fbq === "function") {
+            (window as any).fbq("track", "ViewContent", {
+                content_name: "AI Secrets Revealed",
+            });
+        }
+
         const raf = requestAnimationFrame(() => setMounted(true));
-        return () => cancelAnimationFrame(raf);
+
+        const handlePageShow = () => {
+            setSelectedProfession("");
+            setRedirectingLabel(null);
+        };
+        window.addEventListener("pageshow", handlePageShow);
+
+        return () => {
+            cancelAnimationFrame(raf);
+            window.removeEventListener("pageshow", handlePageShow);
+        };
     }, []);
 
-    const orderedTracks = DISPLAY_ORDER.map((id) =>
-        MASTERCLASS_TRACKS.find((t) => t.id === id)!
-    );
+    const handleProfessionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const value = e.target.value;
+        setSelectedProfession(value);
 
-    const handleRegisterClick = (trackId: MasterclassTrackId) => {
-        if (trackId === "teachers") {
-            setModalConfig({
-                lockedTrackId: "teachers",
-                basePriceOverride: 299,
-                completePriceOverride: 799,
-                hideGst: true,
-            });
-        } else {
-            setModalConfig({ lockedTrackId: trackId });
-        }
-        openRegisterModal({ trackId, includePdfMaterial: false });
+        const match = PROFESSION_OPTIONS.find((opt) => opt.value === value);
+        if (!match) return;
+
+        setRedirectingLabel(match.label.replace(/^\d+\.\s*/, ""));
+        window.location.href = match.targetUrl;
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-gradient-to-b from-slate-50 via-white to-blue-50/30 text-slate-900 font-sans relative overflow-x-hidden">
-            <AIMasterclassUrlTrigger onSelectModalConfig={setModalConfig} />
-
-            {/* Keyframe styles for smooth card & hero entrance */}
-            <style>{`
-                @keyframes floatSlow {
-                    0%, 100% { transform: translateY(0px) scale(1); }
-                    50% { transform: translateY(-14px) scale(1.03); }
-                }
-                @keyframes shineSweep {
-                    0% { transform: translateX(-120%) skewX(-20deg); }
-                    100% { transform: translateX(220%) skewX(-20deg); }
-                }
-                .hub-shine:hover::after {
-                    animation: shineSweep 0.75s ease forwards;
-                }
-                .hub-shine {
-                    position: relative;
-                    overflow: hidden;
-                }
-                .hub-shine::after {
-                    content: "";
-                    position: absolute;
-                    top: 0;
-                    left: 0;
-                    width: 45%;
-                    height: 100%;
-                    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
-                    transform: translateX(-120%) skewX(-20deg);
-                    pointer-events: none;
-                }
-            `}</style>
-
-            {/* Clean Executive Header */}
+        <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-white to-blue-50/40 text-slate-900 font-sans relative overflow-x-hidden">
+            {/* Minimal Header */}
             <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
                     <a
                         href="/"
                         className="flex items-center gap-3 hover:opacity-90 transition-opacity"
@@ -235,193 +119,147 @@ const AIMasterclassCardsHub: React.FC = () => {
                         </div>
                     </a>
 
-                    <nav className="hidden lg:flex items-center gap-5 text-xs font-bold text-slate-700">
-                        <a href="/ai-business/" className="hover:text-blue-600 transition-colors">
-                            AI for Business
-                        </a>
-                        <a href="/ai_teacher/" className="hover:text-blue-600 transition-colors">
-                            AI for Teachers
-                        </a>
-                        <a href="/working-professionals/" className="hover:text-blue-600 transition-colors">
-                            Working Professionals
-                        </a>
-                        <a href="/ai-student/" className="hover:text-blue-600 transition-colors">
-                            AI for Students
-                        </a>
-                    </nav>
-
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold shrink-0">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold shrink-0">
                         <Video className="w-3.5 h-3.5" />
-                        3-Hour Live Online Sessions
+                        3-Hour Live Online Session
                     </span>
-                </div>
-                {/* Mobile quick links bar for all 4 landing pages */}
-                <div className="lg:hidden border-t border-slate-100 bg-slate-50/90 px-4 py-2 flex items-center justify-center gap-3 overflow-x-auto text-[11px] font-bold text-slate-700 whitespace-nowrap">
-                    <a href="/ai-business/" className="hover:text-blue-600">Business</a>
-                    <span className="text-slate-300">•</span>
-                    <a href="/ai_teacher/" className="hover:text-blue-600">Teachers</a>
-                    <span className="text-slate-300">•</span>
-                    <a href="/working-professionals/" className="hover:text-blue-600">Professionals</a>
-                    <span className="text-slate-300">•</span>
-                    <a href="/ai-student/" className="hover:text-blue-600">Students</a>
                 </div>
             </header>
 
-            {/* 4-Card AI Masterclass Hub */}
-            <main className="flex-1 relative py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
-                {/* Ambient Animated Background Blobs */}
-                <div
-                    className="absolute -top-20 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"
-                    style={{ animation: "floatSlow 8s ease-in-out infinite" }}
-                />
-                <div
-                    className="absolute top-1/3 right-1/5 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"
-                    style={{ animation: "floatSlow 10s ease-in-out infinite 1.5s" }}
-                />
+            {/* Hero Section Only */}
+            <main className="flex-1 flex items-center relative py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+                {/* Ambient Background Accents */}
+                <div className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
-                <div className="relative z-10 max-w-7xl mx-auto">
-                    <div
-                        className={`text-center max-w-3xl mx-auto mb-6 sm:mb-8 transition-all duration-700 ease-out ${
-                            mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-                        }`}
-                    >
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-3 shadow-2xs">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                            <span>All Classes Are 3-Hour Live Online Interactive Sessions (Join from Anywhere)</span>
-                        </div>
+                <div className="relative z-10 max-w-6xl w-full mx-auto">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                        {/* Left Column: Core Profession Selector */}
+                        <div
+                            className={`lg:col-span-7 transition-all duration-700 ease-out ${
+                                mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+                            }`}
+                        >
+                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-5 shadow-2xs">
+                                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                                <span>Live Online Interactive AI Masterclass • Join from Anywhere</span>
+                            </div>
 
-                        <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 leading-[1.12] mb-2.5">
-                            Master AI for Your{" "}
-                            <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 bg-clip-text text-transparent">
-                                Exact Role.
-                            </span>{" "}
-                            Work 10x Faster. Grow Without Limits.
-                        </h1>
+                            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-[1.12] mb-4">
+                                Choose Your AI Session{" "}
+                                <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 bg-clip-text text-transparent">
+                                    Based on Your Profession
+                                </span>
+                            </h1>
 
-                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl mx-auto mb-4">
-                            Skip generic tutorials. Pick your specialized 3-hour{" "}
-                            <strong className="text-slate-900">live online hands-on session</strong>{" "}
-                            built for your exact daily work — zero coding required, no offline travel.
-                        </p>
+                            <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mb-7">
+                                Every role uses AI differently. Select your profession below to
+                                instantly open the dedicated{" "}
+                                <strong className="text-slate-900">3-hour live online session</strong>{" "}
+                                built for your exact work — 100% practical and code-free.
+                            </p>
 
-                        {/* Compact Trust Strip */}
-                        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[11px] font-bold text-slate-700">
-                            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-full border border-slate-200 shadow-2xs">
-                                <Clock className="w-3.5 h-3.5 text-blue-600" />
-                                3-Hour Live Session
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-full border border-slate-200 shadow-2xs">
-                                <Users className="w-3.5 h-3.5 text-blue-600" />
-                                4,850+ Trained
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-full border border-slate-200 shadow-2xs">
-                                <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                                4.9/5 Rating
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-full border border-slate-200 shadow-2xs">
-                                <Languages className="w-3.5 h-3.5 text-indigo-600" />
-                                Tamil &amp; English
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-full border border-slate-200 shadow-2xs">
-                                <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                                100% Practical &amp; Code-Free
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                        {orderedTracks.map((track, idx) => {
-                            const meta = TRACK_CARD_META[track.id];
-                            return (
-                                <article
-                                    key={track.id}
-                                    style={{ transitionDelay: `${100 + idx * 80}ms` }}
-                                    className={`group bg-white rounded-2xl border border-slate-200/90 hover:border-blue-300 shadow-[0_14px_40px_rgba(15,23,42,0.06)] hover:shadow-[0_24px_60px_rgba(37,99,235,0.14)] hover:-translate-y-1.5 transition-all duration-500 ease-out overflow-hidden flex flex-col ${
-                                        mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-                                    }`}
+                            {/* Profession Dropdown Box */}
+                            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_18px_45px_rgba(15,23,42,0.07)] p-5 sm:p-6 max-w-xl mb-7">
+                                <label
+                                    htmlFor="profession-select"
+                                    className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2.5"
                                 >
-                                    {/* Course Image */}
-                                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
-                                        <img
-                                            src={meta.image}
-                                            alt={track.name}
-                                            loading="lazy"
-                                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                                        />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
-                                        <span className="absolute top-2.5 left-2.5 inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-sm text-slate-900 text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
-                                            {track.shortName}
-                                        </span>
-                                        <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-600/95 backdrop-blur-sm text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
-                                            <Video className="w-3 h-3" />
-                                            Live Online
-                                        </span>
-                                        <span className="absolute bottom-2.5 left-3 right-3 text-[11px] font-bold text-blue-200 leading-snug">
-                                            {meta.catchyTag}
+                                    <Sparkles className="w-4 h-4 text-blue-600" />
+                                    Select Your Profession to Continue
+                                </label>
+
+                                <div className="relative">
+                                    <select
+                                        id="profession-select"
+                                        value={selectedProfession}
+                                        onChange={handleProfessionChange}
+                                        disabled={Boolean(redirectingLabel)}
+                                        className="w-full appearance-none bg-slate-50 hover:bg-white focus:bg-white border-2 border-slate-200 focus:border-blue-600 rounded-xl px-4 py-3.5 pr-11 text-sm sm:text-base font-bold text-slate-900 outline-none transition-all cursor-pointer disabled:opacity-70"
+                                    >
+                                        <option value="" disabled>
+                                            — Choose your profession —
+                                        </option>
+                                        {PROFESSION_OPTIONS.map((opt) => (
+                                            <option key={opt.value} value={opt.value}>
+                                                {opt.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <ChevronDown className="w-5 h-5 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                </div>
+
+                                {redirectingLabel ? (
+                                    <div className="mt-3 flex items-center gap-2 text-xs sm:text-sm font-bold text-blue-700">
+                                        <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                                        <span>
+                                            Opening the session for {redirectingLabel}...
                                         </span>
                                     </div>
+                                ) : (
+                                    <p className="mt-2.5 text-xs text-slate-500 font-medium">
+                                        Selecting your profession will automatically take you to the
+                                        matching session page.
+                                    </p>
+                                )}
+                            </div>
 
-                                    {/* Card Content */}
-                                    <div className="p-4 flex-1 flex flex-col">
-                                        <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mb-1.5 group-hover:text-blue-700 transition-colors leading-snug">
-                                            {track.name}
+                            {/* Compact Trust Strip */}
+                            <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold text-slate-700">
+                                <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+                                    <Clock className="w-3.5 h-3.5 text-blue-600" />
+                                    3-Hour Live Session
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+                                    <Users className="w-3.5 h-3.5 text-blue-600" />
+                                    4,850+ Trained
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+                                    <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                                    4.9/5 Rating
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+                                    <Languages className="w-3.5 h-3.5 text-indigo-600" />
+                                    Tamil &amp; English
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Right Column: Trainer Image */}
+                        <div
+                            className={`lg:col-span-5 transition-all duration-700 delay-150 ease-out ${
+                                mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+                            }`}
+                        >
+                            <div className="relative max-w-md mx-auto">
+                                <div className="relative rounded-3xl overflow-hidden border border-slate-200/90 shadow-[0_24px_60px_rgba(15,23,42,0.14)] bg-slate-900 aspect-[4/5]">
+                                    <img
+                                        src="/images/antony-praveen-trainer.jpg"
+                                        alt="Antony Praveen - AI Specialist Engineer, Founder of Tech Tycoon"
+                                        className="w-full h-full object-cover object-top"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
+                                    <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 text-white">
+                                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-blue-600/90 text-[10px] font-extrabold uppercase tracking-wider mb-2">
+                                            Your Lead Trainer
+                                        </span>
+                                        <h2 className="text-xl sm:text-2xl font-black tracking-tight leading-tight">
+                                            Antony Praveen
                                         </h2>
-                                        <p className="text-xs text-slate-600 leading-relaxed mb-3.5 flex-1">
-                                            {track.description}
+                                        <p className="text-xs sm:text-sm text-blue-200 font-semibold mt-0.5">
+                                            AI Specialist Engineer, Founder of Tech Tycoon
                                         </p>
-
-                                        {/* Session Date, Time & Mode */}
-                                        <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 mb-3.5 space-y-1.5 text-[11px]">
-                                            <div className="flex items-start gap-1.5 text-slate-800 font-semibold">
-                                                <Calendar className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
-                                                <span>
-                                                    <strong className="text-slate-900">Date:</strong>{" "}
-                                                    {track.scheduleDay}
-                                                </span>
-                                            </div>
-                                            <div className="flex items-start gap-1.5 text-slate-800 font-semibold">
-                                                <Clock className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
-                                                <span>
-                                                    <strong className="text-slate-900">Time:</strong>{" "}
-                                                    {track.scheduleTime}
-                                                </span>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
-                                                <Video className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                                                <span>3-Hour Live Online</span>
-                                            </div>
-                                        </div>
-
-                                        {/* Action Buttons */}
-                                        <div className="space-y-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleRegisterClick(track.id)}
-                                                className="hub-shine w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/20 hover:shadow-lg transition-all cursor-pointer"
-                                            >
-                                                <span>Register Now — ₹{meta.price}</span>
-                                                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                                            </button>
-
-                                            <a
-                                                href={meta.detailUrl}
-                                                className="w-full bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 border border-slate-200 transition-colors"
-                                            >
-                                                <span>View Detail</span>
-                                                <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
-                                            </a>
-                                        </div>
                                     </div>
-                                </article>
-                            );
-                        })}
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </main>
 
             <AIMasterclassFooter />
 
-            {/* Floating WhatsApp Enquiry Button (Right Bottom Corner) */}
+            {/* Floating WhatsApp Enquiry Button */}
             <a
                 href={`https://wa.me/916379209689?text=${encodeURIComponent("Hi, I have an enquiry about the 3-Hour Live Online AI Masterclasses.")}`}
                 target="_blank"
@@ -432,35 +270,7 @@ const AIMasterclassCardsHub: React.FC = () => {
                 <MessageCircle className="w-5 h-5 shrink-0" />
                 <span>WhatsApp Enquiry</span>
             </a>
-
-            <AIMasterclassRegisterModal
-                lockedTrackId={modalConfig.lockedTrackId}
-                basePriceOverride={modalConfig.basePriceOverride}
-                completePriceOverride={modalConfig.completePriceOverride}
-                hideGst={modalConfig.hideGst}
-            />
         </div>
-    );
-};
-
-interface AIMasterclassPageProps {
-    showLeadGate?: boolean;
-}
-
-const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
-    useEffect(() => {
-        document.title = `${AI_MASTERCLASS_CONFIG.PROGRAM_FULL_NAME} | ${AI_MASTERCLASS_CONFIG.ORGANIZATION_NAME}`;
-        if (typeof (window as any).fbq === "function") {
-            (window as any).fbq("track", "ViewContent", {
-                content_name: "AI Secrets Revealed",
-            });
-        }
-    }, []);
-
-    return (
-        <AIMasterclassRegisterModalProvider>
-            <AIMasterclassCardsHub />
-        </AIMasterclassRegisterModalProvider>
     );
 };
 
