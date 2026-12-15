@@ -308,18 +308,18 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                         />
                                     </button>
 
-                                    {/* Animated Drop-Up Menu with Hover-Expandable Course Descriptions */}
+                                    {/* Animated 2-Column Drop-Up Menu with Hover-Expandable Course Descriptions */}
                                     <div
                                         role="listbox"
                                         aria-label="Profession and Course Options"
-                                        className={`absolute left-0 right-0 bottom-full mb-2 bg-white rounded-2xl border border-slate-200 shadow-[0_-20px_55px_rgba(15,23,42,0.18)] overflow-hidden transition-all duration-250 origin-bottom z-50 ${
+                                        className={`absolute left-0 right-0 sm:right-auto sm:w-[660px] bottom-full mb-2 bg-white rounded-2xl border border-slate-200 shadow-[0_-20px_55px_rgba(15,23,42,0.18)] overflow-hidden transition-all duration-250 origin-bottom z-50 ${
                                             dropdownOpen
                                                 ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
                                                 : "opacity-0 translate-y-2 scale-[0.98] pointer-events-none"
                                         }`}
                                     >
-                                        <div className="max-h-[48vh] sm:max-h-[320px] overflow-y-auto overscroll-contain p-2 space-y-2">
-                                            {/* Group 1: By Profession */}
+                                        <div className="max-h-[55vh] sm:max-h-[420px] overflow-y-auto overscroll-contain p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                                            {/* Column 1: By Profession */}
                                             <div>
                                                 <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
                                                     By Profession
@@ -378,10 +378,8 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="border-t border-slate-100" />
-
-                                            {/* Group 2: General Courses */}
-                                            <div>
+                                            {/* Column 2: General Courses */}
+                                            <div className="border-t sm:border-t-0 sm:border-l border-slate-100 pt-2 sm:pt-0 sm:pl-3">
                                                 <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
                                                     General Courses
                                                 </div>
