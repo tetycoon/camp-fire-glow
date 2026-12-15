@@ -217,25 +217,28 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
             </header>
 
             {/* Hero Section Only with Background Gradient Image */}
-            <main className="flex-1 flex items-start lg:items-center relative pt-8 pb-24 sm:pt-24 sm:pb-16 px-3.5 sm:px-6 lg:px-8 overflow-hidden">
-                {/* Background Image + Centered Soft White Gradient Overlay */}
-                <img
-                    src="/working-professionals/assets/hero-classroom-1280.jpg"
-                    alt=""
-                    aria-hidden="true"
-                    className="absolute inset-0 w-full h-full object-cover object-center opacity-35 sm:opacity-45 pointer-events-none select-none"
-                />
-                <div className="absolute inset-0 bg-gradient-to-b from-white/95 via-white/88 to-blue-50/85 pointer-events-none" />
+            <main className="flex-1 flex items-start lg:items-center relative pt-8 pb-24 sm:pt-24 sm:pb-16 px-3.5 sm:px-6 lg:px-8">
+                {/* Clipped Background Wrapper (keeps dropdown unclipped above <main>) */}
+                <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    {/* Background Image + Centered Soft White Gradient Overlay */}
+                    <img
+                        src="/working-professionals/assets/hero-classroom-1280.jpg"
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full object-cover object-center opacity-35 sm:opacity-45 select-none"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-b from-white/95 via-white/88 to-blue-50/85" />
 
-                {/* Ambient Animated Background Accents */}
-                <div
-                    className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/12 rounded-full blur-3xl pointer-events-none"
-                    style={{ animation: "floatSlow 9s ease-in-out infinite" }}
-                />
-                <div
-                    className="absolute -bottom-24 -right-24 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"
-                    style={{ animation: "floatSlow 11s ease-in-out infinite 1.5s" }}
-                />
+                    {/* Ambient Animated Background Accents */}
+                    <div
+                        className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/12 rounded-full blur-3xl"
+                        style={{ animation: "floatSlow 9s ease-in-out infinite" }}
+                    />
+                    <div
+                        className="absolute -bottom-24 -right-24 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl"
+                        style={{ animation: "floatSlow 11s ease-in-out infinite 1.5s" }}
+                    />
+                </div>
 
                 <div className="relative z-40 max-w-6xl w-full mx-auto">
                     <div className="max-w-2xl mx-auto text-center">
@@ -314,7 +317,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                                 : "opacity-0 -translate-y-2 lg:translate-y-2 scale-[0.98] pointer-events-none"
                                         }`}
                                     >
-                                        <div className="max-h-[60vh] lg:max-h-[420px] overflow-y-auto overscroll-contain p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                                        <div className="max-h-[60vh] lg:max-h-[340px] overflow-y-auto overscroll-contain p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5">
                                             {/* Column 1: By Profession */}
                                             <div>
                                                 <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
@@ -333,7 +336,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                                                 onMouseLeave={() => setHoveredValue(null)}
                                                                 onFocus={() => setHoveredValue(opt.value)}
                                                                 onClick={() => handleOptionSelect(opt)}
-                                                                className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all duration-200 cursor-pointer ${
+                                                                className={`w-full text-left px-3 py-2 rounded-xl border transition-all duration-200 cursor-pointer ${
                                                                     isExpanded
                                                                         ? "bg-blue-50/90 border-blue-200 shadow-2xs"
                                                                         : "bg-transparent border-transparent hover:bg-slate-50"
@@ -396,7 +399,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                                                 onMouseLeave={() => setHoveredValue(null)}
                                                                 onFocus={() => setHoveredValue(opt.value)}
                                                                 onClick={() => handleOptionSelect(opt)}
-                                                                className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all duration-200 ${
+                                                                className={`w-full text-left px-3 py-2 rounded-xl border transition-all duration-200 ${
                                                                     opt.comingSoon
                                                                         ? "cursor-not-allowed"
                                                                         : "cursor-pointer"
