@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
     Video,
     Clock,
@@ -9,6 +9,7 @@ import {
     MessageCircle,
     Loader2,
     Sparkles,
+    ArrowRight,
 } from "lucide-react";
 import AIMasterclassFooter from "./AIMasterclassFooter";
 import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
@@ -16,6 +17,7 @@ import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
 interface DropdownOption {
     value: string;
     label: string;
+    description: string;
     targetUrl?: string;
     comingSoon?: boolean;
 }
@@ -24,26 +26,36 @@ const PROFESSION_OPTIONS: DropdownOption[] = [
     {
         value: "entrepreneur",
         label: "I am an Entrepreneur",
+        description:
+            "Learn AI basics, prompt tactics, business generative model (name, logo, poster, website, video & song), chatbot creation & business AI tools.",
         targetUrl: "/ai-business/",
     },
     {
         value: "business-owner",
         label: "I am a Business Owner",
+        description:
+            "Learn AI basics, prompt tactics, business generative model (name, logo, poster, website, video & song), chatbot creation & business AI tools.",
         targetUrl: "/ai-business/",
     },
     {
         value: "working-professional",
         label: "I am a Working Professional",
+        description:
+            "Automate reports, emails, Excel workflows, presentations & daily office tasks to save 10+ hours every week.",
         targetUrl: "/working-professionals/",
     },
     {
         value: "student",
         label: "I am a Student",
+        description:
+            "Use AI for college projects, assignments, resume building, interview prep & building a 90-day career edge.",
         targetUrl: "/ai-student/",
     },
     {
         value: "teacher-professor",
         label: "I am a Teacher / Professor",
+        description:
+            "Create lesson plans, quizzes, slides & study materials faster and make complex topics easier to teach.",
         targetUrl: "/ai_teacher/",
     },
 ];
@@ -52,21 +64,29 @@ const GENERAL_COURSE_OPTIONS: DropdownOption[] = [
     {
         value: "ai-filming",
         label: "AI Filming",
+        description:
+            "Create AI videos, cinematic visuals, scripts, voiceovers & product commercials without cameras or editing skills.",
         targetUrl: "/ai_filmmaking/",
     },
     {
         value: "claude-masterclass",
         label: "Claude Masterclass",
+        description:
+            "Master Claude AI for deep writing, coding, research workflows, artifacts & automated document analysis.",
         targetUrl: "/claude_masterclass/",
     },
     {
         value: "build-your-ai-agent",
-        label: "Build Your AI Agent (Coming Soon)",
+        label: "Build Your AI Agent",
+        description:
+            "Design and deploy custom no-code AI agents for customer support, lead handling & workflow automation.",
         comingSoon: true,
     },
     {
         value: "ai-cyber-security",
-        label: "AI Cyber Security (Coming Soon)",
+        label: "AI Cyber Security",
+        description:
+            "Learn AI-powered threat detection, prompt security, phishing defense & safe AI adoption practices.",
         comingSoon: true,
     },
 ];
@@ -83,7 +103,10 @@ interface AIMasterclassPageProps {
 const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
     const [selectedProfession, setSelectedProfession] = useState("");
     const [redirectingLabel, setRedirectingLabel] = useState<string | null>(null);
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [hoveredValue, setHoveredValue] = useState<string | null>(null);
     const [mounted, setMounted] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         document.title = `${AI_MASTERCLASS_CONFIG.PROGRAM_FULL_NAME} | ${AI_MASTERCLASS_CONFIG.ORGANIZATION_NAME}`;
@@ -98,25 +121,48 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
         const handlePageShow = () => {
             setSelectedProfession("");
             setRedirectingLabel(null);
+            setDropdownOpen(false);
+            setHoveredValue(null);
         };
         window.addEventListener("pageshow", handlePageShow);
+
+        const handleClickOutside = (event: MouseEvent) => {
+            if (
+                dropdownRef.current &&
+                !dropdownRef.current.contains(event.target as Node)
+            ) {
+                setDropdownOpen(false);
+                setHoveredValue(null);
+            }
+        };
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setDropdownOpen(false);
+                setHoveredValue(null);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("keydown", handleKeyDown);
 
         return () => {
             cancelAnimationFrame(raf);
             window.removeEventListener("pageshow", handlePageShow);
+            document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("keydown", handleKeyDown);
         };
     }, []);
 
-    const handleProfessionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const value = e.target.value;
-        setSelectedProfession(value);
-
-        const match = ALL_DROPDOWN_OPTIONS.find((opt) => opt.value === value);
-        if (!match || !match.targetUrl) return;
-
-        setRedirectingLabel(match.label);
-        window.location.href = match.targetUrl;
+    const handleOptionSelect = (opt: DropdownOption) => {
+        if (opt.comingSoon || !opt.targetUrl) return;
+        setSelectedProfession(opt.value);
+        setDropdownOpen(false);
+        setRedirectingLabel(opt.label);
+        window.location.href = opt.targetUrl;
     };
+
+    const selectedOption = ALL_DROPDOWN_OPTIONS.find(
+        (opt) => opt.value === selectedProfession
+    );
 
     return (
         <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-white to-blue-50/40 text-slate-900 font-sans relative overflow-x-hidden">
@@ -183,47 +229,196 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                 built for your exact work — 100% practical and code-free.
                             </p>
 
-                            {/* Profession Dropdown Box */}
-                            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_18px_45px_rgba(15,23,42,0.07)] p-5 sm:p-6 max-w-xl mb-7">
+                            {/* Profession & Course Animated Dropdown Box */}
+                            <div
+                                ref={dropdownRef}
+                                className="relative z-30 bg-white rounded-2xl border border-slate-200/90 shadow-[0_18px_45px_rgba(15,23,42,0.07)] p-5 sm:p-6 max-w-xl mb-7"
+                            >
                                 <label
-                                    htmlFor="profession-select"
+                                    htmlFor="profession-select-btn"
                                     className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2.5"
                                 >
                                     <Sparkles className="w-4 h-4 text-blue-600" />
-                                    Select Your Profession to Continue
+                                    Select Your Profession or Course
                                 </label>
 
                                 <div className="relative">
-                                    <select
-                                        id="profession-select"
-                                        value={selectedProfession}
-                                        onChange={handleProfessionChange}
+                                    <button
+                                        id="profession-select-btn"
+                                        type="button"
+                                        aria-haspopup="listbox"
+                                        aria-expanded={dropdownOpen}
                                         disabled={Boolean(redirectingLabel)}
-                                        className="w-full appearance-none bg-slate-50 hover:bg-white focus:bg-white border-2 border-slate-200 focus:border-blue-600 rounded-xl px-4 py-3.5 pr-11 text-sm sm:text-base font-bold text-slate-900 outline-none transition-all cursor-pointer disabled:opacity-70"
+                                        onClick={() => setDropdownOpen((prev) => !prev)}
+                                        className={`w-full flex items-center justify-between gap-3 bg-slate-50 hover:bg-white border-2 rounded-xl px-4 py-3.5 text-left text-sm sm:text-base font-bold transition-all cursor-pointer disabled:opacity-70 ${
+                                            dropdownOpen
+                                                ? "border-blue-600 bg-white ring-4 ring-blue-600/10"
+                                                : "border-slate-200"
+                                        }`}
                                     >
-                                        <option value="" disabled>
-                                            I am a (Select your profession or course)
-                                        </option>
-                                        <optgroup label="By Profession">
-                                            {PROFESSION_OPTIONS.map((opt) => (
-                                                <option key={opt.value} value={opt.value}>
-                                                    {opt.label}
-                                                </option>
-                                            ))}
-                                        </optgroup>
-                                        <optgroup label="General Courses">
-                                            {GENERAL_COURSE_OPTIONS.map((opt) => (
-                                                <option
-                                                    key={opt.value}
-                                                    value={opt.value}
-                                                    disabled={opt.comingSoon}
-                                                >
-                                                    {opt.label}
-                                                </option>
-                                            ))}
-                                        </optgroup>
-                                    </select>
-                                    <ChevronDown className="w-5 h-5 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                        <span
+                                            className={
+                                                selectedOption ? "text-slate-900" : "text-slate-600"
+                                            }
+                                        >
+                                            {selectedOption
+                                                ? selectedOption.label
+                                                : "I am a (Select your profession or course)"}
+                                        </span>
+                                        <ChevronDown
+                                            className={`w-5 h-5 text-slate-500 shrink-0 transition-transform duration-300 ${
+                                                dropdownOpen ? "rotate-180 text-blue-600" : ""
+                                            }`}
+                                        />
+                                    </button>
+
+                                    {/* Animated Dropdown Menu with Hover-Expandable Course Descriptions */}
+                                    <div
+                                        role="listbox"
+                                        aria-label="Profession and Course Options"
+                                        className={`absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.16)] overflow-hidden transition-all duration-250 origin-top z-50 ${
+                                            dropdownOpen
+                                                ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
+                                                : "opacity-0 -translate-y-2 scale-[0.98] pointer-events-none"
+                                        }`}
+                                    >
+                                        <div className="max-h-[380px] overflow-y-auto p-2 space-y-2">
+                                            {/* Group 1: By Profession */}
+                                            <div>
+                                                <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+                                                    By Profession
+                                                </div>
+                                                <div className="space-y-1">
+                                                    {PROFESSION_OPTIONS.map((opt) => {
+                                                        const isExpanded = hoveredValue === opt.value;
+                                                        return (
+                                                            <button
+                                                                key={opt.value}
+                                                                type="button"
+                                                                role="option"
+                                                                aria-selected={selectedProfession === opt.value}
+                                                                onMouseEnter={() => setHoveredValue(opt.value)}
+                                                                onMouseLeave={() => setHoveredValue(null)}
+                                                                onFocus={() => setHoveredValue(opt.value)}
+                                                                onClick={() => handleOptionSelect(opt)}
+                                                                className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all duration-200 cursor-pointer ${
+                                                                    isExpanded
+                                                                        ? "bg-blue-50/90 border-blue-200 shadow-2xs"
+                                                                        : "bg-transparent border-transparent hover:bg-slate-50"
+                                                                }`}
+                                                            >
+                                                                <div className="flex items-center justify-between gap-2">
+                                                                    <span
+                                                                        className={`text-sm font-bold transition-colors ${
+                                                                            isExpanded
+                                                                                ? "text-blue-700"
+                                                                                : "text-slate-900"
+                                                                        }`}
+                                                                    >
+                                                                        {opt.label}
+                                                                    </span>
+                                                                    <ArrowRight
+                                                                        className={`w-4 h-4 shrink-0 transition-all duration-200 ${
+                                                                            isExpanded
+                                                                                ? "text-blue-600 translate-x-0.5 opacity-100"
+                                                                                : "text-slate-400 opacity-60"
+                                                                        }`}
+                                                                    />
+                                                                </div>
+                                                                <div
+                                                                    className={`grid transition-all duration-300 ease-out ${
+                                                                        isExpanded
+                                                                            ? "grid-rows-[1fr] opacity-100 mt-1.5"
+                                                                            : "grid-rows-[0fr] opacity-0 mt-0"
+                                                                    }`}
+                                                                >
+                                                                    <p className="overflow-hidden text-xs text-slate-600 leading-relaxed font-medium">
+                                                                        {opt.description}
+                                                                    </p>
+                                                                </div>
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+
+                                            <div className="border-t border-slate-100" />
+
+                                            {/* Group 2: General Courses */}
+                                            <div>
+                                                <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+                                                    General Courses
+                                                </div>
+                                                <div className="space-y-1">
+                                                    {GENERAL_COURSE_OPTIONS.map((opt) => {
+                                                        const isExpanded = hoveredValue === opt.value;
+                                                        return (
+                                                            <button
+                                                                key={opt.value}
+                                                                type="button"
+                                                                role="option"
+                                                                aria-disabled={opt.comingSoon}
+                                                                aria-selected={selectedProfession === opt.value}
+                                                                onMouseEnter={() => setHoveredValue(opt.value)}
+                                                                onMouseLeave={() => setHoveredValue(null)}
+                                                                onFocus={() => setHoveredValue(opt.value)}
+                                                                onClick={() => handleOptionSelect(opt)}
+                                                                className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all duration-200 ${
+                                                                    opt.comingSoon
+                                                                        ? "cursor-not-allowed"
+                                                                        : "cursor-pointer"
+                                                                } ${
+                                                                    isExpanded
+                                                                        ? opt.comingSoon
+                                                                            ? "bg-amber-50/70 border-amber-200"
+                                                                            : "bg-blue-50/90 border-blue-200 shadow-2xs"
+                                                                        : "bg-transparent border-transparent"
+                                                                }`}
+                                                            >
+                                                                <div className="flex items-center justify-between gap-2">
+                                                                    <span
+                                                                        className={`text-sm font-bold transition-colors ${
+                                                                            opt.comingSoon
+                                                                                ? "text-slate-500"
+                                                                                : isExpanded
+                                                                                ? "text-blue-700"
+                                                                                : "text-slate-900"
+                                                                        }`}
+                                                                    >
+                                                                        {opt.label}
+                                                                    </span>
+                                                                    {opt.comingSoon ? (
+                                                                        <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+                                                                            Coming Soon
+                                                                        </span>
+                                                                    ) : (
+                                                                        <ArrowRight
+                                                                            className={`w-4 h-4 shrink-0 transition-all duration-200 ${
+                                                                                isExpanded
+                                                                                    ? "text-blue-600 translate-x-0.5 opacity-100"
+                                                                                    : "text-slate-400 opacity-60"
+                                                                            }`}
+                                                                        />
+                                                                    )}
+                                                                </div>
+                                                                <div
+                                                                    className={`grid transition-all duration-300 ease-out ${
+                                                                        isExpanded
+                                                                            ? "grid-rows-[1fr] opacity-100 mt-1.5"
+                                                                            : "grid-rows-[0fr] opacity-0 mt-0"
+                                                                    }`}
+                                                                >
+                                                                    <p className="overflow-hidden text-xs text-slate-600 leading-relaxed font-medium">
+                                                                        {opt.description}
+                                                                    </p>
+                                                                </div>
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 {redirectingLabel ? (
@@ -235,8 +430,8 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                     </div>
                                 ) : (
                                     <p className="mt-2.5 text-xs text-slate-500 font-medium">
-                                        Selecting your profession will automatically take you to the
-                                        matching session page.
+                                        Hover over any option to preview the course, then click to
+                                        open its session page.
                                     </p>
                                 )}
                             </div>
