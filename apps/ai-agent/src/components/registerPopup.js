@@ -1,0 +1,60 @@
+// Phones only: the registration form waits behind a button fixed
+// to the bottom of the screen and opens as a popup. It is the very same form, not a copy; on wider
+// screens this wrapper has no effect (see the end of hero.css).
+import { register } from '../content.js';
+import { icon } from './html.js';
+
+export const button = () => `<button class="btn btn-solid register-open" type="button" aria-haspopup="dialog" aria-controls="register-popup" data-open>${register.open}${icon.arrow}</button>`;
+
+export const wrap = (form) => `
+<div class="register-popup" id="register-popup" tabindex="-1" data-popup>
+  <button class="register-close" type="button" aria-label="${register.close}" data-close>${icon.cross}</button>
+  ${form}
+</div>`;
+
+export function mount(root) {
+  const q = (s) => root.querySelector(`[data-${s}]`);
+  const popup = q('popup'), opener = q('open'), phone = matchMedia('(max-width: 719px)');
+  const isOpen = () => popup.classList.contains('is-open');
+
+  // Everything but the popup. Only these are blocked, so Razorpay's own window,
+  // which it adds to the page later, stays usable above the popup.
+  const rest = () => {
+    const list = [];
+    for (let n = popup; n !== document.body; n = n.parentElement) list.push(...[...n.parentElement.children].filter((el) => el !== n && el.tagName !== 'SCRIPT'));
+    return list;
+  };
+  let blocked = [];
+
+  const open = () => {
+    if (isOpen() || !phone.matches) return;
+    blocked = rest().filter((el) => !el.inert);
+    popup.classList.add('is-open');
+    popup.setAttribute('role', 'dialog'); popup.setAttribute('aria-modal', 'true'); popup.setAttribute('aria-labelledby', 'register-title');
+    document.documentElement.classList.add('register-is-open');
+    blocked.forEach((el) => { el.inert = true; });
+    popup.focus({ preventScroll: true }); // not a field: that would raise the keyboard at once
+  };
+  const close = () => {
+    if (!isOpen()) return;
+    blocked.forEach((el) => { el.inert = false; }); blocked = [];
+    popup.classList.remove('is-open');
+    for (const a of ['role', 'aria-modal', 'aria-labelledby']) popup.removeAttribute(a);
+    document.documentElement.classList.remove('register-is-open');
+    if (phone.matches) opener.focus({ preventScroll: true });
+  };
+
+  opener.addEventListener('click', open);
+  q('close').addEventListener('click', close);
+  // A tap beside the card closes it too, if it also started there.
+  let pressed = null;
+  popup.addEventListener('pointerdown', (e) => { pressed = e.target; });
+  popup.addEventListener('click', (e) => { if (e.target === popup && pressed === popup) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  phone.addEventListener('change', close);
+
+  // If it was closed while a payment was being confirmed, the outcome must still be seen.
+  new MutationObserver(() => {
+    if (!q('registered').hidden || q('note').classList.contains('is-bad')) open();
+  }).observe(q('register'), { subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+}
