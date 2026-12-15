@@ -10,6 +10,7 @@ import {
     Loader2,
     Sparkles,
     ArrowRight,
+    X,
 } from "lucide-react";
 import AIMasterclassFooter from "./AIMasterclassFooter";
 import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
@@ -293,13 +294,15 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                         }`}
                                     >
                                         <span
-                                            className={
-                                                selectedOption ? "text-slate-900" : "text-slate-600"
-                                            }
+                                            className={`truncate ${
+                                                selectedOption
+                                                    ? "text-slate-900"
+                                                    : "text-slate-600 text-[13px] sm:text-base"
+                                            }`}
                                         >
                                             {selectedOption
                                                 ? selectedOption.label
-                                                : "I am a (Select your profession or course)"}
+                                                : "I am a (Select profession or course)"}
                                         </span>
                                         <ChevronDown
                                             className={`w-5 h-5 text-slate-500 shrink-0 transition-transform duration-300 ${
@@ -308,17 +311,41 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                         />
                                     </button>
 
-                                    {/* Animated 2-Column Drop-Up Menu with Hover-Expandable Course Descriptions */}
+                                    {/* Mobile Backdrop for Bottom Sheet */}
+                                    {dropdownOpen && (
+                                        <div
+                                            className="sm:hidden fixed inset-0 bg-slate-950/45 backdrop-blur-[2px] z-40"
+                                            onClick={() => setDropdownOpen(false)}
+                                            aria-hidden="true"
+                                        />
+                                    )}
+
+                                    {/* Mobile Bottom Sheet (<sm) + Desktop 2-Column Drop-Up (sm+) */}
                                     <div
                                         role="listbox"
                                         aria-label="Profession and Course Options"
-                                        className={`absolute left-0 right-0 sm:right-auto sm:w-[660px] bottom-full mb-2 bg-white rounded-2xl border border-slate-200 shadow-[0_-20px_55px_rgba(15,23,42,0.18)] overflow-hidden transition-all duration-250 origin-bottom z-50 ${
+                                        className={`fixed inset-x-3 bottom-3 sm:inset-auto sm:left-0 sm:bottom-full sm:mb-2 sm:w-[660px] bg-white rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.24)] sm:shadow-[0_-20px_55px_rgba(15,23,42,0.18)] overflow-hidden transition-all duration-250 origin-bottom z-50 ${
                                             dropdownOpen
                                                 ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
-                                                : "opacity-0 translate-y-2 scale-[0.98] pointer-events-none"
+                                                : "opacity-0 translate-y-4 sm:translate-y-2 scale-[0.98] pointer-events-none"
                                         }`}
                                     >
-                                        <div className="max-h-[55vh] sm:max-h-[420px] overflow-y-auto overscroll-contain p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                                        {/* Mobile Sheet Header */}
+                                        <div className="sm:hidden flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/80">
+                                            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                                                Choose Your Session
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => setDropdownOpen(false)}
+                                                aria-label="Close options"
+                                                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 hover:text-slate-900"
+                                            >
+                                                <X className="w-4 h-4" />
+                                            </button>
+                                        </div>
+
+                                        <div className="max-h-[70vh] sm:max-h-[420px] overflow-y-auto overscroll-contain p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                             {/* Column 1: By Profession */}
                                             <div>
                                                 <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
@@ -361,11 +388,14 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                                                         }`}
                                                                     />
                                                                 </div>
+                                                                <p className="sm:hidden text-[11px] text-slate-500 line-clamp-1 mt-0.5 font-medium">
+                                                                    {opt.description}
+                                                                </p>
                                                                 <div
-                                                                    className={`grid transition-all duration-300 ease-out ${
+                                                                    className={`hidden sm:grid transition-all duration-300 ease-out ${
                                                                         isExpanded
                                                                             ? "grid-rows-[1fr] opacity-100 mt-1.5"
-                                                                            : "grid-rows-[1fr] sm:grid-rows-[0fr] opacity-100 sm:opacity-0 mt-1 sm:mt-0"
+                                                                            : "grid-rows-[0fr] opacity-0 mt-0"
                                                                     }`}
                                                                 >
                                                                     <p className="overflow-hidden text-xs text-slate-600 leading-relaxed font-medium">
@@ -435,11 +465,14 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                                                         />
                                                                     )}
                                                                 </div>
+                                                                <p className="sm:hidden text-[11px] text-slate-500 line-clamp-1 mt-0.5 font-medium">
+                                                                    {opt.description}
+                                                                </p>
                                                                 <div
-                                                                    className={`grid transition-all duration-300 ease-out ${
+                                                                    className={`hidden sm:grid transition-all duration-300 ease-out ${
                                                                         isExpanded
                                                                             ? "grid-rows-[1fr] opacity-100 mt-1.5"
-                                                                            : "grid-rows-[1fr] sm:grid-rows-[0fr] opacity-100 sm:opacity-0 mt-1 sm:mt-0"
+                                                                            : "grid-rows-[0fr] opacity-0 mt-0"
                                                                     }`}
                                                                 >
                                                                     <p className="overflow-hidden text-xs text-slate-600 leading-relaxed font-medium">
@@ -464,8 +497,14 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                     </div>
                                 ) : (
                                     <p className="mt-2.5 text-xs text-slate-500 font-medium">
-                                        Hover over any option to preview the course, then click to
-                                        open its session page.
+                                        <span className="sm:hidden">
+                                            Tap above to pick your profession or course and open your
+                                            session.
+                                        </span>
+                                        <span className="hidden sm:inline">
+                                            Hover over any option to preview the course, then click
+                                            to open its session page.
+                                        </span>
                                     </p>
                                 )}
                             </div>
@@ -549,10 +588,12 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp Enquiry"
-                className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-30 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full shadow-lg shadow-emerald-600/35 hover:shadow-xl hover:-translate-y-0.5 transition-all"
+                className={`fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-30 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full shadow-lg shadow-emerald-600/35 hover:shadow-xl hover:-translate-y-0.5 transition-all ${
+                    dropdownOpen ? "opacity-0 pointer-events-none sm:opacity-100 sm:pointer-events-auto" : ""
+                }`}
             >
-                <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                <span>WhatsApp Enquiry</span>
+                <MessageCircle className="w-5 h-5 shrink-0" />
+                <span className="hidden sm:inline">WhatsApp Enquiry</span>
             </a>
         </div>
     );
