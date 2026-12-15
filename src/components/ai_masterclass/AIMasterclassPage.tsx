@@ -308,17 +308,17 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                         />
                                     </button>
 
-                                    {/* Animated Dropdown Menu with Hover-Expandable Course Descriptions */}
+                                    {/* Animated Drop-Up Menu with Hover-Expandable Course Descriptions */}
                                     <div
                                         role="listbox"
                                         aria-label="Profession and Course Options"
-                                        className={`absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.18)] overflow-hidden transition-all duration-250 origin-top z-50 ${
+                                        className={`absolute left-0 right-0 bottom-full mb-2 bg-white rounded-2xl border border-slate-200 shadow-[0_-20px_55px_rgba(15,23,42,0.18)] overflow-hidden transition-all duration-250 origin-bottom z-50 ${
                                             dropdownOpen
                                                 ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
-                                                : "opacity-0 -translate-y-2 scale-[0.98] pointer-events-none"
+                                                : "opacity-0 translate-y-2 scale-[0.98] pointer-events-none"
                                         }`}
                                     >
-                                        <div className="max-h-[54vh] sm:max-h-[380px] overflow-y-auto overscroll-contain p-2 space-y-2">
+                                        <div className="max-h-[48vh] sm:max-h-[320px] overflow-y-auto overscroll-contain p-2 space-y-2">
                                             {/* Group 1: By Profession */}
                                             <div>
                                                 <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
