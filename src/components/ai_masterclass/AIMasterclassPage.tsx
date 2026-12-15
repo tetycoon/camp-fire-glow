@@ -13,13 +13,14 @@ import {
 import AIMasterclassFooter from "./AIMasterclassFooter";
 import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
 
-interface ProfessionOption {
+interface DropdownOption {
     value: string;
     label: string;
-    targetUrl: string;
+    targetUrl?: string;
+    comingSoon?: boolean;
 }
 
-const PROFESSION_OPTIONS: ProfessionOption[] = [
+const PROFESSION_OPTIONS: DropdownOption[] = [
     {
         value: "entrepreneur",
         label: "I am an Entrepreneur",
@@ -45,6 +46,34 @@ const PROFESSION_OPTIONS: ProfessionOption[] = [
         label: "I am a Teacher / Professor",
         targetUrl: "/ai_teacher/",
     },
+];
+
+const GENERAL_COURSE_OPTIONS: DropdownOption[] = [
+    {
+        value: "ai-filming",
+        label: "AI Filming",
+        targetUrl: "/ai_filmmaking/",
+    },
+    {
+        value: "claude-masterclass",
+        label: "Claude Masterclass",
+        targetUrl: "/claude_masterclass/",
+    },
+    {
+        value: "build-your-ai-agent",
+        label: "Build Your AI Agent (Coming Soon)",
+        comingSoon: true,
+    },
+    {
+        value: "ai-cyber-security",
+        label: "AI Cyber Security (Coming Soon)",
+        comingSoon: true,
+    },
+];
+
+const ALL_DROPDOWN_OPTIONS: DropdownOption[] = [
+    ...PROFESSION_OPTIONS,
+    ...GENERAL_COURSE_OPTIONS,
 ];
 
 interface AIMasterclassPageProps {
@@ -82,10 +111,10 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
         const value = e.target.value;
         setSelectedProfession(value);
 
-        const match = PROFESSION_OPTIONS.find((opt) => opt.value === value);
-        if (!match) return;
+        const match = ALL_DROPDOWN_OPTIONS.find((opt) => opt.value === value);
+        if (!match || !match.targetUrl) return;
 
-        setRedirectingLabel(match.label.replace(/^\d+\.\s*/, ""));
+        setRedirectingLabel(match.label);
         window.location.href = match.targetUrl;
     };
 
@@ -173,13 +202,26 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                                         className="w-full appearance-none bg-slate-50 hover:bg-white focus:bg-white border-2 border-slate-200 focus:border-blue-600 rounded-xl px-4 py-3.5 pr-11 text-sm sm:text-base font-bold text-slate-900 outline-none transition-all cursor-pointer disabled:opacity-70"
                                     >
                                         <option value="" disabled>
-                                            I am a (Select your profession)
+                                            I am a (Select your profession or course)
                                         </option>
-                                        {PROFESSION_OPTIONS.map((opt) => (
-                                            <option key={opt.value} value={opt.value}>
-                                                {opt.label}
-                                            </option>
-                                        ))}
+                                        <optgroup label="By Profession">
+                                            {PROFESSION_OPTIONS.map((opt) => (
+                                                <option key={opt.value} value={opt.value}>
+                                                    {opt.label}
+                                                </option>
+                                            ))}
+                                        </optgroup>
+                                        <optgroup label="General Courses">
+                                            {GENERAL_COURSE_OPTIONS.map((opt) => (
+                                                <option
+                                                    key={opt.value}
+                                                    value={opt.value}
+                                                    disabled={opt.comingSoon}
+                                                >
+                                                    {opt.label}
+                                                </option>
+                                            ))}
+                                        </optgroup>
                                     </select>
                                     <ChevronDown className="w-5 h-5 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                                 </div>
