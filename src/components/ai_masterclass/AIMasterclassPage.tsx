@@ -217,7 +217,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
             </header>
 
             {/* Hero Section Only with Background Gradient Image */}
-            <main className="flex-1 flex items-start lg:items-center relative pt-6 pb-24 sm:py-16 px-3.5 sm:px-6 lg:px-8 overflow-hidden">
+            <main className="flex-1 flex items-start lg:items-center relative pt-8 pb-24 sm:pt-24 sm:pb-16 px-3.5 sm:px-6 lg:px-8 overflow-hidden">
                 {/* Background Image + Centered Soft White Gradient Overlay */}
                 <img
                     src="/working-professionals/assets/hero-classroom-1280.jpg"
