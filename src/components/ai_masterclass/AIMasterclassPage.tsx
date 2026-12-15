@@ -232,7 +232,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
             </header>
 
             {/* Hero Section Only */}
-            <main className="flex-1 flex items-start lg:items-center relative pt-4 pb-20 sm:py-10 px-3.5 sm:px-6 lg:px-8">
+            <main className="flex-1 flex items-start lg:items-center relative pt-4 pb-24 sm:pt-10 sm:pb-16 px-3.5 sm:px-6 lg:px-8">
                 {/* Ambient Animated Background Accents */}
                 <div
                     className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"
