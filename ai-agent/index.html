@@ -12,8 +12,8 @@
     <link rel="icon" type="image/png" href="./icon.png" />
     <link rel="preload" href="./assets/host-grotesk-CBa0fl4q.woff2" as="font" type="font/woff2" crossorigin />
     <script>document.documentElement.classList.add('js')</script>
-    <script type="module" crossorigin src="./assets/index-B3IBzMH3.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BlcCjb4z.css">
+    <script type="module" crossorigin src="./assets/index-Bhr-nlQK.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CI8JStrU.css">
   </head>
   <body>
     
@@ -135,59 +135,48 @@
 </div></div></figure>
 </section>
 
-<section class="agent tint" id="agent" aria-label="What an agent does">
+<section class="agent tint" id="agent" aria-labelledby="agent-title">
   <div class="wrap">
-    <div class="lanes">
-<div class="lane lane-agent" data-reveal>
-  <p class="lane-text"><strong>An agent</strong> can take part in a larger workflow.</p>
-  <ol class="lane-steps"><li style="--i:0"><span>New enquiry</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li><li style="--i:1"><span>AI reads details</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li><li style="--i:2"><span>Draft response</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li><li style="--i:3" class="is-human"><span>Human approves</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li><li style="--i:4"><span>Send + log</span></li></ol>
-</div></div>
-  </div>
-</section>
-
-<section class="parts" id="parts">
-  <div class="parts-stage" aria-hidden="true">
-    <div class="word" data-word></div>
-    <div class="parts-robot" data-stage>
-<svg class="flat-robot" viewBox="0 0 300 330" aria-hidden="true">
-  <ellipse cx="150" cy="316" rx="92" ry="9" fill="#172b4d" opacity=".16"/>
-  <path d="M196 226c34-20 66-24 70-10s-30 24-66 26z" fill="#c3d3e3"/>
-  <rect x="103" y="196" width="94" height="116" rx="42" fill="#d3e0ec"/>
-  <rect x="22" y="88" width="34" height="70" rx="17" fill="#b7c9db"/><rect x="244" y="88" width="34" height="70" rx="17" fill="#d3e0ec"/>
-  <ellipse cx="150" cy="118" rx="114" ry="106" fill="#dfe9f3"/>
-  <rect x="64" y="42" width="172" height="152" rx="72" fill="#0b1830"/>
-  <path d="M104 134q18-30 36 0M160 134q18-30 36 0" fill="none" stroke="#eaf6ff" stroke-width="8" stroke-linecap="round"/>
-</svg></div>
-  </div>
-  <div class="parts-copy">
-    <h2 data-reveal>The five parts of a useful agent</h2>
-    <ol>
-      <li data-part="goal">
-        <h3>Goal</h3>
-        <p class="parts-does">Defines the job and success result.</p>
-        <p class="parts-example"><span>In this session</span>Help the team follow up with new course enquiries.</p>
-      </li>
-      <li data-part="instructions">
-        <h3>Instructions</h3>
-        <p class="parts-does">Sets role, tone, limits and process.</p>
-        <p class="parts-example"><span>In this session</span>Use clear English. Never invent fees or dates.</p>
-      </li>
-      <li data-part="knowledge">
-        <h3>Knowledge</h3>
-        <p class="parts-does">Provides trusted business facts.</p>
-        <p class="parts-example"><span>In this session</span>Course details, FAQs, schedule and contact info.</p>
-      </li>
-      <li data-part="tools">
-        <h3>Tools</h3>
-        <p class="parts-does">Lets the agent work with other apps.</p>
-        <p class="parts-example"><span>In this session</span>Email platform, approved WhatsApp tool, spreadsheet.</p>
-      </li>
-      <li data-part="review">
-        <h3>Review</h3>
-        <p class="parts-does">Checks quality before an action.</p>
-        <p class="parts-example"><span>In this session</span>Human approves the message before it is sent.</p>
-      </li>
-    </ol>
+    <div class="agent-head" data-reveal>
+      <h2 id="agent-title">How an AI Agent works</h2>
+      <p>An agent can take part in a larger workflow.</p>
+    </div>
+    <div class="flow-map" data-flow data-reveal>
+      <svg class="flow-lines" aria-hidden="true"><g data-link="input-understand" style="--i:0"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><circle class="flow-light" r="5.500" style="--at:0.4s"/></g><g data-link="understand-hub" style="--i:1"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><circle class="flow-light" r="5.500" style="--at:1.8s"/></g><g data-link="hub-plan" style="--i:2"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><circle class="flow-light" r="5.500" style="--at:3.2s"/><circle class="flow-light is-back" r="5.500" style="--at:4.6s"/></g><g data-link="input-plan" style="--i:3"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/></g><g data-link="hub-tools" style="--i:4"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><circle class="flow-light" r="5.500" style="--at:6s"/></g><g data-link="tools-act" style="--i:5"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><circle class="flow-light" r="5.500" style="--at:7.4s"/></g><g data-link="act-result" style="--i:6"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><circle class="flow-light" r="5.500" style="--at:8.8s"/></g></svg>
+      <div class="flow-hub" data-node="hub"><span class="hub-neck" data-neck></span><span class="hub-disc" data-disc><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6zM18 6l4-4M18.500 2H22v3.500M6 18l-4 4M2 18.500V22h3.500M12 8.700l.9 2.400 2.400.9-2.400.9-.9 2.400-.9-2.400-2.400-.9 2.400-.9z"/></svg><b>AI Agent</b></span></div>
+      <ol role="list">
+        <li class="flow-node flow-input" data-node="input" style="--i:0;--at:0s">
+          <span class="flow-icon" data-icon><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v11.500h-9l-4 4v-4H4zM8 8.500h8M8 12h5"/></svg></span>
+          <h3 data-pill>User Input</h3>
+          <p>Asks or sets a goal</p>
+        </li>
+        <li class="flow-node flow-understand" data-node="understand" style="--i:1;--at:1.4s">
+          <span class="flow-icon" data-icon><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 0-6 .125 4 4 0 0 0-2.526 5.770 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18zM12 5a3 3 0 1 1 6 .125 4 4 0 0 1 2.526 5.770 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18z"/></svg></span>
+          <h3 data-pill>AI Understands</h3>
+          <p>Finds what is needed</p>
+        </li>
+        <li class="flow-node flow-plan" data-node="plan" style="--i:2;--at:4.2s">
+          <span class="flow-icon" data-icon><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h9M11 12h9M11 18h9M3.500 6l1.500 1.500 2.500-3M3.500 12l1.500 1.500 2.500-3M3.500 18l1.500 1.500 2.500-3"/></svg></span>
+          <h3 data-pill>Planning</h3>
+          <p>Breaks it into steps</p>
+        </li>
+        <li class="flow-node flow-tools" data-node="tools" style="--i:3;--at:7s">
+          <span class="flow-icon" data-icon><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.700 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940l-3.760 3.760z"/></svg></span>
+          <h3 data-pill>Tool Selection</h3>
+          <p>Picks the right app</p>
+        </li>
+        <li class="flow-node flow-act" data-node="act" style="--i:4;--at:8.4s">
+          <span class="flow-icon" data-icon><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.500L4.500 13.500H12l-1 8 8.500-11H12z"/></svg></span>
+          <h3 data-pill>Action &amp; Execution</h3>
+          <p>Does it, you approve</p>
+        </li>
+        <li class="flow-node flow-result" data-node="result" style="--i:5;--at:9.8s">
+          <span class="flow-icon" data-icon><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11v1a9 9 0 1 1-5.300-8.200M8.500 11.500l3 3L21 5"/></svg></span>
+          <h3 data-pill>Final Result</h3>
+          <p>Ready to use</p>
+        </li>
+      </ol>
+    </div>
   </div>
 </section>
 
@@ -242,7 +231,7 @@
 </section></main>
 <footer class="footer">
   <div class="wrap">
-    <span class="footer-mark"><img src="./wordmark.webp" width="480" height="125" alt="Tech Tycoon Digital Solution LLP" loading="lazy" /></span>
+    <span class="footer-mark"><img class="footer-icon" src="./icon.webp" width="96" height="96" alt="" loading="lazy" /><img class="footer-name" src="./wordmark.webp" width="480" height="125" alt="Tech Tycoon Digital Solution LLP" loading="lazy" /></span>
     <nav aria-label="Footer"><a href="#agent">What it is</a><a href="#top">Try the agent</a></nav>
     <p>Tool interfaces and policies may change. Use test data and get consent before sending messages.</p>
   </div>
