@@ -894,10 +894,16 @@ function doPost(e) {
         writeToLogs("ISOLATION_REJECT", "Rejected registration from foreign page: " + (body.pageUrl || "") + " (" + pCheck.reason + ")");
         return createJsonResponse({ success: false, error: "This endpoint only processes AI Masterclass registrations (" + pCheck.reason + ")" });
       }
+      const isIntl = Boolean(body.countryCode && body.countryCode !== "+91");
       const orderId = createRazorpayOrder(body);
       saveToSheet(body, orderId);
       saveRegistrationToLandingLeads(body, orderId);
-      return createJsonResponse({ success: true, orderId: orderId, leadId: body.leadId || orderId });
+      return createJsonResponse({
+        success: true,
+        orderId: orderId,
+        keyId: getRazorpayKeyId(isIntl),
+        leadId: body.leadId || orderId
+      });
     }
 
     if (body.object === "whatsapp_business_account") {
