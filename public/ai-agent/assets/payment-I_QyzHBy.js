@@ -1,8 +1,12 @@
 const APPS_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec";
 const RAZORPAY_CHECKOUT_JS = "https://checkout.razorpay.com/v1/checkout.js";
-const RAZORPAY_PUBLIC_KEY = "rzp_live_T2CbVONQc6qrqj";
+const RAZORPAY_PUBLIC_KEY = "rzp_live_U4RK9N1R7VClgw";
 const LEGAL_NAME = "Tech Tycoon Digital Solution LLP";
+const TEST_EMAILS = [
+  "ambroseselva001@gmail.com",
+  "techtycoondigitalsolutions@gmail.com",
+];
 
 const PLANS = {
   live: {
@@ -59,6 +63,8 @@ export async function pay({ plan, name, mobile, email }) {
   const cleanMobile = String(mobile || "").replace(/\D/g, "").slice(-10);
   const cleanEmail = String(email || "").trim().toLowerCase();
   const cleanName = String(name || "").trim();
+  const isTestEmail = TEST_EMAILS.includes(cleanEmail);
+  const effectiveAmount = isTestEmail ? 1 : planCfg.amount;
   const courseName =
     planCfg.hasPdfMaterial === "YES"
       ? "Build Your First AI Agent + Resources"
@@ -68,7 +74,7 @@ export async function pay({ plan, name, mobile, email }) {
     name: cleanName,
     email: cleanEmail,
     mobile: cleanMobile,
-    amount: planCfg.amount,
+    amount: effectiveAmount,
     planName: planCfg.planName,
     hasPdfMaterial: planCfg.hasPdfMaterial,
     courseName,
@@ -93,10 +99,10 @@ export async function pay({ plan, name, mobile, email }) {
     sessionDate: "To Be Announced",
     sessionTime: "To Be Announced",
     hasPdfMaterial: planCfg.hasPdfMaterial,
-    baseAmount: planCfg.amount,
+    baseAmount: effectiveAmount,
     gstAmount: 0,
     noGst: true,
-    amount: planCfg.amount,
+    amount: effectiveAmount,
     seats: 1,
   });
 
@@ -110,7 +116,7 @@ export async function pay({ plan, name, mobile, email }) {
     const rzp = new window.Razorpay({
       key: orderData.keyId || RAZORPAY_PUBLIC_KEY,
       order_id: orderData.orderId,
-      amount: planCfg.amount * 100,
+      amount: effectiveAmount * 100,
       currency: "INR",
       name: LEGAL_NAME,
       description: planCfg.planName,
