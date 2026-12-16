@@ -73,8 +73,8 @@ const GENERAL_COURSE_OPTIONS: DropdownOption[] = [
         value: "build-your-ai-agent",
         label: "Build Your AI Agent",
         description:
-            "Design and deploy custom no-code AI agents for customer support, lead handling & workflow automation.",
-        comingSoon: true,
+            "Build one Marketing Assistant Agent using ChatGPT, Claude, DeepSeek & Gemini to draft email follow-ups and WhatsApp replies.",
+        targetUrl: "/ai-agent/",
     },
     {
         value: "ai-cyber-security",

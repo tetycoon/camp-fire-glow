@@ -227,6 +227,7 @@ const WHATSAPP_CONFIG = {
   WA_GROUP_LINK_PROFESSIONALS: "https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N", // 2. AI Working Professional
   WA_GROUP_LINK_STUDENTS: "https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k", // 3. AI Student
   WA_GROUP_LINK_TEACHERS: "https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS", // 4. AI-Teacher
+  WA_GROUP_LINK_AI_AGENT: "https://chat.whatsapp.com/G4HL4rpiKCgDvXgNn2gWXx", // 5. AI-Agent Batch-101 (/ai-agent)
   WA_GROUP_LINK_CLAUDE_ONLINE: "https://chat.whatsapp.com/GgMP8b9Z5HIKn5duwqgnwU", // Claude Online Group
   WA_GROUP_LINK_CLAUDE_OFFLINE: "https://chat.whatsapp.com/DMp2tRRhjwN1fziYujeQhb", // Claude Offline Group
   POSTER_URL: "https://course.techtycoon.in/images/AI_Secrets_Revealed_Banner.png",
@@ -1656,8 +1657,8 @@ function resolveAiMasterclassTrackInfo(selectedTrack, sessionDate, sessionTime) 
     return {
       trackName: "Build Your First AI Agent",
       isFixedFriday: false,
-      whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_BUSINESS,
-      scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in WhatsApp Community",
+      whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_AI_AGENT,
+      scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in AI-Agent Batch-101 WhatsApp Community",
       subjectTag: "Build Your First AI Agent (Live Hands-on Workshop)"
     };
   }
