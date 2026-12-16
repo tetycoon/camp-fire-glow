@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
     ChevronDown,
-    MessageCircle,
     Loader2,
     Sparkles,
     ArrowRight,
@@ -498,20 +497,6 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
             </main>
 
             <AIMasterclassFooter />
-
-            {/* Floating WhatsApp Enquiry Button */}
-            <a
-                href={`https://wa.me/916379209689?text=${encodeURIComponent("Hi, I have an enquiry about the 3-Hour Live Online AI Masterclasses.")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="WhatsApp Enquiry"
-                className={`fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-30 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full shadow-lg shadow-emerald-600/35 hover:shadow-xl hover:-translate-y-0.5 transition-all ${
-                    dropdownOpen ? "opacity-0 pointer-events-none lg:opacity-100 lg:pointer-events-auto" : ""
-                }`}
-            >
-                <MessageCircle className="w-5 h-5 shrink-0" />
-                <span className="hidden sm:inline">WhatsApp Enquiry</span>
-            </a>
         </div>
     );
 };
