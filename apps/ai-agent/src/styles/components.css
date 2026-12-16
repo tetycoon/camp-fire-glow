@@ -53,7 +53,9 @@
 /* Footer */
 .footer { background: var(--blue-2); border-top: 1px solid var(--line); padding-block: 40px; font-size: 15px; }
 .footer .wrap { display: grid; gap: 24px 48px; align-items: center; }
-.footer-mark img { width: 190px; filter: brightness(0) invert(1); } /* white on the blue */
+.footer-mark { display: flex; align-items: center; gap: 12px; }
+.footer-icon { flex: none; width: 52px; }
+.footer-name { width: 190px; filter: brightness(0) invert(1); } /* white on the blue */
 .footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .footer nav a { color: var(--white); padding: 11px 0; text-decoration: none; }
 .footer nav a:hover { text-decoration: underline; text-underline-offset: 4px; }

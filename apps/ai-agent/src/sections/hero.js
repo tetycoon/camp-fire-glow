@@ -46,7 +46,6 @@ export function mount(root, robots) {
   const actor = robots.addHost(stageEl, { pose: 'idle', shot });
   register.mount(q('register'));
   popup.mount(root);
-  travel.mount({ stage: stageEl, button: q('open'), away: document.getElementById('parts'), shot, actor, leave: rest });
   const photo = laptop.mount(q('picture'));
   // Where the hero is not pinned, the photo makes its entrance as it scrolls into view.
   new IntersectionObserver(([e]) => { if (e.isIntersecting && !wide.matches) photo.enter(); }, { threshold: 0.35 }).observe(q('picture'));
@@ -62,15 +61,21 @@ export function mount(root, robots) {
     }
     if (!still) { say('HELLO'); actor.pose('idle'); }
   }
-  // Ends the act: the robot keeps its original pose while it travels.
-  function rest() { run++; say('HELLO'); actor.pose('idle'); }
+  // Once the page scrolls the act ends: the robot travels upright, and at the
+  // end of the page it points at the Register Now button.
+  const poses = { home: 'idle', travel: 'glide', land: 'point' };
+  const refresh = travel.mount({
+    root, stage: stageEl, button: q('open'), shot, actor,
+    onPhase(phase) { run++; say('HELLO'); actor.pose(poses[phase]); },
+  });
+  robots.ready.then(() => refresh?.()); // 3D or flat robot: they stand differently
   // "Try it on the robot" buttons further down the page
   document.addEventListener('agent:try', (e) => {
     root.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
     setTimeout(() => play(acts[e.detail]), still ? 0 : 900);
   });
-  stageEl.addEventListener('click', (e) => {
-    const s = actor.shot; if (!s) return;
+  root.addEventListener('click', (e) => {
+    const s = actor.shot; if (!s || e.target.closest('.register, button, a')) return;
     const b = stageEl.getBoundingClientRect();
     if (Math.hypot(e.clientX - b.left - b.width * s.x, e.clientY - b.top - b.height * s.y) < (b.height * s.h) / 2) actor.poke();
   });
@@ -90,9 +95,7 @@ export function mount(root, robots) {
     const out = ramp(p, 0.04, 0.34);
     fades.forEach((el) => { el.style.opacity = 1 - out; el.style.translate = `0 ${out * -50}px`; el.style.visibility = out === 1 ? 'hidden' : ''; });
     word.style.scale = 1 + ramp(p, 0, 0.6) * 0.5; word.style.opacity = 1 - ramp(p, 0.25, 0.55);
-    actor.zoom(clamp(p / 0.92));
-    dark.style.opacity = ramp(p, 0.3, 0.62);
-    actor.cover(p >= 0.62);
-    if (wide.matches) { if (p >= 0.66) photo.enter(); else if (p < 0.6) photo.leave(); }
+    dark.style.opacity = ramp(p, 0.2, 0.42);
+    if (wide.matches) { if (p >= 0.42) photo.enter(); else if (p < 0.36) photo.leave(); }
   });
 }

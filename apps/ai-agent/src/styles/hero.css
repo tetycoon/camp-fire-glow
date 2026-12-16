@@ -82,6 +82,7 @@
    is absent and the wrapper leaves the form exactly where it is. */
 .register-popup { display: contents; }
 .register-open, .register-close { display: none; }
+.register-open { text-transform: uppercase; }
 @media (max-width: 719px) {
   /* Always at hand at the bottom of the screen; under the menu and the popup. */
   .js { --bar: calc(52px + max(12px, env(safe-area-inset-bottom))); }
@@ -102,12 +103,14 @@
   .js .is-open .register { flex: 0 1 auto; width: 100%; max-width: 480px; align-self: center; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 24px 60px -20px #172b4d99; animation: popup-up 0.4s var(--ease); }
   .register-is-open, .register-is-open body { overflow: hidden; }
 }
-/* Phones: the robot travels to the button as the page scrolls and stays on it.
-   The class is set by robotTravel.js, so without it nothing here applies. */
-@media (max-width: 719px) {
-  .robot-travels .hero-stage { position: fixed; z-index: 20; inset: 62px 0 auto; margin: 0; will-change: transform; }
-  .robot-travels .hero-pin { padding-top: 274px; } /* 62 + the stage's own 190 + gap, which it no longer takes up */
-  .robot-travels .footer { padding-bottom: calc(210px + var(--bar)); } /* and clear of the robot */
+/* The robot on its way down the page: robotTravel.js moves it out of the hero
+   and adds these classes, so without it nothing here applies. */
+.robot-free { position: fixed; z-index: 20; pointer-events: none; will-change: transform; }
+.robot-travels .footer { padding-bottom: calc(112px + var(--bar)); } /* the footer's own text ends above the robot and the button */
+@media (min-width: 720px) {
+  .robot-travels { --bar: 76px; }
+  .robot-travels .register-open { position: fixed; z-index: 30; bottom: 24px; left: calc(var(--robot-x) - 140px); display: flex; width: 280px; font-size: 1.1rem; box-shadow: 0 12px 24px -12px #172b4d99; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s, background-color 0.25s, scale 0.2s; }
+  .robot-lands .register-open { opacity: 1; visibility: visible; }
 }
 @keyframes popup-in { from { opacity: 0; } }
 @keyframes popup-up { from { transform: translateY(28px); } }

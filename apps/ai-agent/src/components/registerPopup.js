@@ -1,6 +1,7 @@
 // Phones only: the registration form waits behind a button fixed
 // to the bottom of the screen and opens as a popup. It is the very same form, not a copy; on wider
-// screens this wrapper has no effect (see the end of hero.css).
+// screens this wrapper has no effect (see the end of hero.css): there the button
+// shows at the end of the page and leads back up to the form.
 import { register } from '../content.js';
 import { icon } from './html.js';
 
@@ -44,7 +45,15 @@ export function mount(root) {
     if (phone.matches) opener.focus({ preventScroll: true });
   };
 
-  opener.addEventListener('click', open);
+  opener.addEventListener('click', () => {
+    if (phone.matches) { open(); return; }
+    scrollTo({ top: 0 });
+    const field = popup.querySelector('#reg-name');
+    // Focus once the form is visible again: it is hidden while the hero is scrolled past.
+    const until = Date.now() + 3000;
+    const ready = () => { if (Date.now() > until) return; if (scrollY > 4) requestAnimationFrame(ready); else setTimeout(() => field.focus({ preventScroll: true }), 80); };
+    ready();
+  });
   q('close').addEventListener('click', close);
   // A tap beside the card closes it too, if it also started there.
   let pressed = null;

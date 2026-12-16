@@ -58,22 +58,16 @@ export const register = {
 };
 
 export const agent = {
-  chatbot: { name: 'A chatbot', text: 'usually replies to a message.', steps: ['Message', 'Reply'] },
-  agent: {
-    name: 'An agent',
-    text: 'can take part in a larger workflow.',
-    steps: ['New enquiry', 'AI reads details', 'Draft response', 'Human approves', 'Send + log'],
-  },
-};
-
-export const parts = {
-  title: 'The five parts of a useful agent',
-  items: [
-    { id: 'goal', name: 'Goal', does: 'Defines the job and success result.', example: 'Help the team follow up with new course enquiries.' },
-    { id: 'instructions', name: 'Instructions', does: 'Sets role, tone, limits and process.', example: 'Use clear English. Never invent fees or dates.' },
-    { id: 'knowledge', name: 'Knowledge', does: 'Provides trusted business facts.', example: 'Course details, FAQs, schedule and contact info.' },
-    { id: 'tools', name: 'Tools', does: 'Lets the agent work with other apps.', example: 'Email platform, approved WhatsApp tool, spreadsheet.' },
-    { id: 'review', name: 'Review', does: 'Checks quality before an action.', example: 'Human approves the message before it is sent.' },
+  title: 'How an AI Agent works',
+  intro: 'An agent can take part in a larger workflow.',
+  hub: 'AI Agent',
+  stages: [
+    { icon: 'input', name: 'User Input', text: 'Asks or sets a goal' },
+    { icon: 'understand', name: 'AI Understands', text: 'Finds what is needed' },
+    { icon: 'plan', name: 'Planning', text: 'Breaks it into steps' },
+    { icon: 'tools', name: 'Tool Selection', text: 'Picks the right app' },
+    { icon: 'act', name: 'Action &amp; Execution', text: 'Does it, you approve' },
+    { icon: 'result', name: 'Final Result', text: 'Ready to use' },
   ],
 };
 

@@ -52,6 +52,7 @@ const lathe = (pts, segs = 56) =>
 const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
 
 // Named attitudes, in radians. armR/armL: 0 hangs down, 1.5 is level.
+// reach: how far the arms stretch. level: upright, no swaying or looking around.
 export const POSES = {
   idle:  { yaw: 0.2,   pitch: 0.02,  roll: -0.1,  armR: 1.5,  armL: 0.3,  eyes: 'happy' },
   read:  { yaw: -0.3,  pitch: 0.16,  roll: 0.06,  armR: 0.5,  armL: 0.5,  eyes: 'scan' },
@@ -59,17 +60,18 @@ export const POSES = {
   wait:  { yaw: -0.22, pitch: 0.02,  roll: -0.14, armR: 0.35, armL: 1.55, eyes: 'wide' },
   done:  { yaw: 0.12,  pitch: -0.04, roll: -0.12, armR: 2.3,  armL: 0.6,  eyes: 'happy', wave: true },
   calm:  { yaw: 0,     pitch: 0.06,  roll: 0,     armR: 0.25, armL: 0.25, eyes: 'soft' },
-  show:  { yaw: 0.05,  pitch: 0,     roll: -0.06, armR: 0.5,  armL: 0.5,  eyes: 'open' },
+  glide: { yaw: 0,     pitch: 0,     roll: 0,     armR: 0.35, armL: 0.35, eyes: 'happy', level: true },
+  point: { yaw: 0,     pitch: 0.12,  roll: 0,     armR: 0.85, armL: 0.85, eyes: 'happy', level: true, reach: 0.55 },
 };
 
 export class Robot {
   constructor() {
     this.root = new THREE.Group();
     this.face = new Face();
-    this.pose = { ...POSES.idle };
+    this.pose = { ...POSES.idle, reach: 0 };
     this.target = POSES.idle;
     this.look = { x: 0, y: 0 };
-    this.hop = 0; this.waveUntil = 0; this.facing = 0; this.t = 0;
+    this.hop = 0; this.waveUntil = 0; this.free = 1; this.t = 0;
 
     const shell = new THREE.MeshPhysicalMaterial({ color: 0xc3d0dd, roughness: 0.56, clearcoat: 0.14, clearcoatRoughness: 0.45 });
     const trim = new THREE.MeshStandardMaterial({ color: 0x8fb4d6, roughness: 0.6 });
@@ -90,7 +92,6 @@ export class Robot {
     for (const s of [-1, 1]) add(this.root, new THREE.CapsuleGeometry(0.165, 0.12, 10, 28), shell, (m) => m.position.set(s * 0.2, 0.2, 0));
 
     // Arms: paddles hinged at the shoulder
-    this.glass = glass;
     this.arms = [-1, 1].map((s) => {
       const hinge = new THREE.Group(); hinge.position.set(s * 0.4, 0.84, 0.06); this.body.add(hinge);
       const paddle = lathe([[0, -0.74], [0.1, -0.71], [0.16, -0.58], [0.165, -0.38], [0.12, -0.14], [0.07, 0.02], [0, 0.05]], 32);
@@ -101,7 +102,7 @@ export class Robot {
     // Head
     this.skull = new THREE.Group(); this.skull.position.y = 1.9; this.body.add(this.skull);
     add(this.skull, new THREE.SphereGeometry(1, 72, 56), shell, (m) => m.scale.copy(HEAD));
-    this.visor = add(this.skull, visorGeometry(), glass);
+    add(this.skull, visorGeometry(), glass);
     const rim = Array.from({ length: 72 }, (_, i) => {
       const [x, y] = outline((i / 72) * Math.PI * 2);
       return onHead(x * VISOR_X * 1.015, y * VISOR_Y * 1.015, -0.006);
@@ -117,34 +118,34 @@ export class Robot {
   setPose(name, eyes) {
     this.target = POSES[name];
     this.face.set(eyes ?? this.target.eyes);
+    if (this.target.level) this.waveUntil = 0;
     if (this.target.wave) { this.waveUntil = this.t + 1.9; this.hop = 1; }
   }
 
   poke() { this.hop = 1; }
 
-  visorCenter(out) { return this.visor.localToWorld(out.copy(onHead(0, 0, 0.02))); }
-
   update(t, dt) {
     this.t = t;
-    const p = this.pose, q = this.target, f = 1 - this.facing, L = this.look;
+    const p = this.pose, q = this.target, L = this.look;
     for (const k of ['yaw', 'pitch', 'roll', 'armR', 'armL']) p[k] = damp(p[k], q[k], 4.5, dt);
+    p.reach = damp(p.reach, q.reach ?? 0, 4.5, dt);
+    const f = (this.free = damp(this.free, q.level ? 0 : 1, 4.5, dt));
     this.skull.rotation.set(
-      (p.pitch + L.y * 0.2 + Math.sin(t * 1.1) * 0.018) * f,
-      (p.yaw + L.x * 0.42) * f,
-      (p.roll - L.x * 0.05 + Math.sin(t * 0.8) * 0.015) * f,
+      p.pitch + (L.y * 0.2 + Math.sin(t * 1.1) * 0.018) * f,
+      p.yaw + L.x * 0.42 * f,
+      p.roll + (Math.sin(t * 0.8) * 0.015 - L.x * 0.05) * f,
     );
     this.hop = Math.max(0, this.hop - dt * 1.7);
     const h = Math.sin((1 - this.hop) * Math.PI);
     this.root.position.y = h * 0.28;
     this.body.scale.y = 1 + Math.sin(t * 1.7) * 0.008 - h * 0.02;
-    this.body.rotation.y = (p.yaw * 0.35 + L.x * 0.1) * f;
+    this.body.rotation.y = p.yaw * 0.35 + L.x * 0.1 * f;
     this.body.rotation.z = Math.sin(t * 0.8) * 0.008 * f;
     const wave = t < this.waveUntil ? Math.sin(t * 13) * 0.3 : 0;
     const tap = q.type ? Math.sin(t * 15) * 0.13 : 0, reach = q.type ? -0.5 : 0;
-    this.arms[1].rotation.set(reach, 0, p.armR + wave + tap + Math.sin(t * 1.3) * 0.03);
-    this.arms[0].rotation.set(reach, 0, -p.armL + tap - Math.sin(t * 1.3 + 1) * 0.03);
-    this.glass.clearcoat = GLOSS * f; // no reflections once we are inside the visor
-    this.glass.envMapIntensity = 0.3 * f;
-    this.face.update(t, dt, L);
+    this.arms[1].rotation.set(reach, 0, p.armR + wave + tap + Math.sin(t * 1.3) * 0.03 * f);
+    for (const arm of this.arms) arm.scale.y = 1 + p.reach;
+    this.arms[0].rotation.set(reach, 0, -p.armL + tap - Math.sin(t * 1.3 + 1) * 0.03 * f);
+    this.face.update(t, dt, { x: L.x * f, y: L.y * f });
   }
 }
