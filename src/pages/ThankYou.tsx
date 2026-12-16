@@ -145,6 +145,7 @@ const ThankYou = () => {
     const waChatLink = `https://wa.me/917010340494?text=${encodeURIComponent(prefilledMessage)}`;
     const trackParam = String(stateData.trackId || searchParams.get("track") || "").toLowerCase();
     const courseLower = String(course).toLowerCase();
+    const isAiAgentTrack = trackParam === "ai_agent" || trackParam === "ai-agent" || trackParam === "agent" || courseLower.includes("ai agent");
     const isTeacherTrack = trackParam === "teachers" || courseLower.includes("teacher");
     const isStudentTrack = trackParam === "students" || courseLower.includes("student") || courseLower.includes("career guidance");
     const isWorkingProfTrack = trackParam === "professionals" || courseLower.includes("working professional");
@@ -154,6 +155,7 @@ const ThankYou = () => {
     // 2. Working Professional -> https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N
     // 3. Student -> https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k
     // 4. Teachers -> https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS
+    // 5. AI-Agent Batch-101 -> https://chat.whatsapp.com/G4HL4rpiKCgDvXgNn2gWXx
     const claudeActiveBatch = getActiveClaudeOnlineBatch();
     const WA_COMMUNITY_LINK = stateData.whatsappCommunity
         ? String(stateData.whatsappCommunity)
@@ -161,6 +163,8 @@ const ThankYou = () => {
         ? claudeActiveBatch.whatsappCommunityLink
         : isFilmmaking
         ? getAiFilmmakingSessionInfo().whatsappCommunityLink
+        : isAiAgentTrack
+        ? "https://chat.whatsapp.com/G4HL4rpiKCgDvXgNn2gWXx"
         : isTeacherTrack
         ? "https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS"
         : isStudentTrack
@@ -300,7 +304,7 @@ const ThankYou = () => {
                         <strong>
                             {isClaude
                                 ? "Every Saturday & Sunday (5:30 PM - 8:30 PM IST)"
-                                : (isTeacherTrack || isStudentTrack || isWorkingProfTrack)
+                                : (isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
                                 ? "Upcoming Batch — Date Announced in WhatsApp Community"
                                 : "Every Friday Evening (5:30 PM - 8:30 PM IST)"}
                         </strong><br />
