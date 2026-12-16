@@ -51,8 +51,24 @@ const lathe = (pts, segs = 56) =>
 
 const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
 
+// The tapping gesture: how far the hands are raised at a given second of each
+// round. They lift, come down on the button, bounce to a lighter second tap,
+// then rest on it, still pointing.
+const ROUND = 3.4, TAPS = [0.82, 1.28];
+const inOut = (k) => k * k * (3 - 2 * k), fall = (k) => 1 - k * k, rise = (k) => 1 - (1 - k) ** 2;
+function raised(s) {
+  if (s <= 0 || s >= 1.56) return 0;
+  if (s < 0.5) return inOut(s / 0.5);
+  if (s < 0.6) return 1;
+  if (s < 0.82) return fall((s - 0.6) / 0.22);
+  if (s < 1.06) return 0.5 * rise((s - 0.82) / 0.24);
+  if (s < 1.28) return 0.5 * fall((s - 1.06) / 0.22);
+  return 0.07 * Math.sin(((s - 1.28) / 0.28) * Math.PI); // settles
+}
+
 // Named attitudes, in radians. armR/armL: 0 hangs down, 1.5 is level.
 // reach: how far the arms stretch. level: upright, no swaying or looking around.
+// tap: both hands tap what they point at.
 export const POSES = {
   idle:  { yaw: 0.2,   pitch: 0.02,  roll: -0.1,  armR: 1.5,  armL: 0.3,  eyes: 'happy' },
   read:  { yaw: -0.3,  pitch: 0.16,  roll: 0.06,  armR: 0.5,  armL: 0.5,  eyes: 'scan' },
@@ -61,7 +77,7 @@ export const POSES = {
   done:  { yaw: 0.12,  pitch: -0.04, roll: -0.12, armR: 2.3,  armL: 0.6,  eyes: 'happy', wave: true },
   calm:  { yaw: 0,     pitch: 0.06,  roll: 0,     armR: 0.25, armL: 0.25, eyes: 'soft' },
   glide: { yaw: 0,     pitch: 0,     roll: 0,     armR: 0.35, armL: 0.35, eyes: 'happy', level: true },
-  point: { yaw: 0,     pitch: 0.12,  roll: 0,     armR: 0.85, armL: 0.85, eyes: 'happy', level: true, reach: 0.55 },
+  point: { yaw: 0,     pitch: 0.12,  roll: 0,     armR: 0.85, armL: 0.85, eyes: 'happy', level: true, reach: 0.55, tap: true },
 };
 
 export class Robot {
@@ -72,6 +88,7 @@ export class Robot {
     this.target = POSES.idle;
     this.look = { x: 0, y: 0 };
     this.hop = 0; this.waveUntil = 0; this.free = 1; this.t = 0;
+    this.tapping = 0; this.tapStart = 0; this.onTap = null; // onTap(): the hands touch down
 
     const shell = new THREE.MeshPhysicalMaterial({ color: 0xc3d0dd, roughness: 0.56, clearcoat: 0.14, clearcoatRoughness: 0.45 });
     const trim = new THREE.MeshStandardMaterial({ color: 0x8fb4d6, roughness: 0.6 });
@@ -119,6 +136,7 @@ export class Robot {
     this.target = POSES[name];
     this.face.set(eyes ?? this.target.eyes);
     if (this.target.level) this.waveUntil = 0;
+    if (this.target.tap) this.tapStart = this.t + 0.7; // once the arms are in place
     if (this.target.wave) { this.waveUntil = this.t + 1.9; this.hop = 1; }
   }
 
@@ -130,8 +148,12 @@ export class Robot {
     for (const k of ['yaw', 'pitch', 'roll', 'armR', 'armL']) p[k] = damp(p[k], q[k], 4.5, dt);
     p.reach = damp(p.reach, q.reach ?? 0, 4.5, dt);
     const f = (this.free = damp(this.free, q.level ? 0 : 1, 4.5, dt));
+    this.tapping = damp(this.tapping, q.tap ? 1 : 0, 6, dt);
+    const s = t - this.tapStart, at = s > 0 ? s % ROUND : 0, before = at - dt;
+    const right = raised(at) * this.tapping, left = raised(at - 0.045) * this.tapping; // never quite in step
+    if (q.tap && s > 0 && TAPS.some((x) => before < x && at >= x)) this.onTap?.();
     this.skull.rotation.set(
-      p.pitch + (L.y * 0.2 + Math.sin(t * 1.1) * 0.018) * f,
+      p.pitch - right * 0.07 + (L.y * 0.2 + Math.sin(t * 1.1) * 0.018) * f,
       p.yaw + L.x * 0.42 * f,
       p.roll + (Math.sin(t * 0.8) * 0.015 - L.x * 0.05) * f,
     );
@@ -143,9 +165,10 @@ export class Robot {
     this.body.rotation.z = Math.sin(t * 0.8) * 0.008 * f;
     const wave = t < this.waveUntil ? Math.sin(t * 13) * 0.3 : 0;
     const tap = q.type ? Math.sin(t * 15) * 0.13 : 0, reach = q.type ? -0.5 : 0;
-    this.arms[1].rotation.set(reach, 0, p.armR + wave + tap + Math.sin(t * 1.3) * 0.03 * f);
-    for (const arm of this.arms) arm.scale.y = 1 + p.reach;
-    this.arms[0].rotation.set(reach, 0, -p.armL + tap - Math.sin(t * 1.3 + 1) * 0.03 * f);
+    this.arms[1].rotation.set(reach, 0, p.armR + right * 0.46 + wave + tap + Math.sin(t * 1.3) * 0.03 * f);
+    this.arms[0].rotation.set(reach, 0, -p.armL - left * 0.46 + tap - Math.sin(t * 1.3 + 1) * 0.03 * f);
+    this.arms[1].scale.y = 1 + p.reach - right * 0.14; // drawn in a little when raised
+    this.arms[0].scale.y = 1 + p.reach - left * 0.14;
     this.face.update(t, dt, { x: L.x * f, y: L.y * f });
   }
 }

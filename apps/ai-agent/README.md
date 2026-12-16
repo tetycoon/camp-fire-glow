@@ -14,7 +14,7 @@ Standalone site for the "Build Your First AI Agent" live session.
 - `src/sections/`: each file has `view()` (HTML, rendered at build time) and, if interactive, `mount()` (browser behaviour).
 - `src/components/`: header, footer, buttons, the sliding word, the registration card.
   `laptop.js` is the live screen on the laptop photo and `laptopArt.js` draws its pictures; the prompts are in `src/content.js`.
-  `robotTravel.js` carries the robot straight down the page as it scrolls and lands it on the Register Now button.
+  `robotTravel.js` moves the robot from the hero straight to the Register Now button once the page scrolls, and keeps it there.
 - `functions/api/`: creates and verifies Razorpay payments on the server.
 - `src/robot/`: the 3D robot. `Robot.js` is the model and poses, `face.js` the visor screen, `Stage.js` the camera and lights.
 

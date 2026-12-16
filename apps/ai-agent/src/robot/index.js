@@ -33,10 +33,12 @@ export const robot = {
       get shot() { return live() ? stage.host.shot : null; },
     };
   },
+  onTap: null, // called each time the robot's hands tap the button
   async start() {
     try {
       const { Stage } = await import('./Stage.js');
       stage = new Stage({ still });
+      stage.robot.onTap = () => robot.onTap?.();
       document.documentElement.classList.add('robot-ready');
       activate();
     } catch (error) {

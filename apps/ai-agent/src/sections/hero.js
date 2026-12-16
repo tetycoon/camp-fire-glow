@@ -61,13 +61,14 @@ export function mount(root, robots) {
     }
     if (!still) { say('HELLO'); actor.pose('idle'); }
   }
-  // Once the page scrolls the act ends: the robot travels upright, and at the
-  // end of the page it points at the Register Now button.
+  // Once the page scrolls the act ends: the robot goes to the Register Now
+  // button and points at it.
   const poses = { home: 'idle', travel: 'glide', land: 'point' };
   const refresh = travel.mount({
     root, stage: stageEl, button: q('open'), shot, actor,
     onPhase(phase) { run++; say('HELLO'); actor.pose(poses[phase]); },
   });
+  robots.onTap = () => popup.tapped(root);
   robots.ready.then(() => refresh?.()); // 3D or flat robot: they stand differently
   // "Try it on the robot" buttons further down the page
   document.addEventListener('agent:try', (e) => {

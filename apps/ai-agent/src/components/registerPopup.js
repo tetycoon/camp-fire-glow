@@ -1,11 +1,22 @@
 // Phones only: the registration form waits behind a button fixed
 // to the bottom of the screen and opens as a popup. It is the very same form, not a copy; on wider
 // screens this wrapper has no effect (see the end of hero.css): there the button
-// shows at the end of the page and leads back up to the form.
+// shows once the page scrolls and leads back up to the form.
 import { register } from '../content.js';
 import { icon } from './html.js';
 
-export const button = () => `<button class="btn btn-solid register-open" type="button" aria-haspopup="dialog" aria-controls="register-popup" data-open>${register.open}${icon.arrow}</button>`;
+const taps = ['left', 'right'].map((side) => `<svg class="tap tap-${side}" viewBox="-16 0 32 16" aria-hidden="true" data-tap><path d="M-7.500 4.500L-12 7.500M0 6.500V12M7.500 4.500L12 7.500"/></svg>`).join('');
+
+export const button = () => `<button class="btn btn-solid register-open" type="button" aria-haspopup="dialog" aria-controls="register-popup" data-open>${register.open}${icon.arrow}${taps}</button>`;
+
+// A quick flash of lines on the button where the robot's hands touch it.
+export function tapped(root) {
+  for (const mark of root.querySelectorAll('[data-tap]')) {
+    mark.animate([
+      { opacity: 0, transform: 'scale(0.45)' }, { opacity: 1, transform: 'scale(0.9)', offset: 0.3 }, { opacity: 0, transform: 'scale(1.2)' },
+    ], { duration: 420, easing: 'ease-out' });
+  }
+}
 
 export const wrap = (form) => `
 <div class="register-popup" id="register-popup" tabindex="-1" data-popup>
