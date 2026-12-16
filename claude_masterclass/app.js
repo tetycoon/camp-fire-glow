@@ -15,6 +15,7 @@ function getTrackingParams() {
 }
 
 const APPS_SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwP2rffwhgGYQjJFlfxYU4XHt-jFbUlWtYPAJOZcxIO--yvw2NTlnLvJDHHh4_giLq7/exec";
+const IS_OFFLINE_REGISTRATION_PAUSED = true;
 let selectedPlan = 999;
 let currentMasterclassMode = 'online'; // 'online' | 'offline'
 
@@ -400,6 +401,10 @@ window.addEventListener('scroll', function() {
 
 // Modal Control
 function openPaymentModal(plan = 999) {
+    if (IS_OFFLINE_REGISTRATION_PAUSED && (currentMasterclassMode === 'offline' || plan === 4999)) {
+        alert("In-Person Chennai workshop registrations are currently paused. Please join our 2-Day Live Online MasterClass or check back soon!");
+        return;
+    }
     if (currentMasterclassMode === 'offline') {
         plan = 4999;
     }
@@ -531,36 +536,78 @@ function switchMasterclassMode(mode) {
         if (gridOnline) gridOnline.style.display = 'none';
         if (gridOffline) gridOffline.style.display = 'grid';
         
-        if (document.getElementById('nav-date-text')) document.getElementById('nav-date-text').innerText = 'Coming Soon';
+        if (document.getElementById('nav-date-text')) document.getElementById('nav-date-text').innerText = 'Registration Paused';
         if (document.getElementById('nav-time-text')) document.getElementById('nav-time-text').innerText = '9:00 AM – 5:30 PM IST';
-        if (document.getElementById('nav-reg-btn')) document.getElementById('nav-reg-btn').innerHTML = 'In-Person Coming Soon <i class="fa-solid fa-arrow-right"></i>';
-        if (document.getElementById('nav-reg-btn')) document.getElementById('nav-reg-btn').setAttribute('onclick', 'openPaymentModal(4999)');
+        const navRegBtn = document.getElementById('nav-reg-btn');
+        if (navRegBtn) {
+            if (IS_OFFLINE_REGISTRATION_PAUSED) {
+                navRegBtn.innerHTML = 'Registration Paused';
+                navRegBtn.removeAttribute('onclick');
+                navRegBtn.disabled = true;
+                navRegBtn.style.opacity = '0.6';
+                navRegBtn.style.cursor = 'not-allowed';
+            } else {
+                navRegBtn.innerHTML = 'In-Person Coming Soon <i class="fa-solid fa-arrow-right"></i>';
+                navRegBtn.setAttribute('onclick', 'openPaymentModal(4999)');
+                navRegBtn.disabled = false;
+                navRegBtn.style.opacity = '1';
+                navRegBtn.style.cursor = 'pointer';
+            }
+        }
         
-        if (document.getElementById('hero-badge-text')) document.getElementById('hero-badge-text').innerText = '🏨 IN-PERSON 1-DAY MASTERCLASS — COMING SOON';
+        if (document.getElementById('hero-badge-text')) document.getElementById('hero-badge-text').innerText = IS_OFFLINE_REGISTRATION_PAUSED ? '🏨 IN-PERSON 1-DAY MASTERCLASS — REGISTRATION PAUSED' : '🏨 IN-PERSON 1-DAY MASTERCLASS — COMING SOON';
         if (document.getElementById('hero-title-el')) document.getElementById('hero-title-el').innerHTML = 'Master <span class="text-terracotta">Claude AI</span> & MCP In-Person in Chennai';
         if (document.getElementById('hero-desc-el')) document.getElementById('hero-desc-el').innerText = 'Join Antony Praveen live at Vestin Park Hotel, Egmore, Chennai for an intensive full-day classroom workshop. Includes luxury hotel buffet lunch, high tea & hands-on practical session.';
-        if (document.getElementById('hero-access-text')) document.getElementById('hero-access-text').innerText = 'Direct face-to-face mentorship • Hotel Buffet Lunch & High Tea Included';
-        if (document.getElementById('hero-cta-btn')) document.getElementById('hero-cta-btn').innerHTML = 'In-Person Batch Coming Soon <i class="fa-solid fa-arrow-right"></i>';
-        if (document.getElementById('hero-cta-btn')) document.getElementById('hero-cta-btn').setAttribute('onclick', 'openPaymentModal(4999)');
+        if (document.getElementById('hero-access-text')) document.getElementById('hero-access-text').innerText = IS_OFFLINE_REGISTRATION_PAUSED ? 'In-person registrations are currently paused • Join our 2-Day Live Online batch instead!' : 'Direct face-to-face mentorship • Hotel Buffet Lunch & High Tea Included';
+        const heroCtaBtn = document.getElementById('hero-cta-btn');
+        if (heroCtaBtn) {
+            if (IS_OFFLINE_REGISTRATION_PAUSED) {
+                heroCtaBtn.innerHTML = 'Offline Registration Paused';
+                heroCtaBtn.removeAttribute('onclick');
+                heroCtaBtn.disabled = true;
+                heroCtaBtn.style.opacity = '0.6';
+                heroCtaBtn.style.cursor = 'not-allowed';
+            } else {
+                heroCtaBtn.innerHTML = 'In-Person Batch Coming Soon <i class="fa-solid fa-arrow-right"></i>';
+                heroCtaBtn.setAttribute('onclick', 'openPaymentModal(4999)');
+                heroCtaBtn.disabled = false;
+                heroCtaBtn.style.opacity = '1';
+                heroCtaBtn.style.cursor = 'pointer';
+            }
+        }
         
         if (document.getElementById('session-tag-el')) document.getElementById('session-tag-el').innerText = 'IN-PERSON VENUE DETAILS';
         if (document.getElementById('venue-badge-el')) document.getElementById('venue-badge-el').innerHTML = '<i class="fa-solid fa-hotel"></i> Vestin Park Hotel, Chennai';
-        if (document.getElementById('info-date-text')) document.getElementById('info-date-text').innerText = 'Coming Soon (Dates to be announced)';
+        if (document.getElementById('info-date-text')) document.getElementById('info-date-text').innerText = IS_OFFLINE_REGISTRATION_PAUSED ? 'Registrations Currently Paused (Dates TBA)' : 'Coming Soon (Dates to be announced)';
         if (document.getElementById('info-time-text')) document.getElementById('info-time-text').innerText = '9:00 AM – 5:30 PM IST (Hotel Lunch Included)';
         if (document.getElementById('info-venue-text')) document.getElementById('info-venue-text').innerText = 'Vestin Park Hotel, Egmore, Chennai, Tamil Nadu';
         
-        if (document.getElementById('hero-card-sub-price')) document.getElementById('hero-card-sub-price').innerText = 'In-Person Pass starting at';
-        if (document.getElementById('hero-card-main-price')) document.getElementById('hero-card-main-price').innerText = '₹4,999 INR';
+        if (document.getElementById('hero-card-sub-price')) document.getElementById('hero-card-sub-price').innerText = IS_OFFLINE_REGISTRATION_PAUSED ? 'In-Person Batch Status' : 'In-Person Pass starting at';
+        if (document.getElementById('hero-card-main-price')) document.getElementById('hero-card-main-price').innerText = IS_OFFLINE_REGISTRATION_PAUSED ? 'Registration Paused' : '₹4,999 INR';
 
-        if (document.getElementById('pricing-title-el')) document.getElementById('pricing-title-el').innerText = 'Select your pass for the In-Person Workshop';
-        if (document.getElementById('pricing-desc-el')) document.getElementById('pricing-desc-el').innerText = 'Includes 1-Day Full Day Hands-on Workshop, Hotel Buffet Lunch, High Tea & Snacks at Vestin Park Hotel, Egmore, Chennai.';
+        if (document.getElementById('pricing-title-el')) document.getElementById('pricing-title-el').innerText = IS_OFFLINE_REGISTRATION_PAUSED ? 'In-Person Chennai Registrations Paused' : 'Select your pass for the In-Person Workshop';
+        if (document.getElementById('pricing-desc-el')) document.getElementById('pricing-desc-el').innerText = IS_OFFLINE_REGISTRATION_PAUSED ? 'Offline registrations are temporarily paused. Join our upcoming 2-Day Live Online batch instead!' : 'Includes 1-Day Full Day Hands-on Workshop, Hotel Buffet Lunch, High Tea & Snacks at Vestin Park Hotel, Egmore, Chennai.';
 
-        if (document.getElementById('float-date-title')) document.getElementById('float-date-title').innerText = 'Coming Soon';
+        if (document.getElementById('float-date-title')) document.getElementById('float-date-title').innerText = IS_OFFLINE_REGISTRATION_PAUSED ? 'Paused' : 'Coming Soon';
         if (document.getElementById('float-date-sub')) document.getElementById('float-date-sub').innerText = 'In-Person Chennai';
         if (document.getElementById('float-time-title')) document.getElementById('float-time-title').innerText = '9:00 AM – 5:30 PM';
         if (document.getElementById('float-time-sub')) document.getElementById('float-time-sub').innerText = 'IST';
-        if (document.getElementById('float-cta-btn')) document.getElementById('float-cta-btn').innerHTML = 'In-Person Coming Soon <i class="fa-solid fa-arrow-right"></i>';
-        if (document.getElementById('float-cta-btn')) document.getElementById('float-cta-btn').setAttribute('onclick', 'openPaymentModal(4999)');
+        const floatCtaBtn = document.getElementById('float-cta-btn');
+        if (floatCtaBtn) {
+            if (IS_OFFLINE_REGISTRATION_PAUSED) {
+                floatCtaBtn.innerHTML = 'Join Online Instead <i class="fa-solid fa-arrow-right"></i>';
+                floatCtaBtn.setAttribute('onclick', "openBatchPage('online')");
+                floatCtaBtn.disabled = false;
+                floatCtaBtn.style.opacity = '1';
+                floatCtaBtn.style.cursor = 'pointer';
+            } else {
+                floatCtaBtn.innerHTML = 'In-Person Coming Soon <i class="fa-solid fa-arrow-right"></i>';
+                floatCtaBtn.setAttribute('onclick', 'openPaymentModal(4999)');
+                floatCtaBtn.disabled = false;
+                floatCtaBtn.style.opacity = '1';
+                floatCtaBtn.style.cursor = 'pointer';
+            }
+        }
 
         selectedPlan = 4999;
     } else {
@@ -589,15 +636,27 @@ function switchMasterclassMode(mode) {
         
         if (document.getElementById('nav-date-text')) document.getElementById('nav-date-text').innerText = weekend.shortRange;
         if (document.getElementById('nav-time-text')) document.getElementById('nav-time-text').innerText = '5:30 PM – 8:30 PM IST';
-        if (document.getElementById('nav-reg-btn')) document.getElementById('nav-reg-btn').innerHTML = 'Register Now @ ₹499 <i class="fa-solid fa-arrow-right"></i>';
-        if (document.getElementById('nav-reg-btn')) document.getElementById('nav-reg-btn').setAttribute('onclick', 'openPaymentModal(499)');
+        const navRegBtnOn = document.getElementById('nav-reg-btn');
+        if (navRegBtnOn) {
+            navRegBtnOn.innerHTML = 'Register Now @ ₹499 <i class="fa-solid fa-arrow-right"></i>';
+            navRegBtnOn.setAttribute('onclick', 'openPaymentModal(499)');
+            navRegBtnOn.disabled = false;
+            navRegBtnOn.style.opacity = '1';
+            navRegBtnOn.style.cursor = 'pointer';
+        }
         
         if (document.getElementById('hero-badge-text')) document.getElementById('hero-badge-text').innerText = '2-DAY LIVE WORKSHOP';
         if (document.getElementById('hero-title-el')) document.getElementById('hero-title-el').innerHTML = 'Master <span class="text-terracotta">Claude AI</span>, MCPs & Code Automation in 2 Days';
         if (document.getElementById('hero-desc-el')) document.getElementById('hero-desc-el').innerText = 'Learn how to build custom Model Context Protocols (MCP), prompt like an expert, construct responsive websites, and automate complex workflows with Anthropic\'s Claude 3.5.';
         if (document.getElementById('hero-access-text')) document.getElementById('hero-access-text').innerText = 'Live interactive instruction across both days • Practical exercises & code demos';
-        if (document.getElementById('hero-cta-btn')) document.getElementById('hero-cta-btn').innerHTML = 'Register Now @ ₹499 <i class="fa-solid fa-arrow-right"></i>';
-        if (document.getElementById('hero-cta-btn')) document.getElementById('hero-cta-btn').setAttribute('onclick', 'openPaymentModal(999)');
+        const heroCtaBtnOn = document.getElementById('hero-cta-btn');
+        if (heroCtaBtnOn) {
+            heroCtaBtnOn.innerHTML = 'Register Now @ ₹499 <i class="fa-solid fa-arrow-right"></i>';
+            heroCtaBtnOn.setAttribute('onclick', 'openPaymentModal(999)');
+            heroCtaBtnOn.disabled = false;
+            heroCtaBtnOn.style.opacity = '1';
+            heroCtaBtnOn.style.cursor = 'pointer';
+        }
         
         if (document.getElementById('session-tag-el')) document.getElementById('session-tag-el').innerText = 'SESSION DETAILS';
         if (document.getElementById('venue-badge-el')) document.getElementById('venue-badge-el').innerHTML = '<i class="fa-solid fa-video"></i> Live Online';
@@ -769,6 +828,12 @@ function toggleFaq(buttonElement) {
 // Form Submission & Razorpay Checkout
 async function handleFormSubmit(e) {
     e.preventDefault();
+
+    if (IS_OFFLINE_REGISTRATION_PAUSED && (currentMasterclassMode === 'offline' || selectedPlan === 4999)) {
+        alert('In-Person Chennai workshop registrations are currently paused. Please join our 2-Day Live Online MasterClass!');
+        closePaymentModal();
+        return;
+    }
 
     const name = sanitizeText(document.getElementById('cust-name').value, 100);
     const email = document.getElementById('cust-email').value.trim().toLowerCase();

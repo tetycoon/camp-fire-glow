@@ -48,8 +48,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="/claude_masterclass/style.css?v=20261212_v8">
-    <link rel="stylesheet" href="/claude_masterclass/animations.css?v=20261212_v8">
+    <link rel="stylesheet" href="/claude_masterclass/style.css?v=20261216_v9">
+    <link rel="stylesheet" href="/claude_masterclass/animations.css?v=20261216_v9">
     
     <style>
         /* CRITICAL INLINE LOGO & HEADER GUARD - Prevents blowout regardless of external CSS load state */
@@ -623,28 +623,28 @@
                     </button>
                 </div>
 
-                <!-- CARD 2: OFFLINE CHENNAI -->
-                <div class="portal-card" onclick="openBatchPage('offline')" style="background: #FFFFFF; border: 2px solid #E6E2D9; border-radius: 20px; padding: 24px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.06); position: relative; display: flex; flex-direction: column; justify-content: space-between;">
+                <!-- CARD 2: OFFLINE CHENNAI (REGISTRATION PAUSED) -->
+                <div class="portal-card" style="background: #FAF8F5; border: 2px solid #E6E2D9; border-radius: 20px; padding: 24px; opacity: 0.82; transition: all 0.3s ease; box-shadow: 0 6px 20px rgba(0,0,0,0.04); position: relative; display: flex; flex-direction: column; justify-content: space-between;">
                     <div>
-                        <div style="width: 100%; height: 180px; overflow: hidden; border-radius: 12px; margin-bottom: 16px; border: 1px solid #E6E2D9;">
-                            <img src="/claude_masterclass/images/offline.webp" alt="Claude AI In-Person Workshop Chennai" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;" class="portal-card-img">
+                        <div style="width: 100%; height: 180px; overflow: hidden; border-radius: 12px; margin-bottom: 16px; border: 1px solid #E6E2D9; position: relative;">
+                            <img src="/claude_masterclass/images/offline.webp" alt="Claude AI In-Person Workshop Chennai" style="width: 100%; height: 100%; object-fit: cover; filter: grayscale(35%);" class="portal-card-img">
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                            <span style="background: #6E6B65; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 50px; text-transform: uppercase;"><span class="pulse-dot" style="background:#fff;"></span>🏨 IN-PERSON CHENNAI — COMING SOON</span>
-                            <span style="color: #6E6B65; font-size: 16px; font-weight: 800;">Coming Soon</span>
+                            <span style="background: #6E6B65; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 50px; text-transform: uppercase;">⏸️ IN-PERSON CHENNAI — PAUSED</span>
+                            <span style="color: #6E6B65; font-size: 15px; font-weight: 800;">Paused</span>
                         </div>
                         <h2 style="color: #1F1E1C; font-size: 20px; font-weight: 800; margin-bottom: 10px; line-height: 1.3;">1-Day Classroom Workshop @ Vestin Park Hotel</h2>
-                        <p style="color: #524F4A; font-size: 13px; margin-bottom: 18px; line-height: 1.5;">Full-day hands-on classroom workshop in Egmore, Chennai. Includes luxury hotel buffet lunch, morning & evening high tea.</p>
+                        <p style="color: #524F4A; font-size: 13px; margin-bottom: 18px; line-height: 1.5;">Full-day hands-on classroom workshop in Egmore, Chennai. Registrations for the offline batch are temporarily paused.</p>
                         
                         <ul style="list-style: none; padding: 0; margin: 0 0 20px 0; font-size: 13px; color: #2C2A29; display: flex; flex-direction: column; gap: 10px;">
-                            <li style="display: flex; align-items: center; gap: 10px;"><i class="fa-regular fa-calendar text-terracotta"></i> <strong>Next Batch: Coming Soon (Dates TBA)</strong></li>
+                            <li style="display: flex; align-items: center; gap: 10px;"><i class="fa-regular fa-calendar text-terracotta"></i> <strong>Registrations Currently Paused (Dates TBA)</strong></li>
                             <li style="display: flex; align-items: center; gap: 10px;"><i class="fa-regular fa-clock text-terracotta"></i> 9:00 AM – 5:30 PM IST (Full Day)</li>
                             <li style="display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-utensils text-terracotta"></i> <strong>Hotel Buffet Lunch & High Tea Included</strong></li>
                         </ul>
                     </div>
 
-                    <button type="button" onclick="event.stopPropagation(); openBatchPage('offline');" class="btn btn-primary btn-block" style="padding: 14px; font-size: 14px; border-radius: 12px; font-weight: 800; background-color: #1F1E1C; border-color: #1F1E1C; color: #FFFFFF; cursor: pointer;">
-                        Explore Classroom Workshop (Coming Soon) <i class="fa-solid fa-arrow-right" style="margin-left: 6px;"></i>
+                    <button type="button" disabled style="width: 100%; padding: 14px; font-size: 14px; border-radius: 12px; font-weight: 800; background-color: #9A968E; border: 1px solid #9A968E; color: #FFFFFF; cursor: not-allowed; opacity: 0.85;">
+                        ⏸️ Offline Registration Paused
                     </button>
                 </div>
 
@@ -988,25 +988,28 @@
             <!-- OFFLINE IN-PERSON PRICING GRID -->
             <div class="pricing-grid" id="pricing-grid-offline" style="display: none; grid-template-columns: 1fr; max-width: 520px; margin: 0 auto;">
                 
-                <!-- In-Person Pass ₹4,999 -->
+                <!-- In-Person Pass ₹4,999 (PAUSED) -->
                 <div class="pricing-card card-recommended">
-                    <span class="badge-recommended" style="background-color: #D85A30;">NEXT BATCH COMING SOON</span>
+                    <span class="badge-recommended" style="background-color: #6E6B65;">REGISTRATION PAUSED</span>
                     <span class="card-type text-terracotta">IN-PERSON CHENNAI MASTERCLASS</span>
                     <div class="price-row">
-                        <strong class="price-val">Coming Soon</strong>
+                        <strong class="price-val">Paused</strong>
                     </div>
-                    <p class="card-sub">Full-day in-person hands-on workshop at Vestin Park Hotel, Egmore, Chennai.</p>
+                    <p class="card-sub">In-person Chennai registrations are temporarily paused. Join our upcoming 2-Day Live Online batch instead!</p>
 
                     <ul class="feature-list">
-                        <li class="font-bold"><i class="fa-solid fa-calendar text-terracotta"></i> Next In-Person Batch: Coming Soon (Dates TBA)</li>
+                        <li class="font-bold"><i class="fa-solid fa-calendar text-terracotta"></i> In-Person Batch: Registrations Paused (Dates TBA)</li>
                         <li class="highlight-item"><i class="fa-solid fa-utensils text-terracotta"></i> Luxury Hotel Buffet Lunch Included</li>
                         <li class="highlight-item"><i class="fa-solid fa-mug-hot text-terracotta"></i> Morning & Evening High Tea & Refreshments</li>
                         <li><i class="fa-solid fa-check text-terracotta"></i> Hands on Practical Session</li>
                         <li><i class="fa-solid fa-laptop text-terracotta"></i> Bring your own Laptop with internet connection (No -WiFi connections)</li>
                     </ul>
 
-                    <button class="btn btn-primary btn-block" disabled style="opacity: 0.6; cursor: not-allowed;">
-                        In-Person Batch Coming Soon
+                    <button class="btn btn-primary btn-block" disabled style="opacity: 0.6; cursor: not-allowed; background-color: #6E6B65; border-color: #6E6B65;">
+                        ⏸️ Offline Registration Currently Paused
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-block" onclick="openBatchPage('online')" style="margin-top: 10px;">
+                        Join 2-Day Live Online Batch Instead <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
 
@@ -1356,6 +1359,6 @@
         </div>
     </div>
 
-    <script src="/claude_masterclass/app.js?v=20261212_v8"></script>
+    <script src="/claude_masterclass/app.js?v=20261216_v9"></script>
 </body>
 </html>
