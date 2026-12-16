@@ -21,6 +21,7 @@ declare global {
 }
 
 const APPS_SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwP2rffwhgGYQjJFlfxYU4XHt-jFbUlWtYPAJOZcxIO--yvw2NTlnLvJDHHh4_giLq7/exec";
+const IS_OFFLINE_REGISTRATION_PAUSED = true;
 
 const ALL_COUNTRIES = [
   { name: "Afghanistan", code: "+93", flag: "🇦🇫" },
@@ -411,6 +412,10 @@ const ClaudeMasterclassPage: React.FC = () => {
   };
 
   const handleOpenModal = (plan: number = 999) => {
+    if (IS_OFFLINE_REGISTRATION_PAUSED && (masterclassMode === 'offline' || plan === 4999)) {
+      alert('In-Person Chennai workshop registrations are currently paused. Please join our 2-Day Live Online MasterClass or check back soon!');
+      return;
+    }
     setSelectedPlan(plan);
     setPromoCodeInput('CLAUDE');
     setAppliedPromo('CLAUDE');
@@ -486,6 +491,11 @@ const ClaudeMasterclassPage: React.FC = () => {
 
   const handleProceedPayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (IS_OFFLINE_REGISTRATION_PAUSED && (masterclassMode === 'offline' || selectedPlan === 4999)) {
+      alert('In-Person Chennai workshop registrations are currently paused. Please join our 2-Day Live Online MasterClass!');
+      setIsModalOpen(false);
+      return;
+    }
     setGstError('');
     const cleanPhone = formData.phone.replace(/\D/g, '');
     
@@ -729,36 +739,32 @@ const ClaudeMasterclassPage: React.FC = () => {
               </button>
             </div>
             
-            {/* OFFLINE IN-PERSON CARD */}
+            {/* OFFLINE IN-PERSON CARD (REGISTRATION PAUSED) */}
             <div 
-              onClick={() => handleSelectBatch('offline')}
-              className="bg-white border border-[#E6E2D9] rounded-2xl p-6 cursor-pointer hover:border-[#1F1E1C] hover:shadow-lg transition-all flex flex-col justify-between group"
+              className="bg-[#FAF8F5] border border-[#E6E2D9] rounded-2xl p-6 opacity-80 transition-all flex flex-col justify-between"
             >
               <div>
                 <div className="w-full h-44 overflow-hidden rounded-xl mb-4 border border-[#E6E2D9]">
-                  <img src={offlineWebp} alt="Claude AI In-Person Workshop Chennai" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <img src={offlineWebp} alt="Claude AI In-Person Workshop Chennai" className="w-full h-full object-cover grayscale-[35%]" />
                 </div>
                 <div className="flex justify-between items-center mb-3">
-                  <span className="bg-[#6E6B65] text-white text-[11px] font-extrabold px-3 py-1 rounded-full uppercase">🏢 IN-PERSON WORKSHOP — COMING SOON</span>
-                  <span className="text-[#6E6B65] text-sm font-extrabold">Coming Soon</span>
+                  <span className="bg-[#6E6B65] text-white text-[11px] font-extrabold px-3 py-1 rounded-full uppercase">⏸️ IN-PERSON CHENNAI — PAUSED</span>
+                  <span className="text-[#6E6B65] text-sm font-extrabold">Paused</span>
                 </div>
                 <h2 className="text-[#1F1E1C] text-xl font-bold mb-2">1-Day Classroom Workshop</h2>
-                <p className="text-[#524F4A] text-xs mb-4 leading-relaxed">Exclusive full-day in-person practical lab in Chennai. Direct 1-on-1 guidance, live terminal builds, lunch, and networking.</p>
+                <p className="text-[#524F4A] text-xs mb-4 leading-relaxed">Exclusive full-day in-person practical lab in Chennai. Registrations for the offline batch are temporarily paused.</p>
                 <ul className="space-y-2.5 text-xs text-[#2C2A29] mb-6">
-                  <li className="flex items-center gap-2.5"><Calendar className="w-4 h-4 text-[#D85A30]" /> <strong>Next Batch: Coming Soon (Dates TBA)</strong></li>
+                  <li className="flex items-center gap-2.5"><Calendar className="w-4 h-4 text-[#D85A30]" /> <strong>Registrations Currently Paused (Dates TBA)</strong></li>
                   <li className="flex items-center gap-2.5"><Clock className="w-4 h-4 text-[#6E6B65]" /> 9:00 AM – 5:30 PM IST (Full Day)</li>
                   <li className="flex items-center gap-2.5"><UserCheck className="w-4 h-4 text-[#6E6B65]" /> Vestin Park Hotel, Egmore, Chennai</li>
                 </ul>
               </div>
               <button 
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleSelectBatch('offline');
-                }}
-                className="w-full bg-[#1F1E1C] hover:bg-black text-white font-extrabold py-3.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                disabled
+                className="w-full bg-[#9A968E] text-white font-extrabold py-3.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 opacity-85 cursor-not-allowed"
               >
-                Explore Classroom Workshop (Coming Soon) <ArrowRight className="w-4 h-4" />
+                ⏸️ Offline Registration Paused
               </button>
             </div>
           </div>
@@ -792,10 +798,15 @@ const ClaudeMasterclassPage: React.FC = () => {
               <span>{masterclassMode === 'offline' ? 'Full Day' : '5:30 PM – 8:30 PM IST'}</span>
             </div>
             <button 
+              disabled={IS_OFFLINE_REGISTRATION_PAUSED && masterclassMode === 'offline'}
               onClick={() => handleOpenModal(masterclassMode === 'offline' ? 4999 : 999)}
-              className="bg-[#D85A30] hover:bg-[#C04E27] text-white font-semibold px-4 py-2 rounded-xl text-xs transition-all shadow-sm flex items-center gap-1.5"
+              className={`font-semibold px-4 py-2 rounded-xl text-xs transition-all shadow-sm flex items-center gap-1.5 ${
+                IS_OFFLINE_REGISTRATION_PAUSED && masterclassMode === 'offline'
+                  ? 'bg-[#6E6B65] text-white opacity-65 cursor-not-allowed'
+                  : 'bg-[#D85A30] hover:bg-[#C04E27] text-white'
+              }`}
             >
-              {masterclassMode === 'offline' ? 'Coming Soon' : 'Register @ ₹499'} <ArrowRight className="w-3.5 h-3.5" />
+              {masterclassMode === 'offline' ? (IS_OFFLINE_REGISTRATION_PAUSED ? 'Registration Paused' : 'Coming Soon') : 'Register @ ₹499'} {!(IS_OFFLINE_REGISTRATION_PAUSED && masterclassMode === 'offline') && <ArrowRight className="w-3.5 h-3.5" />}
             </button>
           </div>
         </div>
@@ -841,12 +852,22 @@ const ClaudeMasterclassPage: React.FC = () => {
 
             {/* Hero CTA & Secondary Action */}
             <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <button 
-                onClick={() => handleOpenModal(masterclassMode === 'offline' ? 4999 : 999)}
-                className="bg-[#D85A30] hover:bg-[#C04E27] text-white font-bold py-3.5 px-7 rounded-xl text-base transition-all shadow-md flex items-center justify-center gap-2"
-              >
-                {masterclassMode === 'offline' ? 'In-Person Batch Coming Soon' : 'Register Now @ ₹499'} <ArrowRight className="w-4 h-4" />
-              </button>
+              {IS_OFFLINE_REGISTRATION_PAUSED && masterclassMode === 'offline' ? (
+                <button
+                  type="button"
+                  onClick={() => handleSelectBatch('online')}
+                  className="bg-[#D85A30] hover:bg-[#C04E27] text-white font-bold py-3.5 px-7 rounded-xl text-base transition-all shadow-md flex items-center justify-center gap-2"
+                >
+                  Offline Paused — Join Live Online @ ₹499 <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <button 
+                  onClick={() => handleOpenModal(masterclassMode === 'offline' ? 4999 : 999)}
+                  className="bg-[#D85A30] hover:bg-[#C04E27] text-white font-bold py-3.5 px-7 rounded-xl text-base transition-all shadow-md flex items-center justify-center gap-2"
+                >
+                  {masterclassMode === 'offline' ? 'In-Person Batch Coming Soon' : 'Register Now @ ₹499'} <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
               <button 
                 type="button"
                 onClick={() => {
@@ -1227,12 +1248,30 @@ const ClaudeMasterclassPage: React.FC = () => {
                 </ul>
               </div>
 
-              <button 
-                onClick={() => handleOpenModal(4999)}
-                className="w-full bg-[#1F1E1C] hover:bg-black text-white font-bold py-3.5 px-5 rounded-xl transition-all text-xs shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                In-Person Batch Coming Soon <ArrowRight className="w-4 h-4" />
-              </button>
+              {IS_OFFLINE_REGISTRATION_PAUSED ? (
+                <div className="space-y-2.5">
+                  <button 
+                    disabled
+                    className="w-full bg-[#6E6B65] text-white font-bold py-3.5 px-5 rounded-xl text-xs shadow-sm flex items-center justify-center gap-1.5 opacity-65 cursor-not-allowed"
+                  >
+                    ⏸️ Offline Registration Currently Paused
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectBatch('online')}
+                    className="w-full bg-[#D85A30] hover:bg-[#C04E27] text-white font-bold py-3 px-5 rounded-xl transition-all text-xs shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    Join 2-Day Live Online Batch Instead <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <button 
+                  onClick={() => handleOpenModal(4999)}
+                  className="w-full bg-[#1F1E1C] hover:bg-black text-white font-bold py-3.5 px-5 rounded-xl transition-all text-xs shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  In-Person Batch Coming Soon <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </div>
         ) : (
@@ -1457,10 +1496,10 @@ const ClaudeMasterclassPage: React.FC = () => {
 
         {/* Column 3: CTA Button */}
         <button 
-          onClick={() => handleOpenModal(masterclassMode === 'offline' ? 4999 : 999)}
+          onClick={() => (IS_OFFLINE_REGISTRATION_PAUSED && masterclassMode === 'offline') ? handleSelectBatch('online') : handleOpenModal(masterclassMode === 'offline' ? 4999 : 999)}
           className="bg-[#D85A30] hover:bg-[#C04E27] text-white font-bold px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs shadow-sm flex items-center gap-1.5 shrink-0 transition-all cursor-pointer"
         >
-          <span>{masterclassMode === 'offline' ? 'Coming Soon' : 'Register Now'}</span>
+          <span>{masterclassMode === 'offline' ? (IS_OFFLINE_REGISTRATION_PAUSED ? 'Join Online Instead' : 'Coming Soon') : 'Register Now'}</span>
           {masterclassMode !== 'offline' && <span className="hidden md:inline text-[11px] font-normal opacity-90">@ ₹499</span>}
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
