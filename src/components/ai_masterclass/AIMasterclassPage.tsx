@@ -489,7 +489,7 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
                             >
                                 Every role uses AI differently. Pick your option above to open your
                                 dedicated{" "}
-                                <strong className="text-slate-900">3-hour live online session</strong>{" "}
+                                <strong className="text-slate-900">Live Online Session</strong>{" "}
                                 — 100% practical and code-free.
                             </p>
                         </div>
