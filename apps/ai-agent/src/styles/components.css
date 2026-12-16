@@ -51,11 +51,12 @@
 .robot-flat .flat-robot { display: block; }
 
 /* Footer */
-.footer { background: var(--white); border-top: 1px solid var(--line); padding-block: 40px; font-size: 15px; }
+.footer { background: var(--blue-2); border-top: 1px solid var(--line); padding-block: 40px; font-size: 15px; }
 .footer .wrap { display: grid; gap: 24px 48px; align-items: center; }
-.footer-mark img { width: 190px; }
+.footer-mark img { width: 190px; filter: brightness(0) invert(1); } /* white on the blue */
 .footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
-.footer nav a { color: var(--ink); padding: 11px 0; text-decoration: none; }
+.footer nav a { color: var(--white); padding: 11px 0; text-decoration: none; }
 .footer nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.footer p { max-width: 44ch; color: var(--ink-2); }
+.footer p { max-width: 44ch; color: var(--sky-2); }
+.footer :focus-visible { outline-color: var(--white); }
 @media (min-width: 1100px) { .footer .wrap { grid-template-columns: auto 1fr auto; } .footer nav { justify-content: center; } }

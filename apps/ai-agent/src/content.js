@@ -11,13 +11,8 @@ export const nav = {
 };
 
 export const hero = {
-  title: 'Build Your Own AI Agent Using AI Tools.',
+  title: 'Build Your Own AI Agent.',
   subtitle: 'Learn practical AI Agent building using ChatGPT, Claude, DeepSeek and Gemini.',
-  highlights: [
-    { icon: 'mail', label: 'Email Automation' },
-    { icon: 'chat', label: 'WhatsApp Automation' },
-    { icon: 'spark', label: 'AI Marketing Agent' },
-  ],
   picture: { src: './chat-ai.jpg', width: 626, height: 418, alt: 'Hands typing on a laptop while an AI assistant creates pictures and designs on its screen' },
   // What the assistant does on the laptop in the photo. art: a drawing in laptopArt.js, or none for the website.
   studio: {

@@ -1,5 +1,4 @@
 import { hero } from '../content.js';
-import { each } from '../components/html.js';
 import { bigWord } from '../components/bigWord.js';
 import { flatRobot } from '../components/flatRobot.js';
 import * as register from '../components/register.js';
@@ -7,14 +6,6 @@ import * as popup from '../components/registerPopup.js';
 import * as travel from '../components/robotTravel.js';
 import * as laptop from '../components/laptop.js';
 import { clamp, onProgress, ramp, still } from '../lib/motion.js';
-
-// Same 24px outline style as the shared icons.
-const glyph = (d) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const glyphs = {
-  mail: glyph('M3.5 6h17v12.5h-17zM4 6.5l8 6.5 8-6.5'),
-  chat: glyph('M4 20l1.3-4.2A8 8 0 1 1 8.4 19zM9 10.5h6M9 13.5h4'),
-  spark: glyph('M12 3.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z'),
-};
 
 export const view = () => `
 <section class="hero" id="top" aria-label="Introduction">
@@ -25,7 +16,6 @@ export const view = () => `
     <div class="hero-copy" data-fade>
       <h1>${hero.title}</h1>
       <p class="hero-sub">${hero.subtitle}</p>
-      <ul class="highlights">${each(hero.highlights, (x) => `<li>${glyphs[x.icon]}${x.label}</li>`)}</ul>
     </div>
 
     ${popup.button()}
@@ -56,7 +46,7 @@ export function mount(root, robots) {
   const actor = robots.addHost(stageEl, { pose: 'idle', shot });
   register.mount(q('register'));
   popup.mount(root);
-  travel.mount({ stage: stageEl, button: q('open'), away: document.getElementById('parts'), shot, actor });
+  travel.mount({ stage: stageEl, button: q('open'), away: document.getElementById('parts'), shot, actor, leave: rest });
   const photo = laptop.mount(q('picture'));
   // Where the hero is not pinned, the photo makes its entrance as it scrolls into view.
   new IntersectionObserver(([e]) => { if (e.isIntersecting && !wide.matches) photo.enter(); }, { threshold: 0.35 }).observe(q('picture'));
@@ -72,6 +62,8 @@ export function mount(root, robots) {
     }
     if (!still) { say('HELLO'); actor.pose('idle'); }
   }
+  // Ends the act: the robot keeps its original pose while it travels.
+  function rest() { run++; say('HELLO'); actor.pose('idle'); }
   // "Try it on the robot" buttons further down the page
   document.addEventListener('agent:try', (e) => {
     root.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });

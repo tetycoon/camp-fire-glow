@@ -1,4 +1,4 @@
-// Phones only: scrolling carries the hero's robot down to the Register Now
+// Phones only: scrolling carries the hero's robot straight down to the Register Now
 // button fixed at the bottom of the screen. It lands on top, stays there, and
 // flies home when the page is scrolled back up. "The five parts" section has
 // the robot on its own stage, so meanwhile it ducks behind the button. It
@@ -8,16 +8,14 @@ import { ramp, still } from '../lib/motion.js';
 const phone = '(max-width: 719px)';
 
 // shot(width, height): how the robot is framed inside its stage, as in hero.js.
-// away: the section that borrows the robot.
-export async function mount({ stage, button, away, shot, actor }) {
+// away: the section that borrows the robot. leave(): called as each trip down begins.
+export async function mount({ stage, button, away, shot, actor, leave }) {
   if (still) return;
   const query = matchMedia(phone);
   // Wider screens never download the animation library.
   if (!query.matches) await new Promise((done) => query.addEventListener('change', done, { once: true }));
-  const [{ gsap }, { ScrollTrigger }, { MotionPathPlugin }] = await Promise.all([
-    import('gsap'), import('gsap/ScrollTrigger'), import('gsap/MotionPathPlugin'),
-  ]);
-  gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+  const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
+  gsap.registerPlugin(ScrollTrigger);
 
   // Stage and button are both fixed, so offsetTop is their place on the screen,
   // and it ignores transforms: it holds wherever the robot is right now.
@@ -25,7 +23,6 @@ export async function mount({ stage, button, away, shot, actor }) {
     const { offsetWidth: w, offsetHeight: h } = stage, s = shot(w, h), feet = h * (s.y + s.h / 2);
     return {
       down: button.offsetTop - stage.offsetTop - feet,
-      side: Math.max(0, (w - h * s.h) / 2 - 6), // as far right as the whole robot fits
       duck: ((innerHeight - button.offsetTop + feet + 8) / h) * 100, // from the button to below the screen
     };
   };
@@ -35,27 +32,20 @@ export async function mount({ stage, button, away, shot, actor }) {
     const page = document.documentElement;
     page.classList.add('robot-travels'); // fixes the stage to the screen, see hero.css
 
+    let travelling = false;
     const trip = gsap.timeline({
       defaults: { ease: 'none' },
       onUpdate() {
         const p = this.progress();
+        if (p > 0 && !travelling) leave();
+        travelling = p > 0;
         actor.shadow(1 - ramp(p, 0.04, 0.22)); // no floor beneath it once it has left the hero
         stage.style.pointerEvents = p ? 'none' : ''; // never in the way of a tap on the page
       },
       scrollTrigger: { start: 0, end: () => Math.max(280, innerHeight * 0.42), scrub: 0.5, invalidateOnRefresh: true },
     })
-      .to(stage, {
-        duration: 1, ease: 'sine.inOut',
-        motionPath: {
-          curviness: 1.2,
-          path: () => {
-            const { down, side } = route();
-            return [{ x: 0, y: 0 }, { x: side, y: down * 0.45 }, { x: 0, y: down }];
-          },
-        },
-      }, 0)
-      // Leans into the curve, then straightens up for the landing.
-      .to(stage, { keyframes: { rotation: [0, 9, 0, -6, 0] }, duration: 1 }, 0);
+      // Straight down and upright: only y ever changes.
+      .fromTo(stage, { y: 0 }, { y: () => route().down, duration: 1, ease: 'sine.inOut' }, 0);
 
     // yPercent adds to the trip's own y, so the two never fight.
     const duck = ScrollTrigger.create({
