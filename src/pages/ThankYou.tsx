@@ -309,7 +309,11 @@ const ThankYou = () => {
                                 : "Every Friday Evening (5:30 PM - 8:30 PM IST)"}
                         </strong><br />
                         <span className="text-emerald-700 font-semibold block mt-1">
-                            {isClaude ? "👉 Join our official WhatsApp group below to receive your confirmed session date & Live Zoom link!" : "Meeting link and session updates will be shared inside the community group."}
+                            {isClaude
+                                ? "👉 Join our official WhatsApp group below to receive your confirmed session date & Live Zoom link!"
+                                : (isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
+                                ? "Please join the WhatsApp community — we will update the session date and timing in that group."
+                                : "Meeting link and session updates will be shared inside the community group."}
                         </span>
                     </p>
                     <a
