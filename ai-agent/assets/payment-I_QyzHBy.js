@@ -172,9 +172,36 @@ export async function verify(paymentResponse) {
     course: meta.courseName,
   });
 
+  const paidAmount = Number(verifyData.amount) || meta.amount;
+  const paymentId = paymentResponse.razorpay_payment_id;
+  const orderId = paymentResponse.razorpay_order_id;
+
+  if (verifyData.invoiceToken) {
+    try {
+      sessionStorage.setItem(`inv_tok_${paymentId}`, verifyData.invoiceToken);
+    } catch (_) {}
+    try {
+      localStorage.setItem(`inv_tok_${paymentId}`, verifyData.invoiceToken);
+    } catch (_) {}
+  }
+
+  const thankYouUrl =
+    `/thank-you?paymentId=${encodeURIComponent(paymentId)}` +
+    `&orderId=${encodeURIComponent(orderId)}` +
+    `&track=ai_agent` +
+    `&course=${encodeURIComponent(meta.courseName)}` +
+    `&amount=${encodeURIComponent(paidAmount)}` +
+    `&name=${encodeURIComponent(meta.name)}` +
+    `&email=${encodeURIComponent(meta.email)}` +
+    `&phone=${encodeURIComponent(meta.mobile ? `+91${meta.mobile}` : "")}`;
+
+  setTimeout(() => {
+    window.location.href = thankYouUrl;
+  }, 600);
+
   return {
     plan_name: meta.planName,
-    amount: Number(verifyData.amount) || meta.amount,
-    payment_id: paymentResponse.razorpay_payment_id,
+    amount: paidAmount,
+    payment_id: paymentId,
   };
 }
