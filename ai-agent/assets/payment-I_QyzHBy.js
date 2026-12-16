@@ -1,6 +1,7 @@
 const APPS_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec";
 const RAZORPAY_CHECKOUT_JS = "https://checkout.razorpay.com/v1/checkout.js";
+const RAZORPAY_PUBLIC_KEY = "rzp_live_T2CbVONQc6qrqj";
 const LEGAL_NAME = "Tech Tycoon Digital Solution LLP";
 
 const PLANS = {
@@ -99,7 +100,7 @@ export async function pay({ plan, name, mobile, email }) {
     seats: 1,
   });
 
-  if (!orderData.orderId || !orderData.keyId) {
+  if (!orderData.orderId) {
     throw new Error("Missing Razorpay order details");
   }
 
@@ -107,7 +108,7 @@ export async function pay({ plan, name, mobile, email }) {
 
   return new Promise((resolve) => {
     const rzp = new window.Razorpay({
-      key: orderData.keyId,
+      key: orderData.keyId || RAZORPAY_PUBLIC_KEY,
       order_id: orderData.orderId,
       amount: planCfg.amount * 100,
       currency: "INR",
