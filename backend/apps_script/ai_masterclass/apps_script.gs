@@ -6,12 +6,14 @@
  *   2. "ai_working_professional" <- /working-professionals & AI for Working Professionals
  *   3. "ai_student"              <- /ai-student & AI for Students
  *   4. "ai_teacher"              <- /ai_teacher & AI for Teachers
+ *   5. "ai_agent"                <- /ai-agent & Build Your First AI Agent
  */
 
 const SHEET_NAME_REG = "ai-business";
 const SHEET_NAME_AI_STUDENT = "ai_student";
 const SHEET_NAME_AI_WORKING_PROF = "ai_working_professional";
 const SHEET_NAME_AI_TEACHER = "ai_teacher";
+const SHEET_NAME_AI_AGENT = "ai_agent";
 const SHEET_NAME_LOGS = "Logs";
 const SHEET_NAME_LANDING_LEADS = "Landing_Leads";
 const REG_SHEET_DEFAULT_HEADERS = [
@@ -372,6 +374,9 @@ function doGet(e) {
     } else if (requestedTab === SHEET_NAME_AI_STUDENT) {
       const sSheet = ss.getSheetByName(SHEET_NAME_AI_STUDENT);
       targetSheets = sSheet ? [sSheet] : [];
+    } else if (requestedTab === SHEET_NAME_AI_AGENT) {
+      const aSheet = ss.getSheetByName(SHEET_NAME_AI_AGENT);
+      targetSheets = aSheet ? [aSheet] : [];
     } else if (requestedTab === SHEET_NAME_REG || requestedTab === "Sheet1") {
       const bSheet = getPrimaryBusinessSheet(ss);
       targetSheets = bSheet ? [bSheet] : [];
@@ -699,7 +704,77 @@ function getOrCreateAiWorkingProfSheet(ss) {
   return sheet;
 }
 
+function isAiAgentRegistration(data, paymentEntity) {
+  const notes = (paymentEntity && paymentEntity.notes) || (data && data.notes) || {};
+  const sheetTab = String((data && data.sheetTab) || "").trim().toLowerCase();
+  if (sheetTab === "ai_agent" || sheetTab === "ai-agent") {
+    return true;
+  }
+
+  const trackId = String(
+    (data && (data.trackId || data.track_id || data.category)) ||
+    notes.trackId || notes.track_id || ""
+  ).trim().toLowerCase();
+
+  if (
+    trackId === "ai_agent" ||
+    trackId === "ai-agent" ||
+    trackId === "agent"
+  ) {
+    return true;
+  }
+
+  const pageUrl = String(
+    (data && (data.pageUrl || data.page_url || data.source)) ||
+    notes.page_url || notes.pageUrl || ""
+  ).trim().toLowerCase();
+  const pagePath = pageUrl.split("?")[0].split("#")[0];
+  if (pagePath.indexOf("/ai-agent") !== -1 || pagePath.indexOf("/ai_agent") !== -1) {
+    return true;
+  }
+
+  const combined = [
+    data && data.userType,
+    data && data.track,
+    data && data.course,
+    data && data.batch,
+    notes.track,
+    notes.course,
+    notes.batch,
+    paymentEntity && paymentEntity.description
+  ].join(" | ").toLowerCase();
+
+  if (
+    combined.indexOf("build your first ai agent") !== -1 ||
+    combined.indexOf("ai_agent") !== -1 ||
+    combined.indexOf("ai-agent") !== -1
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+function getOrCreateAiAgentSheet(ss) {
+  if (!ss) return null;
+  let sheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_AGENT) : null;
+  if (!sheet && typeof ss.insertSheet === "function") {
+    sheet = ss.insertSheet(SHEET_NAME_AI_AGENT);
+  }
+  if (sheet && typeof sheet.getLastRow === "function" && sheet.getLastRow() === 0 && typeof sheet.appendRow === "function") {
+    sheet.appendRow(REG_SHEET_DEFAULT_HEADERS);
+    if (typeof sheet.setFrozenRows === "function") {
+      sheet.setFrozenRows(1);
+    }
+  }
+  return sheet;
+}
+
 function getRegistrationTargetSheet(ss, data, paymentEntity) {
+  if (isAiAgentRegistration(data, paymentEntity)) {
+    const agentSheet = getOrCreateAiAgentSheet(ss);
+    if (agentSheet) return agentSheet;
+  }
   if (isAiTeacherRegistration(data, paymentEntity)) {
     const teacherSheet = getOrCreateAiTeacherSheet(ss);
     if (teacherSheet) return teacherSheet;
@@ -721,15 +796,18 @@ function getAllRegistrationSheets(ss, preferTab) {
   const studentSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_STUDENT) : null;
   const teacherSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_TEACHER) : null;
   const wpSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_WORKING_PROF) : null;
+  const agentSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_AGENT) : null;
   let ordered;
   if (preferTab === true || preferTab === SHEET_NAME_AI_TEACHER) {
-    ordered = [teacherSheet, studentSheet, wpSheet, mainSheet];
+    ordered = [teacherSheet, studentSheet, wpSheet, agentSheet, mainSheet];
   } else if (preferTab === SHEET_NAME_AI_STUDENT) {
-    ordered = [studentSheet, teacherSheet, wpSheet, mainSheet];
+    ordered = [studentSheet, teacherSheet, wpSheet, agentSheet, mainSheet];
   } else if (preferTab === SHEET_NAME_AI_WORKING_PROF) {
-    ordered = [wpSheet, studentSheet, teacherSheet, mainSheet];
+    ordered = [wpSheet, studentSheet, teacherSheet, agentSheet, mainSheet];
+  } else if (preferTab === SHEET_NAME_AI_AGENT) {
+    ordered = [agentSheet, mainSheet, studentSheet, wpSheet, teacherSheet];
   } else {
-    ordered = [mainSheet, studentSheet, wpSheet, teacherSheet];
+    ordered = [mainSheet, studentSheet, wpSheet, teacherSheet, agentSheet];
   }
   const result = [];
   const seenNames = {};
@@ -1574,6 +1652,15 @@ function resolveAiMasterclassTrackInfo(selectedTrack, sessionDate, sessionTime) 
   const lower = raw.toLowerCase();
   const dateLower = String(sessionDate || "").toLowerCase();
 
+  if (lower.indexOf("ai agent") !== -1 || lower.indexOf("ai_agent") !== -1 || lower.indexOf("build your first ai agent") !== -1) {
+    return {
+      trackName: "Build Your First AI Agent",
+      isFixedFriday: false,
+      whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_BUSINESS,
+      scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in WhatsApp Community",
+      subjectTag: "Build Your First AI Agent (Live Hands-on Workshop)"
+    };
+  }
   if (lower.indexOf("teacher") !== -1 || lower.indexOf("professor") !== -1) {
     return {
       trackName: "AI for Teachers",
@@ -2097,7 +2184,7 @@ function createRazorpayOrder(data) {
       notes: {
         product_key: "ai_masterclass",
         track: trackInfo.trackName,
-        track_id: data.trackId || (isAiTeacherRegistration(data, null) ? "teachers" : (isAiStudentRegistration(data, null) ? "students" : (isAiWorkingProfessionalRegistration(data, null) ? "professionals" : "business"))),
+        track_id: data.trackId || (isAiAgentRegistration(data, null) ? "ai_agent" : (isAiTeacherRegistration(data, null) ? "teachers" : (isAiStudentRegistration(data, null) ? "students" : (isAiWorkingProfessionalRegistration(data, null) ? "professionals" : "business")))),
         page_url: String(data.pageUrl || "").substring(0, 250),
         course: courseName,
         has_pdf_material: isPdfMaterial ? "YES" : "NO",
@@ -2463,11 +2550,13 @@ function processVerifiedMasterclassPayment(orderId, paymentId, isInternational, 
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     assertSpreadsheetIsolation(ss);
-    const preferTab = isAiTeacherRegistration(extraData, null)
-      ? SHEET_NAME_AI_TEACHER
-      : (isAiStudentRegistration(extraData, null)
-        ? SHEET_NAME_AI_STUDENT
-        : (isAiWorkingProfessionalRegistration(extraData, null) ? SHEET_NAME_AI_WORKING_PROF : false));
+    const preferTab = isAiAgentRegistration(extraData, null)
+      ? SHEET_NAME_AI_AGENT
+      : (isAiTeacherRegistration(extraData, null)
+        ? SHEET_NAME_AI_TEACHER
+        : (isAiStudentRegistration(extraData, null)
+          ? SHEET_NAME_AI_STUDENT
+          : (isAiWorkingProfessionalRegistration(extraData, null) ? SHEET_NAME_AI_WORKING_PROF : false)));
     const candidateSheets = getAllRegistrationSheets(ss, preferTab);
 
     let sheet = null;
@@ -2565,10 +2654,11 @@ function processVerifiedMasterclassPayment(orderId, paymentId, isInternational, 
     const isTeacherTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_TEACHER;
     const isStudentTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_STUDENT;
     const isWorkingProfTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_WORKING_PROF;
+    const isAgentTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_AGENT;
     const selectedTrack = String(
       row[4] ||
       (extraData && (extraData.userType || extraData.course)) ||
-      (isTeacherTab ? "AI for Teachers" : (isStudentTab ? "AI for Students (Career Guidance with AI)" : (isWorkingProfTab ? "AI for Working Professionals" : "AI for Business")))
+      (isAgentTab ? "Build Your First AI Agent" : (isTeacherTab ? "AI for Teachers" : (isStudentTab ? "AI for Students (Career Guidance with AI)" : (isWorkingProfTab ? "AI for Working Professionals" : "AI for Business"))))
     ).replace(/^'/, "").trim();
 
     // Partial Failure Recovery: Check if invoice was already created in FunnelsDone / PDF in a previous attempt
@@ -3103,7 +3193,7 @@ function checkAndSendReminders() {
       const phone = row[3] ? row[3].toString().replace(/\D/g, '') : ""; 
       if (!phone) continue;
       const name = row[1];
-      const trackHint = row[4] || (sName === SHEET_NAME_AI_TEACHER ? "AI for Teachers" : (sName === SHEET_NAME_AI_STUDENT ? "AI for Students" : (sName === SHEET_NAME_AI_WORKING_PROF ? "AI for Working Professionals" : "AI for Business")));
+      const trackHint = row[4] || (sName === SHEET_NAME_AI_AGENT ? "Build Your First AI Agent" : (sName === SHEET_NAME_AI_TEACHER ? "AI for Teachers" : (sName === SHEET_NAME_AI_STUDENT ? "AI for Students" : (sName === SHEET_NAME_AI_WORKING_PROF ? "AI for Working Professionals" : "AI for Business"))));
       const trackInfo = resolveAiMasterclassTrackInfo(trackHint, row[layout.sessionDate], row[layout.sessionTime]);
       
       try {
