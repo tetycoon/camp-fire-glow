@@ -1,1 +1,173 @@
-var e={brand:`Tech Tycoon`,legalName:`Tech Tycoon Digital Solution LLP`,paymentApi:`/api`,title:`Build Your First AI Agent | Tech Tycoon`,description:`A practical live hands-on session using ChatGPT, Claude, DeepSeek and Gemini. Build one Marketing Assistant Agent that drafts email follow-ups and WhatsApp replies, with a human approval step.`},t=`https://checkout.razorpay.com/v1/checkout.js`;async function n(t,n){let r=await fetch(`${e.paymentApi}/${t}`,{method:`POST`,headers:{"Content-Type":`application/json`},body:JSON.stringify(n),signal:AbortSignal.timeout(25e3)}),i=await r.json();if(!r.ok)throw Object.assign(Error(i.error),{errors:i.errors});return i}var r,i=()=>r??=new Promise((e,n)=>{let i=document.createElement(`script`);i.src=t,i.onload=e,i.onerror=()=>{r=void 0,i.remove(),n(Error(`Razorpay did not load`))},document.head.append(i)});async function a({plan:t,...r}){let a=await n(`create-order`,{plan:t,...r});return await i(),new Promise(t=>{new window.Razorpay({key:a.key_id,order_id:a.order_id,amount:a.amount,currency:a.currency,name:e.legalName,description:a.plan_name,prefill:{name:r.name,email:r.email,contact:`+91${r.mobile}`},theme:{color:`#1976d2`},handler:t,modal:{confirm_close:!0,ondismiss:()=>t(null)}}).open()})}var o=e=>n(`verify-payment`,e);export{a as pay,o as verify};
+const APPS_SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec";
+const RAZORPAY_CHECKOUT_JS = "https://checkout.razorpay.com/v1/checkout.js";
+const LEGAL_NAME = "Tech Tycoon Digital Solution LLP";
+
+const PLANS = {
+  live: {
+    amount: 99,
+    planName: "Live Hands-on Class",
+    hasPdfMaterial: "NO",
+  },
+  resources: {
+    amount: 499,
+    planName: "Live Class + Resources",
+    hasPdfMaterial: "YES",
+  },
+};
+
+let razorpayScriptPromise;
+let lastOrderMeta = null;
+
+function loadRazorpay() {
+  if (typeof window !== "undefined" && window.Razorpay) {
+    return Promise.resolve();
+  }
+  if (!razorpayScriptPromise) {
+    razorpayScriptPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = RAZORPAY_CHECKOUT_JS;
+      script.onload = resolve;
+      script.onerror = () => {
+        razorpayScriptPromise = undefined;
+        script.remove();
+        reject(new Error("Razorpay checkout failed to load"));
+      };
+      document.head.append(script);
+    });
+  }
+  return razorpayScriptPromise;
+}
+
+async function postToAppsScript(payload) {
+  const response = await fetch(APPS_SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(25000),
+  });
+  const data = await response.json();
+  if (!response.ok || !data || !data.success) {
+    throw new Error((data && data.error) || "Payment request failed");
+  }
+  return data;
+}
+
+export async function pay({ plan, name, mobile, email }) {
+  const planCfg = PLANS[plan] || PLANS.live;
+  const cleanMobile = String(mobile || "").replace(/\D/g, "").slice(-10);
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanName = String(name || "").trim();
+  const courseName =
+    planCfg.hasPdfMaterial === "YES"
+      ? "Build Your First AI Agent + Resources"
+      : "Build Your First AI Agent";
+
+  lastOrderMeta = {
+    name: cleanName,
+    email: cleanEmail,
+    mobile: cleanMobile,
+    amount: planCfg.amount,
+    planName: planCfg.planName,
+    hasPdfMaterial: planCfg.hasPdfMaterial,
+    courseName,
+  };
+
+  const orderData = await postToAppsScript({
+    trackId: "ai_agent",
+    sheetTab: "ai_agent",
+    pageUrl: typeof window !== "undefined" ? window.location.href : "https://course.techtycoon.in/ai-agent/",
+    userType: "Build Your First AI Agent",
+    course: courseName,
+    batch:
+      `Build Your First AI Agent (Live Online)` +
+      (planCfg.hasPdfMaterial === "YES" ? " + Resources (₹499)" : ""),
+    name: cleanName,
+    email: cleanEmail,
+    phone: `+91${cleanMobile}`,
+    countryCode: "+91",
+    isInternational: false,
+    language: "English",
+    preferredSlot: "Upcoming Batch",
+    sessionDate: "To Be Announced",
+    sessionTime: "To Be Announced",
+    hasPdfMaterial: planCfg.hasPdfMaterial,
+    baseAmount: planCfg.amount,
+    gstAmount: 0,
+    noGst: true,
+    amount: planCfg.amount,
+    seats: 1,
+  });
+
+  if (!orderData.orderId || !orderData.keyId) {
+    throw new Error("Missing Razorpay order details");
+  }
+
+  await loadRazorpay();
+
+  return new Promise((resolve) => {
+    const rzp = new window.Razorpay({
+      key: orderData.keyId,
+      order_id: orderData.orderId,
+      amount: planCfg.amount * 100,
+      currency: "INR",
+      name: LEGAL_NAME,
+      description: planCfg.planName,
+      prefill: {
+        name: cleanName,
+        email: cleanEmail,
+        contact: `+91${cleanMobile}`,
+      },
+      theme: { color: "#1976d2" },
+      handler: (res) => resolve(res),
+      modal: {
+        confirm_close: true,
+        ondismiss: () => resolve(null),
+      },
+    });
+    rzp.open();
+  });
+}
+
+export async function verify(paymentResponse) {
+  const meta = lastOrderMeta || {
+    name: "",
+    email: "",
+    mobile: "",
+    amount: 99,
+    planName: "Live Hands-on Class",
+    hasPdfMaterial: "NO",
+    courseName: "Build Your First AI Agent",
+  };
+
+  const verifyData = await postToAppsScript({
+    paymentSuccess: true,
+    razorpay_order_id: paymentResponse.razorpay_order_id,
+    razorpay_payment_id: paymentResponse.razorpay_payment_id,
+    razorpay_signature: paymentResponse.razorpay_signature,
+    trackId: "ai_agent",
+    sheetTab: "ai_agent",
+    pageUrl: typeof window !== "undefined" ? window.location.href : "https://course.techtycoon.in/ai-agent/",
+    isInternational: false,
+    email: meta.email,
+    name: meta.name,
+    phone: meta.mobile ? `+91${meta.mobile}` : "",
+    language: "English",
+    userType: "Build Your First AI Agent",
+    preferredSlot: "Upcoming Batch",
+    sessionDate: "To Be Announced",
+    sessionTime: "To Be Announced",
+    baseAmount: meta.amount,
+    gstAmount: 0,
+    noGst: true,
+    amount: meta.amount,
+    hasPdfMaterial: meta.hasPdfMaterial,
+    course: meta.courseName,
+  });
+
+  return {
+    plan_name: meta.planName,
+    amount: Number(verifyData.amount) || meta.amount,
+    payment_id: paymentResponse.razorpay_payment_id,
+  };
+}
