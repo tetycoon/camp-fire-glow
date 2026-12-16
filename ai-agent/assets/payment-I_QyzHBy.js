@@ -110,6 +110,23 @@ export async function pay({ plan, name, mobile, email }) {
     throw new Error("Missing Razorpay order details");
   }
 
+  if (typeof window !== "undefined" && typeof window.fbq === "function") {
+    try {
+      window.fbq(
+        "trackSingle",
+        "1077721348415196",
+        "Lead",
+        {
+          content_name: "Build Your First AI Agent",
+          content_category: "AI Session",
+          value: effectiveAmount,
+          currency: "INR",
+        },
+        { eventID: orderData.leadId || orderData.orderId }
+      );
+    } catch (_) {}
+  }
+
   await loadRazorpay();
 
   return new Promise((resolve) => {
