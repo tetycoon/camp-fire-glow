@@ -34,7 +34,7 @@ export interface Course {
   link: string;
   /**
    * True for standalone pages served from /public (claude_masterclass, advanced_masterclass,
-   * working-professionals, ai-powered-career-development, ai-training-for-teachers). These must be opened with a full
+   * working-professionals, ai-training-for-teachers). These must be opened with a full
    * page load so the browser gets the static page instead of a client-side SPA route.
    */
   isStatic: boolean;
@@ -156,6 +156,25 @@ export const courses: Course[] = [
     ],
   },
   {
+    id: "ai-agent",
+    title: "AI Agent: Live Hands-On Workshop",
+    category: "online",
+    tag: "New",
+    intro: "Build your own AI agent in a practical live session using ChatGPT, Claude, DeepSeek and Gemini — a marketing assistant that drafts replies and waits for your approval.",
+    fees: "From ₹99",
+    feeNote: "₹499 option adds recording, prompts & learning materials",
+    duration: "1 Live Session",
+    format: "Online Live",
+    image: "/ai-agent/chat-ai.jpg",
+    link: "/ai-agent/",
+    isStatic: true,
+    highlights: [
+      "How an AI agent understands, plans and acts",
+      "Build one Marketing Assistant Agent live",
+      "Email follow-ups & WhatsApp replies with human approval",
+    ],
+  },
+  {
     id: "working-professionals",
     title: "AI Skills for Working Professionals",
     category: "online",
@@ -175,22 +194,22 @@ export const courses: Course[] = [
     ],
   },
   {
-    id: "ai-career-development",
-    title: "AI-Powered Career Development",
+    id: "ai-student",
+    title: "AI for Students: Career Guidance with AI",
     category: "online",
     tag: "Students & Freshers",
-    intro: "A 2-day live session for students, fresh graduates and job seekers: practical AI tools, resume and portfolio building with AI, and modern digital skills.",
+    intro: "For school and college students, freshers and job seekers: use AI as your career mentor and study coach to find career paths, build your resume and practise interviews.",
     fees: "From ₹99",
-    feeNote: "₹299 option includes the learning document",
-    duration: "2 Days",
+    feeNote: "₹499 option adds session PDF & AI toolkit",
+    duration: "3 Hours",
     format: "Online Live",
-    image: "/ai-powered-career-development/assets/hero.jpg",
-    link: "/ai-powered-career-development/",
-    isStatic: true,
+    image: "/images/summer_camp.jpg",
+    link: "/ai-student/",
+    isStatic: false,
     highlights: [
-      "AI fundamentals & popular AI tools",
-      "Resume and portfolio creation using AI",
-      "Beginner friendly — finish a project of your own",
+      "AI career roadmap & 90-day action plan",
+      "ATS resume, LinkedIn & mock interviews",
+      "Smart study planner · Tamil & English",
     ],
   },
   {
