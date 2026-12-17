@@ -1,5 +1,6 @@
 // Razorpay Checkout via Google Apps Script (creates order, verifies signature & logs to ai_agent sheet tab).
 import { site } from '../site.config.js';
+import { findPlan, plans } from '../registration.js';
 
 const CHECKOUT = 'https://checkout.razorpay.com/v1/checkout.js';
 const TEST_EMAILS = [
@@ -38,16 +39,22 @@ async function postToAppsScript(payload) {
 
 // Resolves with Razorpay's response, or null if the person closes the window.
 export async function pay({ plan, name, mobile, email, occupation }) {
+  const selectedPlan = findPlan(plan) || plans[0];
+  const hasPdfMaterial = selectedPlan.id === 'resources' ? 'YES' : 'NO';
   const cleanMobile = String(mobile || '').replace(/\D/g, '').slice(-10);
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanName = String(name || '').trim();
   const cleanOccupation = String(occupation || '').trim();
   const isTestEmail = TEST_EMAILS.includes(cleanEmail);
-  const effectiveAmount = isTestEmail ? 1 : 99;
-  const planName = 'AI Agents LIVE Masterclass';
+  const effectiveAmount = isTestEmail ? 1 : selectedPlan.price;
+  const planName = selectedPlan.name;
+  const courseName =
+    hasPdfMaterial === 'YES'
+      ? 'Build Your First AI Agent + PDF Material'
+      : 'Build Your First AI Agent';
   const userTypeLabel = cleanOccupation
-    ? `${cleanOccupation} — Build Your First AI Agent`
-    : 'Build Your First AI Agent';
+    ? `${cleanOccupation} — ${courseName}`
+    : courseName;
 
   lastOrderMeta = {
     name: cleanName,
@@ -57,6 +64,8 @@ export async function pay({ plan, name, mobile, email, occupation }) {
     userType: userTypeLabel,
     amount: effectiveAmount,
     planName,
+    hasPdfMaterial,
+    courseName,
   };
 
   const order = await postToAppsScript({
@@ -65,8 +74,11 @@ export async function pay({ plan, name, mobile, email, occupation }) {
     pageUrl: typeof window !== 'undefined' ? window.location.href : site.canonicalUrl,
     userType: userTypeLabel,
     profession: cleanOccupation,
-    course: 'Build Your First AI Agent',
-    batch: 'AI Agents LIVE Masterclass (Online)',
+    course: courseName,
+    batch:
+      hasPdfMaterial === 'YES'
+        ? 'AI Agents LIVE Masterclass (Online) + PDF Material (₹499)'
+        : 'AI Agents LIVE Masterclass (Online)',
     name: cleanName,
     email: cleanEmail,
     phone: `+91${cleanMobile}`,
@@ -76,7 +88,7 @@ export async function pay({ plan, name, mobile, email, occupation }) {
     preferredSlot: 'Upcoming Batch',
     sessionDate: 'To Be Announced',
     sessionTime: 'To Be Announced',
-    hasPdfMaterial: 'NO',
+    hasPdfMaterial,
     baseAmount: effectiveAmount,
     gstAmount: 0,
     noGst: true,
@@ -139,8 +151,8 @@ export async function verify(paymentResponse) {
     gstAmount: 0,
     noGst: true,
     amount: meta.amount,
-    hasPdfMaterial: 'NO',
-    course: 'Build Your First AI Agent',
+    hasPdfMaterial: meta.hasPdfMaterial || 'NO',
+    course: meta.courseName || 'Build Your First AI Agent',
   });
 
   const paidAmount = Number(verifyData.amount) || meta.amount;
@@ -160,11 +172,7 @@ export async function verify(paymentResponse) {
     `/thank-you?paymentId=${encodeURIComponent(paymentId)}` +
     `&orderId=${encodeURIComponent(orderId)}` +
     `&track=ai_agent` +
-    `&course=${encodeURIComponent('Build Your First AI Agent')}` +
-    `&amount=${encodeURIComponent(paidAmount)}` +
-    `&name=${encodeURIComponent(meta.name)}` +
-    `&email=${encodeURIComponent(meta.email)}` +
-    `&phone=${encodeURIComponent(meta.mobile ? `+91${meta.mobile}` : '')}`;
+    `&course=${encodeURIComponent(meta.courseName || 'Build Your First AI Agent')}`;
 
   setTimeout(() => {
     window.location.href = thankYouUrl;

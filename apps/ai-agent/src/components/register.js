@@ -36,11 +36,15 @@ export const view = () => {
       <h2 id="register-title">${register.title}</h2>
       <span class="reg-live-pill"><i></i>LIVE ONLINE</span>
     </div>
-    <input type="hidden" name="plan" value="${plans[0].id}" />
-    <div class="plan-single" aria-label="${register.planLegend}">
-      <span class="plan-text"><b data-plan-name>${plans[0].name}</b><small>${plans[0].includes}</small></span>
-      <strong data-plan-price>₹${plans[0].price}</strong>
-    </div>
+    <fieldset class="plans" data-lock>
+      <legend class="sr">${register.planLegend}</legend>
+      ${each(plans, (p, i) => `
+      <label class="plan">
+        <input type="radio" name="plan" value="${p.id}"${i === 0 ? ' checked' : ''} />
+        <span class="plan-text"><b>${p.name}</b><small>${p.includes}</small></span>
+        <strong>₹${p.price}</strong>
+      </label>`)}
+    </fieldset>
     <fieldset class="fields" data-lock>
       <legend class="sr">${register.fieldsLegend}</legend>
       ${field(nameField)}
@@ -73,9 +77,10 @@ export function mount(root) {
   const read = () => Object.fromEntries(new FormData(form));
 
   const showPlan = () => {
-    const plan = findPlan(form.elements.plan.value);
-    q('plan-name').textContent = plan.name;
-    q('plan-price').textContent = `₹${plan.price}`;
+    const plan = findPlan(form.elements.plan.value) || plans[0];
+    if (!busy && !unconfirmed) {
+      label.textContent = `REGISTER NOW - ₹${plan.price}`;
+    }
   };
   const say = (text, bad = false) => { note.textContent = text; note.classList.toggle('is-bad', bad); };
   const showError = (name, text = '') => {

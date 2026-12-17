@@ -2,6 +2,7 @@
 // price shown is always the price charged. No DOM or server APIs in here.
 export const plans = [
   { id: 'live', price: 99, name: 'AI Agents LIVE Masterclass', includes: '3-Hour Online LIVE Session • Date To Be Announced' },
+  { id: 'resources', price: 499, name: 'Live + PDF Material of Session', includes: '3-Hour LIVE Session + PDF Material & Prompts' },
 ];
 export const findPlan = (id) => plans.find((p) => p.id === id);
 
