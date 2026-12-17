@@ -20,8 +20,8 @@
 .footer-logo { display: block; width: 200px; height: auto; mix-blend-mode: multiply; }
 .register { position: relative; padding: 22px; border-radius: 20px; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px); border: 1px solid rgba(25, 118, 210, 0.18); box-shadow: 0 24px 60px -18px rgba(23, 43, 77, 0.22); overflow: hidden; }
 .register::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #1976d2, #00bcd4, #1976d2); }
-.reg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.register h2 { font-size: 1.42rem; letter-spacing: -0.035em; }
+.reg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; }
+.register h2 { font-size: clamp(1.18rem, 4.6vw, 1.42rem); letter-spacing: -0.035em; }
 .reg-live-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #e8f5e9; color: #1b5e20; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; }
 .reg-live-pill i { width: 7px; height: 7px; border-radius: 50%; background: #2e7d32; animation: reg-pulse 1.6s infinite; }
 @keyframes reg-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.25); } }
@@ -111,7 +111,26 @@
   .hero h1 { font-size: clamp(2.4rem, 5.4vw, 3.4rem); }
   .register { grid-column: 2; grid-row: 1 / 3; align-self: start; margin-top: 12px; }
 }
-@media (max-width: 430px) { .register { padding: 18px 16px; } }
+@media (max-width: 719px) {
+  .hero-pin { gap: 16px; padding: 66px var(--gutter) 28px; }
+  .hero-stage, .hero-word { height: 170px; }
+  .hero-highlights { gap: 6px; margin-top: 12px; }
+  .hero-highlights li { padding: 5px 9px; font-size: 11.5px; }
+}
+@media (max-width: 479px) {
+  .hero-actions { flex-direction: column; }
+  .hero-actions .btn { width: 100%; }
+}
+@media (max-width: 430px) {
+  .register { padding: 16px 14px; border-radius: 16px; }
+  .plan { padding: 8px 10px; gap: 8px; }
+  .plan b { font-size: 13.5px; }
+  .plan small { font-size: 11px; }
+  .plan strong { font-size: 1.15rem; }
+  .fields { gap: 8px; margin-top: 10px; }
+  .field label { font-size: 13px; }
+  .field input, .field select { height: 42px; }
+}
 
 /* Permanent bottom CTA bar (hidden in hero, shown once user scrolls down) */
 .sticky-cta-bar {
@@ -159,13 +178,13 @@
 
   .js .register-popup { display: none; }
   .js .register-popup.is-open {
-    position: fixed; z-index: 70; inset: 0; height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
+    position: fixed; z-index: 70; inset: 0; height: 100dvh; max-height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
     padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     background: #172b4dad; outline: 0; animation: popup-in 0.25s ease-out;
   }
-  .js .is-open .register-close { display: grid; place-items: center; flex: none; align-self: flex-end; width: 44px; height: 44px; border-radius: 50%; background: var(--white); color: var(--ink); }
+  .js .is-open .register-close { display: grid; place-items: center; flex: none; align-self: flex-end; width: 44px; height: 44px; border-radius: 50%; background: var(--white); color: var(--ink); box-shadow: 0 6px 18px rgba(23, 43, 77, 0.28); }
   .js .is-open .register-close:active { background: var(--sky-2); }
-  .js .is-open .register { flex: 0 1 auto; width: 100%; max-width: 480px; align-self: center; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 24px 60px -20px #172b4d99; animation: popup-up 0.4s var(--ease); }
+  .js .is-open .register { flex: 0 1 auto; width: 100%; max-width: 480px; max-height: calc(100dvh - 82px); align-self: center; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; box-shadow: 0 24px 60px -20px #172b4d99; animation: popup-up 0.4s var(--ease); }
   .register-is-open, .register-is-open body { overflow: hidden; }
 }
 /* The robot goes to the Register Now button: robotTravel.js moves it out of the hero
