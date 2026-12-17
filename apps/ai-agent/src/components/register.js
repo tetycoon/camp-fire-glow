@@ -24,21 +24,33 @@ const field = ({ name, label, type, placeholder, ...attrs }) => {
   </div>`;
 };
 
-export const view = () => `
+export const view = () => {
+  const nameField = register.fields.find((f) => f.name === 'name');
+  const mobileField = register.fields.find((f) => f.name === 'mobile');
+  const emailField = register.fields.find((f) => f.name === 'email');
+  const occField = register.fields.find((f) => f.name === 'occupation');
+  return `
 <div class="register" id="register" data-fade data-register>
   <form method="post" data-register-form aria-labelledby="register-title">
-    <h2 id="register-title">${register.title}</h2>
+    <div class="reg-head">
+      <h2 id="register-title">${register.title}</h2>
+      <span class="reg-live-pill"><i></i>LIVE ONLINE</span>
+    </div>
     <input type="hidden" name="plan" value="${plans[0].id}" />
     <div class="plan-single" aria-label="${register.planLegend}">
-      <span class="plan-text"><b>${plans[0].name}</b><small>${plans[0].includes}</small></span>
-      <strong>₹${plans[0].price}</strong>
+      <span class="plan-text"><b data-plan-name>${plans[0].name}</b><small>${plans[0].includes}</small></span>
+      <strong data-plan-price>₹${plans[0].price}</strong>
     </div>
     <fieldset class="fields" data-lock>
       <legend class="sr">${register.fieldsLegend}</legend>
-      ${each(register.fields, field)}
+      ${field(nameField)}
+      <div class="fields-pair">
+        ${field(mobileField)}
+        ${field(occField)}
+      </div>
+      ${field(emailField)}
     </fieldset>
-    <p class="total" aria-live="polite"><span data-plan-name>${plans[0].name}</span><strong data-plan-price>₹${plans[0].price}</strong></p>
-    <button class="btn btn-solid" type="submit" data-pay><span>${register.submit}</span>${icon.arrow}</button>
+    <button class="btn btn-solid reg-submit" type="submit" data-pay><span>${register.submit}</span>${icon.arrow}</button>
     <p class="register-note" role="status" data-note>${register.note}</p>
   </form>
   <div class="registered" tabindex="-1" data-registered hidden>
@@ -49,6 +61,7 @@ export const view = () => `
     <small data-registered-id></small>
   </div>
 </div>`;
+};
 
 export function mount(root) {
   const q = (s) => root.querySelector(`[data-${s}]`);

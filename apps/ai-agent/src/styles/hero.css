@@ -15,8 +15,22 @@
 .btn-outline:hover { background: var(--sky); }
 
 /* Registration card */
-.register { padding: 22px; border-radius: 18px; background: var(--white); box-shadow: var(--card); }
-.register h2 { font-size: 1.55rem; letter-spacing: -0.035em; }
+.brand-logo { display: block; height: 30px; width: auto; }
+@media (min-width: 720px) { .brand-logo { height: 36px; } }
+.footer-logo { display: block; height: 42px; width: auto; }
+.register { position: relative; padding: 22px; border-radius: 20px; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px); border: 1px solid rgba(25, 118, 210, 0.18); box-shadow: 0 24px 60px -18px rgba(23, 43, 77, 0.22); overflow: hidden; }
+.register::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #1976d2, #00bcd4, #1976d2); }
+.reg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.register h2 { font-size: 1.42rem; letter-spacing: -0.035em; }
+.reg-live-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #e8f5e9; color: #1b5e20; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; }
+.reg-live-pill i { width: 7px; height: 7px; border-radius: 50%; background: #2e7d32; animation: reg-pulse 1.6s infinite; }
+@keyframes reg-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.25); } }
+.fields-pair { display: grid; gap: 0 12px; }
+@media (min-width: 420px) { .fields-pair { grid-template-columns: 1fr 1fr; } }
+.reg-submit { position: relative; overflow: hidden; background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%); box-shadow: 0 12px 24px -10px rgba(25, 118, 210, 0.65); }
+.reg-submit::after { content: ''; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent); transform: translateX(-140%) skewX(-20deg); pointer-events: none; }
+.reg-submit:hover::after { animation: reg-shine 0.75s ease forwards; }
+@keyframes reg-shine { to { transform: translateX(260%) skewX(-20deg); } }
 .plan-single { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--sky); box-shadow: inset 0 0 0 2px var(--blue); }
 .plan-single b { display: block; color: var(--ink); font-size: 15.5px; font-weight: 600; line-height: 1.25; }
 .plan-single small { display: block; margin-top: 2px; color: var(--ink-2); font-size: 12.5px; line-height: 1.3; }

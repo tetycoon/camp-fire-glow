@@ -8,7 +8,7 @@ export const view = () => `
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header" data-header>
   <nav class="nav-side" aria-label="Sections">${links(nav.left)}</nav>
-  <a class="brand" href="#top" aria-label="${site.brand}, back to top"><img src="./icon.webp" width="30" height="30" alt="" /><span>${site.brand}</span></a>
+  <a class="brand" href="#top" aria-label="${site.legalName}, back to top"><img class="brand-logo" src="./techtycoon-logo.png" alt="${site.legalName}" /></a>
   <nav class="nav-side nav-end" aria-label="Actions">${links(nav.right)}</nav>
   <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu" data-menu-button>Menu</button>
 </header>
