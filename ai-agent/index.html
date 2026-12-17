@@ -48,8 +48,8 @@
       }
     </script>
     <script>document.documentElement.classList.add('js')</script>
-    <script type="module" crossorigin src="./assets/index-Bu6U5Bd6.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-hRb_iM7U.css">
+    <script type="module" crossorigin src="./assets/index-CpmKuh3y.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-cLp7M94l.css">
   </head>
   <body>
     
@@ -263,6 +263,29 @@
       <h2 id="agent-title">How an AI Agent works</h2>
       <p>An agent can take part in a larger workflow.</p>
     </div>
+
+    <div class="agent-sim" data-sim data-reveal>
+      <div class="agent-sim-top">
+        <span class="agent-sim-badge">Interactive Demo</span>
+        <div class="agent-sim-chips" role="group" aria-label="Sample AI Agent tasks">
+          <button type="button" class="sim-chip is-active" data-sim-preset="whatsapp">WhatsApp Lead Reply</button><button type="button" class="sim-chip" data-sim-preset="email">Follow-Up Email</button><button type="button" class="sim-chip" data-sim-preset="summary">Daily Sales Summary</button>
+        </div>
+      </div>
+      <form class="agent-sim-bar" data-sim-form>
+        <label class="sr" for="agent-sim-input">Enter a task for the AI Agent</label>
+        <input id="agent-sim-input" type="text" maxlength="160" value="A new lead asked about pricing and batch timings on WhatsApp. Draft a polite reply." placeholder="Type any business or work task..." data-sim-input />
+        <button type="submit" class="btn btn-solid sim-run-btn" data-sim-run>Run Agent <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.500L4.500 13.500H12l-1 8 8.500-11H12z"/></svg></button>
+      </form>
+      <div class="agent-sim-out" data-sim-out aria-live="polite">
+        <div class="sim-meta">
+          <span class="sim-pill"><strong>Understood:</strong> <span data-sim-intent>Sales Enquiry • Pricing & Schedule</span></span>
+          <span class="sim-pill"><strong>Tools:</strong> <span data-sim-tools>CRM Lookup + WhatsApp Draft</span></span>
+          <span class="sim-pill sim-pill-safe">Human Approval Ready</span>
+        </div>
+        <pre class="sim-draft" data-sim-draft>Hi! Thanks for reaching out to Tech Tycoon. Our 3-Hour LIVE AI Agents Masterclass is ₹99 (Online). Next batch dates are shared inside the WhatsApp group right after registration. Shall I send you the registration link?</pre>
+      </div>
+    </div>
+
     <div class="flow-map" data-flow data-reveal>
       <svg class="flow-lines" aria-hidden="true"><g data-link="input-understand" style="--i:0"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><circle class="flow-light" r="5.500" style="--at:0.4s"/></g><g data-link="understand-hub" style="--i:1"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><circle class="flow-light" r="5.500" style="--at:1.8s"/></g><g data-link="hub-plan" style="--i:2"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><circle class="flow-light" r="5.500" style="--at:3.2s"/><circle class="flow-light is-back" r="5.500" style="--at:4.6s"/></g><g data-link="input-plan" style="--i:3"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/></g><g data-link="hub-tools" style="--i:4"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><circle class="flow-light" r="5.500" style="--at:6s"/></g><g data-link="tools-act" style="--i:5"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><circle class="flow-light" r="5.500" style="--at:7.4s"/></g><g data-link="act-result" style="--i:6"><path class="flow-line" pathLength="1"/><path class="flow-head" d="M-8 -7L0 0L-8 7"/><circle class="flow-light" r="5.500" style="--at:8.8s"/></g></svg>
       <div class="flow-hub" data-node="hub"><span class="hub-neck" data-neck></span><span class="hub-disc" data-disc><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6zM18 6l4-4M18.500 2H22v3.500M6 18l-4 4M2 18.500V22h3.500M12 8.700l.9 2.400 2.400.9-2.400.9-.9 2.400-.9-2.400-2.400-.9 2.400-.9z"/></svg><b>AI Agent</b></span></div>
