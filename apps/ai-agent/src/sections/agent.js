@@ -28,6 +28,33 @@ const lit = { input: 0, understand: 1.4, plan: 4.2, tools: 7, act: 8.4, result: 
 
 const head = '<path class="flow-head" d="M-8 -7L0 0L-8 7"/>';
 
+const SIM_PRESETS = [
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp Lead Reply',
+    prompt: 'A new lead asked about pricing and batch timings on WhatsApp. Draft a polite reply.',
+    intent: 'Sales Enquiry • Pricing & Schedule',
+    tools: 'CRM Lookup + WhatsApp Draft',
+    output: 'Hi! Thanks for reaching out to Tech Tycoon. Our 3-Hour LIVE AI Agents Masterclass is ₹99 (Online). Next batch dates are shared inside the WhatsApp group right after registration. Shall I send you the registration link?',
+  },
+  {
+    id: 'email',
+    label: 'Follow-Up Email',
+    prompt: 'Send a follow-up email to a client who attended yesterday’s demo and ask for a call.',
+    intent: 'Client Follow-Up • Schedule Call',
+    tools: 'Calendar Check + Email Composer',
+    output: 'Subject: Quick follow-up from yesterday’s AI demo\nHi [Name], great speaking with you yesterday! I’ve attached the workflow summary we discussed. Would Thursday at 4:00 PM IST work for a 15-minute call?',
+  },
+  {
+    id: 'summary',
+    label: 'Daily Sales Summary',
+    prompt: 'Summarize today’s 18 new registrations and highlight pending payments for my team.',
+    intent: 'Operations Digest • Daily Report',
+    tools: 'Google Sheet Reader + Slack Summary',
+    output: 'Daily Digest: 18 total leads • 14 Verified Paid (₹1,386) • 4 Pending Checkout. Top source: Meta Lead Campaign (72%). Action: Follow up with the 4 pending leads before 6 PM.',
+  },
+];
+
 export const view = () => `
 <section class="agent tint" id="agent" aria-labelledby="agent-title">
   <div class="wrap">
@@ -35,6 +62,29 @@ export const view = () => `
       <h2 id="agent-title">${agent.title}</h2>
       <p>${agent.intro}</p>
     </div>
+
+    <div class="agent-sim" data-sim data-reveal>
+      <div class="agent-sim-top">
+        <span class="agent-sim-badge">Interactive Demo</span>
+        <div class="agent-sim-chips" role="group" aria-label="Sample AI Agent tasks">
+          ${each(SIM_PRESETS, (p, i) => `<button type="button" class="sim-chip${i === 0 ? ' is-active' : ''}" data-sim-preset="${p.id}">${p.label}</button>`)}
+        </div>
+      </div>
+      <form class="agent-sim-bar" data-sim-form>
+        <label class="sr" for="agent-sim-input">Enter a task for the AI Agent</label>
+        <input id="agent-sim-input" type="text" maxlength="160" value="${SIM_PRESETS[0].prompt}" placeholder="Type any business or work task..." data-sim-input />
+        <button type="submit" class="btn btn-solid sim-run-btn" data-sim-run>Run Agent ${glyph('M13 2.500L4.500 13.500H12l-1 8 8.500-11H12z')}</button>
+      </form>
+      <div class="agent-sim-out" data-sim-out aria-live="polite">
+        <div class="sim-meta">
+          <span class="sim-pill"><strong>Understood:</strong> <span data-sim-intent>${SIM_PRESETS[0].intent}</span></span>
+          <span class="sim-pill"><strong>Tools:</strong> <span data-sim-tools>${SIM_PRESETS[0].tools}</span></span>
+          <span class="sim-pill sim-pill-safe">Human Approval Ready</span>
+        </div>
+        <pre class="sim-draft" data-sim-draft>${SIM_PRESETS[0].output}</pre>
+      </div>
+    </div>
+
     <div class="flow-map" data-flow data-reveal>
       <svg class="flow-lines" aria-hidden="true">${each(links, (l, i) => `<g data-link="${l.id}" style="--i:${i}"><path class="flow-line" pathLength="1"/>${head}${l.both ? head : ''}${l.at === undefined ? '' : `<circle class="flow-light" r="5.500" style="--at:${l.at}s"/>`}${l.back ? `<circle class="flow-light is-back" r="5.500" style="--at:${l.back}s"/>` : ''}</g>`)}</svg>
       <div class="flow-hub" data-node="hub"><span class="hub-neck" data-neck></span><span class="hub-disc" data-disc>${glyphs.hub}<b>${agent.hub}</b></span></div>
@@ -89,4 +139,63 @@ export function mount(root) {
   new ResizeObserver(draw).observe(flow);
   document.fonts?.ready.then(draw);
   draw();
+
+  // Interactive AI Agent simulator: highlights each stage in the 6-step flow and previews the drafted output.
+  const simForm = root.querySelector('[data-sim-form]');
+  const simInput = root.querySelector('[data-sim-input]');
+  const simIntent = root.querySelector('[data-sim-intent]');
+  const simTools = root.querySelector('[data-sim-tools]');
+  const simDraft = root.querySelector('[data-sim-draft]');
+  const simOut = root.querySelector('[data-sim-out]');
+  const presetBtns = [...root.querySelectorAll('[data-sim-preset]')];
+  const stageOrder = ['input', 'understand', 'plan', 'tools', 'act', 'result'];
+  let simRunId = 0;
+
+  async function runSimulation(promptText, preset) {
+    const id = ++simRunId;
+    const text = String(promptText || '').trim() || SIM_PRESETS[0].prompt;
+    const matched = preset || SIM_PRESETS.find((p) => p.prompt === text);
+    simOut?.classList.add('is-running');
+    if (simIntent) simIntent.textContent = 'Analyzing request...';
+    if (simTools) simTools.textContent = 'Selecting workflow...';
+    if (simDraft) simDraft.textContent = 'Agent is planning steps...';
+
+    for (const stage of stageOrder) {
+      if (id !== simRunId) return;
+      flow.querySelectorAll('.flow-node').forEach((n) => n.classList.remove('is-sim-lit'));
+      flow.querySelector(`.flow-${stage}`)?.classList.add('is-sim-lit');
+      await new Promise((r) => setTimeout(r, 240));
+    }
+    if (id !== simRunId) return;
+    flow.querySelectorAll('.flow-node').forEach((n) => n.classList.remove('is-sim-lit'));
+
+    if (matched) {
+      simIntent.textContent = matched.intent;
+      simTools.textContent = matched.tools;
+      simDraft.textContent = matched.output;
+    } else {
+      simIntent.textContent = 'Custom Task • Workflow Automation';
+      simTools.textContent = 'Prompt Router + Draft Composer';
+      simDraft.textContent = `Goal received: "${text}"\n\nStep 1: Parsed key entities & deadline.\nStep 2: Prepared structured draft for your review.\nStatus: Ready for 1-click human approval.`;
+    }
+    simOut?.classList.remove('is-running');
+  }
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = SIM_PRESETS.find((p) => p.id === btn.dataset.simPreset);
+      if (!preset) return;
+      presetBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      if (simInput) simInput.value = preset.prompt;
+      runSimulation(preset.prompt, preset);
+    });
+  });
+
+  if (simForm) {
+    simForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      presetBtns.forEach((b) => b.classList.remove('is-active'));
+      runSimulation(simInput?.value);
+    });
+  }
 }
