@@ -190,7 +190,7 @@
   .js .is-open .register-close { align-self: center; margin-left: min(416px, calc(100vw - 92px)); }
 }
 .js .is-open .register-close:active { background: var(--sky-2); }
-.js .is-open .register { position: relative; inset: auto; top: auto; right: auto; flex: 0 1 auto; width: 100%; max-width: 460px; max-height: calc(100dvh - 82px); align-self: center; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; box-shadow: 0 24px 60px -20px #172b4d99; animation: popup-up 0.4s var(--ease); }
+.js .is-open .register { position: relative; inset: auto; top: auto; right: auto; opacity: 1 !important; visibility: visible !important; translate: none !important; flex: 0 1 auto; width: 100%; max-width: 460px; max-height: calc(100dvh - 82px); align-self: center; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; box-shadow: 0 24px 60px -20px #172b4d99; animation: popup-up 0.4s var(--ease); }
 .register-is-open, .register-is-open body { overflow: hidden; }
 /* The robot goes to the Register Now button: robotTravel.js moves it out of the hero
    and adds these classes, so without it nothing here applies. */

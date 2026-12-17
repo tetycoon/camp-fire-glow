@@ -38,6 +38,8 @@ export function mount(root) {
   }
   const q = (s) => document.querySelector(`[data-${s}]`);
   const popup = q('popup'), opener = q('open');
+  const home = document.createComment('popup-home');
+  popup.before(home);
   const isOpen = () => popup.classList.contains('is-open');
 
   // Everything but the popup. Only these are blocked, so Razorpay's own window,
@@ -51,6 +53,7 @@ export function mount(root) {
 
   const open = () => {
     if (isOpen()) return;
+    document.body.append(popup);
     blocked = rest().filter((el) => !el.inert);
     popup.classList.add('is-open');
     popup.setAttribute('role', 'dialog'); popup.setAttribute('aria-modal', 'true'); popup.setAttribute('aria-labelledby', 'register-title');
@@ -62,6 +65,7 @@ export function mount(root) {
     if (!isOpen()) return;
     blocked.forEach((el) => { el.inert = false; }); blocked = [];
     popup.classList.remove('is-open');
+    home.after(popup);
     for (const a of ['role', 'aria-modal', 'aria-labelledby']) popup.removeAttribute(a);
     document.documentElement.classList.remove('register-is-open');
     opener.focus({ preventScroll: true });
