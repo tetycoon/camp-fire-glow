@@ -97,19 +97,30 @@ export function mount(root, robots) {
   });
   let hiTimer = 0;
   const hiBubble = q('hi');
-  root.addEventListener('click', (e) => {
-    const s = actor.shot; if (!s || e.target.closest('.register, button, a')) return;
+  const hitRobot = (e) => {
+    const s = actor.shot;
+    if (!s || e.target.closest('.register, button, a')) return false;
     const b = stageEl.getBoundingClientRect();
-    if (Math.hypot(e.clientX - b.left - b.width * s.x, e.clientY - b.top - b.height * s.y) < (b.height * s.h) / 2) {
-      actor.poke();
-      say('HI 👋');
-      if (hiBubble) hiBubble.classList.add('is-hi');
-      clearTimeout(hiTimer);
-      hiTimer = setTimeout(() => {
-        if (hiBubble) hiBubble.classList.remove('is-hi');
-        if (!run) say('HELLO');
-      }, 1700);
+    return Math.hypot(e.clientX - b.left - b.width * s.x, e.clientY - b.top - b.height * s.y) < (b.height * s.h) / 2;
+  };
+  const showBotReply = (bubbleText, wordText, duration = 1700) => {
+    actor.poke();
+    say(wordText);
+    if (hiBubble) {
+      hiBubble.textContent = bubbleText;
+      hiBubble.classList.add('is-hi');
     }
+    clearTimeout(hiTimer);
+    hiTimer = setTimeout(() => {
+      if (hiBubble) hiBubble.classList.remove('is-hi');
+      if (!run) say('HELLO');
+    }, duration);
+  };
+  root.addEventListener('click', (e) => {
+    if (hitRobot(e)) showBotReply('👋 Hi there!', 'HI 👋', 1700);
+  });
+  root.addEventListener('dblclick', (e) => {
+    if (hitRobot(e)) showBotReply('See you in live session!', 'SEE YOU!', 2400);
   });
 
   // Opening: one run plays by itself.
