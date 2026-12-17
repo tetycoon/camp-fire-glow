@@ -3,16 +3,28 @@
 
 export const nav = {
   left: [
-    { href: '#agent', label: 'What it is' },
+    { href: '#learn', label: 'What you’ll learn' },
+    { href: '#agent', label: 'How it works' },
   ],
   right: [
+    { href: '#faq', label: 'FAQ' },
     { href: '#top', label: 'Try the agent' },
   ],
 };
 
 export const hero = {
-  title: 'Build Your Own AI Agent.',
-  subtitle: 'Learn practical AI Agent building using ChatGPT, Claude, DeepSeek and Gemini.',
+  badge: 'LIVE 3-HOUR MASTERCLASS',
+  title: 'BUILD YOUR OWN AI AGENTS',
+  lead: 'Go Beyond ChatGPT. Discover the Power of AI Automation.',
+  subtitle: 'Learn how to create AI Agents using modern AI tools and explore how they can help automate tasks in your business, career and everyday work.',
+  highlights: [
+    'REGISTRATION FEE: ₹99',
+    'ONLINE LIVE SESSION',
+    'SESSION DATE: TO BE ANNOUNCED',
+  ],
+  dateNote: 'Session date will be announced to registered participants via WhatsApp and email.',
+  primaryCta: 'REGISTER NOW - ₹99',
+  secondaryCta: 'EXPLORE WHAT YOU WILL LEARN',
   picture: { src: './chat-ai.jpg', width: 626, height: 418, alt: 'Hands typing on a laptop while an AI assistant creates pictures and designs on its screen' },
   // What the assistant does on the laptop in the photo. art: a drawing in laptopArt.js, or none for the website.
   studio: {
@@ -36,18 +48,19 @@ export const hero = {
 
 // Registration card in the hero. Plans and prices are in registration.js.
 export const register = {
-  open: 'Register Now', // phones: the button that opens the form
+  open: 'REGISTER NOW - ₹99', // phones: the button that opens the form
   close: 'Close registration form',
-  title: 'Register for the workshop',
-  planLegend: 'Choose your plan',
+  title: 'Register for the Masterclass',
+  planLegend: 'Masterclass registration',
   fieldsLegend: 'Your details',
   fields: [
-    { name: 'name', label: 'Full Name', type: 'text', autocomplete: 'name', maxlength: 80 },
-    { name: 'mobile', label: 'Mobile Number', type: 'tel', inputmode: 'tel', autocomplete: 'tel', maxlength: 18 },
-    { name: 'email', label: 'Email Address', type: 'email', inputmode: 'email', autocomplete: 'email', maxlength: 120 },
+    { name: 'name', label: 'Full Name', type: 'text', autocomplete: 'name', maxlength: 80, placeholder: 'Enter your full name' },
+    { name: 'mobile', label: 'WhatsApp / Mobile Number', type: 'tel', inputmode: 'tel', autocomplete: 'tel', maxlength: 18, placeholder: '10-digit mobile number' },
+    { name: 'email', label: 'Email Address', type: 'email', inputmode: 'email', autocomplete: 'email', maxlength: 120, placeholder: 'you@example.com' },
+    { name: 'occupation', label: 'Occupation', type: 'select', placeholder: 'Select your occupation' },
   ],
-  submit: 'Proceed to Payment',
-  note: 'You will pay securely through Razorpay.',
+  submit: 'REGISTER NOW - ₹99',
+  note: 'Pay ₹99 securely via Razorpay. Confirmed session date will be sent via WhatsApp & email.',
   opening: 'Opening payment…',
   verifying: 'Confirming payment…',
   dismissed: 'Payment was not completed. Your details are still here, so you can try again.',
@@ -55,6 +68,7 @@ export const register = {
   unconfirmed: 'We could not confirm your payment yet. Please do not pay again.',
   retryVerify: 'Check payment again',
   doneTitle: 'You are registered.',
+  doneNote: 'Your ₹99 registration is confirmed. We will announce the session date and share the joining link with you via WhatsApp and email.',
 };
 
 export const agent = {
@@ -88,8 +102,8 @@ export const build = {
 };
 
 export const models = {
-  title: 'Choose your AI model',
-  intro: 'These models are alternatives. Pick one for the live build, then compare the same task in the others.',
+  title: 'AI Tools Ecosystem',
+  intro: 'Explore how modern AI tools fit into agent workflows — with core focus on practical tools like ChatGPT and Claude during the session.',
   items: [
     { name: 'ChatGPT', logo: 'chatgpt', text: 'Use it to plan the workflow, create structured outputs and test instructions.' },
     { name: 'Claude', logo: 'claude', text: 'Use it to review long briefs, improve tone and check whether instructions are followed.' },
@@ -145,6 +159,151 @@ export const automation = {
   ],
 };
 
+export const learn = {
+  badge: '3-HOUR LIVE CURRICULUM',
+  title: 'WHAT WILL YOU LEARN?',
+  intro: 'A beginner-friendly, practical introduction to how AI Agents work and how you can apply them in real workflows.',
+  items: [
+    {
+      icon: 'bot',
+      title: 'Understand AI Agents',
+      text: 'Learn what makes an AI Agent different from a normal AI chatbot.',
+    },
+    {
+      icon: 'wrench',
+      title: 'Build Your Own AI Agent',
+      text: 'Explore how to create AI Agents using modern AI tools.',
+    },
+    {
+      icon: 'terminal',
+      title: 'Prompt-Based Workflows',
+      text: 'Understand how prompts can guide AI Agent tasks.',
+    },
+    {
+      icon: 'zap',
+      title: 'AI Automation',
+      text: 'Discover how AI Agents can help automate repetitive workflows.',
+    },
+    {
+      icon: 'briefcase',
+      title: 'Business Applications',
+      text: 'Explore AI Agent use cases for business operations.',
+    },
+    {
+      icon: 'rocket',
+      title: 'Career and Productivity',
+      text: 'Discover how AI Agents can support professionals, freelancers and students.',
+    },
+  ],
+};
+
+export const audience = {
+  badge: 'WHO IS THIS FOR',
+  title: 'WHO SHOULD ATTEND',
+  intro: 'Designed for beginners and practitioners who want to move beyond basic prompting into practical AI Agent workflows.',
+  items: [
+    {
+      icon: 'grad',
+      title: 'STUDENTS',
+      text: 'Explore AI technology and develop practical future-ready skills.',
+    },
+    {
+      icon: 'briefcase',
+      title: 'WORKING PROFESSIONALS',
+      text: 'Discover how AI Agents can support your daily work and productivity.',
+    },
+    {
+      icon: 'building',
+      title: 'BUSINESS OWNERS',
+      text: 'Explore opportunities to automate repetitive business workflows.',
+    },
+    {
+      icon: 'sparkles',
+      title: 'FREELANCERS AND ENTREPRENEURS',
+      text: 'Discover how AI Agents can support your services and business ideas.',
+    },
+  ],
+};
+
+export const trainer = {
+  badge: 'SESSION HOST',
+  title: 'MEET YOUR TRAINER',
+  name: 'Antony Praveen',
+  designation: 'Founder & Managing Director',
+  organization: 'Tech Tycoon Digital Solution LLP',
+  photo: './trainer-photo.png',
+  photoAlt: 'Antony Praveen, Founder & Managing Director at Tech Tycoon Digital Solution LLP',
+  intro: 'Antony Praveen leads the AI Agents LIVE Masterclass at Tech Tycoon Digital Solution LLP, guiding participants through practical AI Agent fundamentals, prompt-based workflows, and everyday automation use cases.',
+  expectTitle: 'What to expect in this 3-hour LIVE session',
+  expect: [
+    'Clear, beginner-friendly walkthrough of AI Agent fundamentals',
+    'Step-by-step demonstration of building an AI Agent workflow',
+    'Practical business, career, and productivity use cases',
+    'Live Q&A and guidance on getting started with modern AI tools',
+  ],
+};
+
+export const faq = {
+  badge: 'FREQUENTLY ASKED QUESTIONS',
+  title: 'GOT QUESTIONS?',
+  intro: 'Everything you need to know about the 3-Hour AI Agents LIVE Masterclass.',
+  items: [
+    {
+      q: 'What is an AI Agent?',
+      a: 'An AI Agent is a system that goes beyond simple question-and-answer chat. It understands a goal, plans steps, selects appropriate tools or instructions, and executes tasks with human oversight to produce a useful result.',
+    },
+    {
+      q: 'Is this masterclass suitable for beginners?',
+      a: 'Yes. The session is structured to be beginner-friendly, starting from AI Agent fundamentals before moving into prompt-based workflows and practical use cases.',
+    },
+    {
+      q: 'Do I need coding knowledge?',
+      a: 'No prior coding knowledge is required. You will learn how to create and guide AI Agents using modern AI tools and structured prompts.',
+    },
+    {
+      q: 'What is the registration fee?',
+      a: 'The registration fee for the 3-Hour AI Agents LIVE Masterclass is ₹99.',
+    },
+    {
+      q: 'Is this an online session?',
+      a: 'Yes, this is a 100% Online LIVE 3-hour masterclass that you can attend from anywhere.',
+    },
+    {
+      q: 'When will the session date be announced?',
+      a: 'The session date is currently To Be Announced (TBA) and will be finalized once sufficient registrations are received. All registered participants will receive the confirmed date and schedule directly via WhatsApp and email.',
+    },
+    {
+      q: 'How will I receive the joining link?',
+      a: 'After completing your ₹99 registration, your joining link and confirmed session schedule will be sent to your registered WhatsApp number and email address.',
+    },
+    {
+      q: 'Will I receive a recording?',
+      a: 'Session recordings are not included or guaranteed with the ₹99 live registration. We recommend attending the online session live.',
+    },
+    {
+      q: 'What happens if I cannot attend the announced date? (Refund & Rescheduling Policy)',
+      a: '[Temporary Policy Placeholder — Pending Final Confirmation] If Tech Tycoon cancels the masterclass, or changes the announced session date and the new schedule does not work for you, or if you are unable to attend the announced date, please contact support@techtycoon.in with your registration details to request available rescheduling to an upcoming batch or refund options once the final policy is confirmed.',
+    },
+    {
+      q: 'How can I contact Tech Tycoon?',
+      a: 'You can reach the Tech Tycoon support team by email at support@techtycoon.in or by phone/WhatsApp at +91 75581 33039.',
+    },
+  ],
+};
+
+export const finalCta = {
+  headline: 'READY TO EXPLORE THE FUTURE OF AI AGENTS?',
+  subheadline: 'Start learning how to build AI Agents and discover practical AI automation possibilities.',
+  badges: [
+    '3-HOUR LIVE MASTERCLASS',
+    'ONLINE SESSION',
+    'REGISTRATION FEE: ₹99',
+    'SESSION DATE: TO BE ANNOUNCED',
+  ],
+  cta: 'REGISTER NOW - ₹99',
+  note: 'Registered participants will receive the confirmed session date and joining link via WhatsApp and email.',
+};
+
 export const footer = {
-  footnote: 'Tool interfaces and policies may change. Use test data and get consent before sending messages.',
+  footnote: 'Tool interfaces and policies may change. Session date will be announced to registered participants via WhatsApp and email.',
 };

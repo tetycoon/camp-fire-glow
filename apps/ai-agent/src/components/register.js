@@ -1,28 +1,38 @@
 // Registration card in the hero: details, plan, then Razorpay.
 import { register } from '../content.js';
-import { check, findPlan, plans } from '../registration.js';
+import { check, findPlan, occupations, plans } from '../registration.js';
+import { trackInitiateCheckout, trackLead, trackVerifiedPurchase } from '../lib/metaPixel.js';
 import { each, icon } from './html.js';
 
-const field = ({ name, label, ...attrs }) => `
+const field = ({ name, label, type, placeholder, ...attrs }) => {
+  if (type === 'select') {
+    return `
   <div class="field">
     <label for="reg-${name}">${label}</label>
-    <input id="reg-${name}" name="${name}" required aria-describedby="reg-${name}-error" ${each(Object.entries(attrs), ([k, v]) => `${k}="${v}" `)}/>
+    <select id="reg-${name}" name="${name}" required aria-describedby="reg-${name}-error">
+      <option value="">${placeholder || 'Select an option'}</option>
+      ${each(occupations, (o) => `<option value="${o}">${o}</option>`)}
+    </select>
     <p class="field-error" id="reg-${name}-error" hidden></p>
   </div>`;
+  }
+  return `
+  <div class="field">
+    <label for="reg-${name}">${label}</label>
+    <input id="reg-${name}" name="${name}" type="${type}" ${placeholder ? `placeholder="${placeholder}" ` : ''}required aria-describedby="reg-${name}-error" ${each(Object.entries(attrs), ([k, v]) => `${k}="${v}" `)}/>
+    <p class="field-error" id="reg-${name}-error" hidden></p>
+  </div>`;
+};
 
 export const view = () => `
 <div class="register" id="register" data-fade data-register>
   <form method="post" data-register-form aria-labelledby="register-title">
     <h2 id="register-title">${register.title}</h2>
-    <fieldset class="plans" data-lock>
-      <legend class="sr">${register.planLegend}</legend>
-      ${each(plans, (p, i) => `
-      <label class="plan">
-        <input type="radio" name="plan" value="${p.id}" ${i ? '' : 'checked'} />
-        <span class="plan-text"><b>${p.name}</b><small>${p.includes}</small></span>
-        <strong>₹${p.price}</strong>
-      </label>`)}
-    </fieldset>
+    <input type="hidden" name="plan" value="${plans[0].id}" />
+    <div class="plan-single" aria-label="${register.planLegend}">
+      <span class="plan-text"><b>${plans[0].name}</b><small>${plans[0].includes}</small></span>
+      <strong>₹${plans[0].price}</strong>
+    </div>
     <fieldset class="fields" data-lock>
       <legend class="sr">${register.fieldsLegend}</legend>
       ${each(register.fields, field)}
@@ -35,6 +45,7 @@ export const view = () => `
     ${icon.check}
     <h2>${register.doneTitle}</h2>
     <p data-registered-text></p>
+    <p class="registered-next">${register.doneNote}</p>
     <small data-registered-id></small>
   </div>
 </div>`;
@@ -76,6 +87,7 @@ export function mount(root) {
     try {
       const { verify } = await import('../lib/payment.js');
       const paid = await verify(unconfirmed);
+      trackVerifiedPurchase({ paymentId: paid.payment_id, amount: paid.amount });
       form.hidden = true;
       q('registered').hidden = false;
       q('registered-text').textContent = `${paid.plan_name}, ₹${paid.amount} paid.`;
@@ -88,13 +100,19 @@ export function mount(root) {
     }
   }
 
+  let leadTracked = false;
   async function start() {
     const data = read(), { values, errors, ok } = check(data);
     showErrors(errors);
     if (!ok) return;
+    if (!leadTracked) {
+      leadTracked = true;
+      trackLead(`lead_${Date.now()}`);
+    }
     setBusy(register.opening); say(register.note);
     let problems;
     try {
+      trackInitiateCheckout(`chk_${Date.now()}`);
       const { pay } = await import('../lib/payment.js');
       unconfirmed = await pay({ plan: data.plan, ...values });
       if (unconfirmed) { await confirm(); return; }
@@ -113,7 +131,10 @@ export function mount(root) {
     if (busy) return;
     if (unconfirmed) confirm(); else start();
   });
-  form.addEventListener('change', (e) => { if (e.target.name === 'plan') showPlan(); });
+  form.addEventListener('change', (e) => {
+    if (e.target.name === 'plan') showPlan();
+    if (e.target.getAttribute('aria-invalid') === 'true') showError(e.target.name);
+  });
   form.addEventListener('input', (e) => {
     if (e.target.getAttribute('aria-invalid') === 'true') showError(e.target.name);
   });

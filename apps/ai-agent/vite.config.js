@@ -21,6 +21,8 @@ const prerender = () => {
         return html
           .replaceAll('%TITLE%', site.title)
           .replaceAll('%DESCRIPTION%', site.description)
+          .replaceAll('%CANONICAL%', site.canonicalUrl)
+          .replaceAll('%OG_IMAGE%', site.ogImage)
           .replace('<!--page-->', () => render());
       },
     },

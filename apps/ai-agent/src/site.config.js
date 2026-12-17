@@ -2,9 +2,16 @@
 export const site = {
   brand: 'Tech Tycoon',
   legalName: 'Tech Tycoon Digital Solution LLP',
-  // Where functions/api/ is served. Use a full URL if the page is hosted elsewhere.
+  // Google Apps Script Web App endpoint (creates Razorpay order, verifies signature & logs to ai_agent sheet tab).
   paymentApi: '/api',
-  title: 'Build Your First AI Agent | Tech Tycoon',
+  appsScriptUrl:
+    'https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec',
+  razorpayPublicKeyFallback: 'rzp_live_U4RK9N1R7VClgw',
+  // Primary Meta Pixel ID for Tech Tycoon (AI_Secret_Revealed_website dataset).
+  metaPixelId: '1077721348415196',
+  canonicalUrl: 'https://course.techtycoon.in/ai-agent/',
+  ogImage: 'https://course.techtycoon.in/ai-agent/chat-ai.jpg',
+  title: 'AI Agents Masterclass | Build Your Own AI Agents - Tech Tycoon',
   description:
-    'A practical live hands-on session using ChatGPT, Claude, DeepSeek and Gemini. Build one Marketing Assistant Agent that drafts email follow-ups and WhatsApp replies, with a human approval step.',
+    "Join Tech Tycoon's 3-Hour LIVE AI Agents Masterclass. Learn AI Agent creation, prompt workflows and practical AI automation. Register for just ₹99.",
 };

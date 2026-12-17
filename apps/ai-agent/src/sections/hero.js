@@ -7,6 +7,8 @@ import * as travel from '../components/robotTravel.js';
 import * as laptop from '../components/laptop.js';
 import { clamp, onProgress, ramp, still } from '../lib/motion.js';
 
+import { each } from '../components/html.js';
+
 export const view = () => `
 <section class="hero" id="top" aria-label="Introduction">
   <div class="hero-pin" data-pin>
@@ -14,8 +16,18 @@ export const view = () => `
     <div class="hero-stage" data-stage>${flatRobot}</div>
 
     <div class="hero-copy" data-fade>
+      <p class="hero-badge">${hero.badge}</p>
       <h1>${hero.title}</h1>
+      <p class="hero-lead">${hero.lead}</p>
       <p class="hero-sub">${hero.subtitle}</p>
+      <ul class="hero-highlights" role="list">
+        ${each(hero.highlights, (h) => `<li>${h}</li>`)}
+      </ul>
+      <p class="hero-date-note">${hero.dateNote}</p>
+      <div class="hero-actions">
+        <a class="btn btn-solid hero-cta-primary" href="#register" data-hero-register>${hero.primaryCta}</a>
+        <a class="btn btn-outline hero-cta-secondary" href="#learn">${hero.secondaryCta}</a>
+      </div>
     </div>
 
     ${popup.button()}
@@ -46,6 +58,13 @@ export function mount(root, robots) {
   const actor = robots.addHost(stageEl, { pose: 'idle', shot });
   register.mount(q('register'));
   popup.mount(root);
+  const heroRegBtn = q('hero-register');
+  if (heroRegBtn) {
+    heroRegBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      q('open')?.click();
+    });
+  }
   const photo = laptop.mount(q('picture'));
   // Where the hero is not pinned, the photo makes its entrance as it scrolls into view.
   new IntersectionObserver(([e]) => { if (e.isIntersecting && !wide.matches) photo.enter(); }, { threshold: 0.35 }).observe(q('picture'));

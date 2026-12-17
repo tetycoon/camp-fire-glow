@@ -22,8 +22,9 @@ export async function onRequestPost({ request, env }) {
       receipt: `agent_${crypto.randomUUID().slice(0, 18)}`,
       // The registration itself: shown on the order in the Razorpay dashboard.
       notes: {
-        event: 'AI Agent Workshop', plan: plan.id, plan_name: plan.name,
+        event: 'AI Agents LIVE Masterclass', plan: plan.id, plan_name: plan.name,
         full_name: values.name, mobile: `+91${values.mobile}`, email: values.email,
+        occupation: values.occupation,
       },
     }),
   });
