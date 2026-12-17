@@ -175,18 +175,23 @@
 @media (max-width: 719px) {
   .js { --bar: calc(52px + max(12px, env(safe-area-inset-bottom))); }
   .js .footer { padding-bottom: calc(56px + var(--bar)); }
-
-  .js .register-popup { display: none; }
-  .js .register-popup.is-open {
-    position: fixed; z-index: 70; inset: 0; height: 100dvh; max-height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
-    padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-    background: #172b4dad; outline: 0; animation: popup-in 0.25s ease-out;
-  }
-  .js .is-open .register-close { display: grid; place-items: center; flex: none; align-self: flex-end; width: 44px; height: 44px; border-radius: 50%; background: var(--white); color: var(--ink); box-shadow: 0 6px 18px rgba(23, 43, 77, 0.28); }
-  .js .is-open .register-close:active { background: var(--sky-2); }
-  .js .is-open .register { flex: 0 1 auto; width: 100%; max-width: 480px; max-height: calc(100dvh - 82px); align-self: center; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; box-shadow: 0 24px 60px -20px #172b4d99; animation: popup-up 0.4s var(--ease); }
-  .register-is-open, .register-is-open body { overflow: hidden; }
+  .js .register-popup { display: block; }
 }
+.js .register-popup.is-open {
+  position: fixed; z-index: 70; inset: 0; height: 100dvh; max-height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 10px;
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  background: #172b4dad; outline: 0; animation: popup-in 0.25s ease-out;
+}
+@media (min-width: 720px) {
+  .js .register-popup.is-open { justify-content: center; padding: 24px; }
+}
+.js .is-open .register-close { display: grid; place-items: center; flex: none; align-self: flex-end; width: 44px; height: 44px; border-radius: 50%; background: var(--white); color: var(--ink); box-shadow: 0 6px 18px rgba(23, 43, 77, 0.28); cursor: pointer; }
+@media (min-width: 720px) {
+  .js .is-open .register-close { align-self: center; margin-left: min(416px, calc(100vw - 92px)); }
+}
+.js .is-open .register-close:active { background: var(--sky-2); }
+.js .is-open .register { position: relative; inset: auto; top: auto; right: auto; flex: 0 1 auto; width: 100%; max-width: 460px; max-height: calc(100dvh - 82px); align-self: center; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; box-shadow: 0 24px 60px -20px #172b4d99; animation: popup-up 0.4s var(--ease); }
+.register-is-open, .register-is-open body { overflow: hidden; }
 /* The robot goes to the Register Now button: robotTravel.js moves it out of the hero
    and adds these classes, so without it nothing here applies. */
 .robot-free { position: fixed; z-index: 65; pointer-events: none; will-change: transform; }

@@ -37,7 +37,7 @@ export function mount(root) {
     document.body.append(bar);
   }
   const q = (s) => document.querySelector(`[data-${s}]`);
-  const popup = q('popup'), opener = q('open'), phone = matchMedia('(max-width: 719px)');
+  const popup = q('popup'), opener = q('open');
   const isOpen = () => popup.classList.contains('is-open');
 
   // Everything but the popup. Only these are blocked, so Razorpay's own window,
@@ -50,7 +50,7 @@ export function mount(root) {
   let blocked = [];
 
   const open = () => {
-    if (isOpen() || !phone.matches) return;
+    if (isOpen()) return;
     blocked = rest().filter((el) => !el.inert);
     popup.classList.add('is-open');
     popup.setAttribute('role', 'dialog'); popup.setAttribute('aria-modal', 'true'); popup.setAttribute('aria-labelledby', 'register-title');
@@ -64,37 +64,16 @@ export function mount(root) {
     popup.classList.remove('is-open');
     for (const a of ['role', 'aria-modal', 'aria-labelledby']) popup.removeAttribute(a);
     document.documentElement.classList.remove('register-is-open');
-    if (phone.matches) opener.focus({ preventScroll: true });
+    opener.focus({ preventScroll: true });
   };
 
-  opener.addEventListener('click', () => {
-    if (phone.matches) { open(); return; }
-    const regEl = q('register');
-    if (regEl && window.innerWidth < 1100) {
-      regEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else {
-      scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    const field = popup.querySelector('#reg-name');
-    // Focus once the form is visible again: it is hidden while the hero is scrolled past.
-    const until = Date.now() + 3000;
-    const ready = () => {
-      if (Date.now() > until) return;
-      if (window.innerWidth >= 1100 && scrollY > 4) {
-        requestAnimationFrame(ready);
-      } else {
-        setTimeout(() => field?.focus({ preventScroll: true }), 120);
-      }
-    };
-    ready();
-  });
+  opener.addEventListener('click', open);
   q('close').addEventListener('click', close);
   // A tap beside the card closes it too, if it also started there.
   let pressed = null;
   popup.addEventListener('pointerdown', (e) => { pressed = e.target; });
   popup.addEventListener('click', (e) => { if (e.target === popup && pressed === popup) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  phone.addEventListener('change', close);
 
   // If it was closed while a payment was being confirmed, the outcome must still be seen.
   new MutationObserver(() => {

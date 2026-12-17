@@ -97,10 +97,6 @@ export function mount(root, robots) {
   });
   root.querySelector('[data-hero-register]')?.addEventListener('click', (e) => {
     e.preventDefault();
-    if (window.innerWidth < 720) {
-      document.querySelector('[data-open]')?.click();
-      return;
-    }
     const regEl = document.getElementById('register');
     if (regEl) regEl.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
     setTimeout(() => document.getElementById('reg-name')?.focus({ preventScroll: true }), 250);
