@@ -80,6 +80,13 @@
     <priority>0.7</priority>
   </url>
 
+  <!-- Cyber Safe masterclass -->
+  <url>
+    <loc>https://course.techtycoon.in/ai-cybersecurity/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <!-- Legal -->
   <url>
     <loc>https://course.techtycoon.in/privacy</loc>
