@@ -14,6 +14,7 @@ export const view = () => `
   <div class="hero-pin" data-pin>
     <div class="word hero-word" data-word aria-hidden="true"></div>
     <div class="hero-stage" data-stage>${flatRobot}</div>
+    <div class="robot-hi-bubble" data-hi aria-live="polite">👋 Hi there!</div>
 
     <div class="hero-copy" data-fade>
       <p class="hero-badge">${hero.badge}</p>
@@ -94,10 +95,21 @@ export function mount(root, robots) {
     root.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
     setTimeout(() => play(acts[e.detail]), still ? 0 : 900);
   });
+  let hiTimer = 0;
+  const hiBubble = q('hi');
   root.addEventListener('click', (e) => {
     const s = actor.shot; if (!s || e.target.closest('.register, button, a')) return;
     const b = stageEl.getBoundingClientRect();
-    if (Math.hypot(e.clientX - b.left - b.width * s.x, e.clientY - b.top - b.height * s.y) < (b.height * s.h) / 2) actor.poke();
+    if (Math.hypot(e.clientX - b.left - b.width * s.x, e.clientY - b.top - b.height * s.y) < (b.height * s.h) / 2) {
+      actor.poke();
+      say('HI 👋');
+      if (hiBubble) hiBubble.classList.add('is-hi');
+      clearTimeout(hiTimer);
+      hiTimer = setTimeout(() => {
+        if (hiBubble) hiBubble.classList.remove('is-hi');
+        if (!run) say('HELLO');
+      }, 1700);
+    }
   });
 
   // Opening: one run plays by itself.

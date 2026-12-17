@@ -17,7 +17,7 @@
 /* Registration card */
 .brand-logo { display: block; height: 30px; width: auto; }
 @media (min-width: 720px) { .brand-logo { height: 36px; } }
-.footer-logo { display: block; height: 42px; width: auto; }
+.footer-logo { display: block; width: 200px; height: auto; mix-blend-mode: multiply; }
 .register { position: relative; padding: 22px; border-radius: 20px; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px); border: 1px solid rgba(25, 118, 210, 0.18); box-shadow: 0 24px 60px -18px rgba(23, 43, 77, 0.22); overflow: hidden; }
 .register::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #1976d2, #00bcd4, #1976d2); }
 .reg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -113,7 +113,7 @@
 }
 @media (max-width: 430px) { .register { padding: 18px 16px; } }
 
-/* Permanent bottom CTA bar (mounted on document.body so it stays above every section) */
+/* Permanent bottom CTA bar (hidden in hero, shown once user scrolls down) */
 .sticky-cta-bar {
   position: fixed; z-index: 60; left: 0; right: 0; bottom: 0;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -122,18 +122,37 @@
   border-top: 1px solid rgba(25, 118, 210, 0.18);
   box-shadow: 0 -10px 32px -12px rgba(23, 43, 77, 0.16);
 }
+.js .sticky-cta-bar {
+  opacity: 0; visibility: hidden; transform: translateY(100%); pointer-events: none;
+  transition: opacity 0.3s var(--ease), visibility 0.3s, transform 0.3s var(--ease);
+}
+.js.robot-away .sticky-cta-bar {
+  opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto;
+}
 .sticky-cta-info { display: none; min-width: 0; }
 .sticky-cta-info strong { display: block; color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.2; }
 .sticky-cta-info span { display: block; margin-top: 2px; color: var(--ink-2); font-size: 12.5px; }
 .register-popup { display: contents; }
 .register-close { display: none; }
-.register-open { display: flex; width: 100%; justify-content: center; text-transform: uppercase; font-size: 1rem; box-shadow: 0 10px 24px -10px #1976d2aa; }
+.register-open { display: flex; width: 100%; justify-content: center; white-space: nowrap; text-transform: uppercase; font-size: 0.98rem; box-shadow: 0 10px 24px -10px #1976d2aa; }
 .js .footer { padding-bottom: 92px; }
 @media (min-width: 720px) {
   .sticky-cta-info { display: block; }
-  .register-open { width: 240px; flex: none; }
+  .register-open { width: auto; min-width: 235px; padding-inline: 22px; flex: none; }
   .js .footer { padding-bottom: 96px; }
 }
+/* Robot "Hi!" click bubble in Hero */
+.hero-stage { cursor: pointer; }
+.robot-hi-bubble {
+  position: absolute; z-index: 25; left: 50%; top: 22%;
+  transform: translate(-50%, 10px) scale(0.85);
+  padding: 8px 16px; border-radius: 999px;
+  background: var(--white); color: var(--blue-2);
+  border: 2px solid var(--blue); box-shadow: 0 14px 32px -10px rgba(25, 118, 210, 0.35);
+  font-size: 15px; font-weight: 700; white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity 0.25s var(--ease), transform 0.3s var(--ease);
+}
+.robot-hi-bubble.is-hi { opacity: 1; transform: translate(-50%, -8px) scale(1); }
 @media (max-width: 719px) {
   .js { --bar: calc(52px + max(12px, env(safe-area-inset-bottom))); }
   .js .footer { padding-bottom: calc(56px + var(--bar)); }

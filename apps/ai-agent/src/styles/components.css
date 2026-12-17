@@ -10,8 +10,8 @@
 .nav-side a { padding: 12px 0; font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 1px no-repeat; transition: background-size 0.35s var(--ease); }
 .nav-side a:hover { background-size: 100% 1px; }
 .brand { display: flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 600; letter-spacing: -0.03em; text-decoration: none; }
-.brand img { width: auto; height: 34px; max-width: 190px; object-fit: contain; }
-@media (min-width: 720px) { .brand img { height: 42px; max-width: 240px; } }
+.brand img { width: 155px; height: auto; max-height: 48px; object-fit: contain; mix-blend-mode: multiply; }
+@media (min-width: 720px) { .brand img { width: 210px; max-height: 58px; } }
 .menu-button { display: none; justify-self: end; min-height: 44px; padding: 0; font-weight: 500; }
 .menu { position: fixed; z-index: 40; inset: 0; background: var(--sky); padding: 96px var(--gutter) 32px; overflow: auto; }
 .menu nav { display: grid; }
