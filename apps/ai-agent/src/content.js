@@ -28,14 +28,14 @@ export const hero = {
   picture: { src: './chat-ai.jpg', width: 626, height: 418, alt: 'Hands typing on a laptop while an AI assistant creates pictures and designs on its screen' },
   // What the assistant does on the laptop in the photo. art: a drawing in laptopArt.js, or none for the website.
   studio: {
-    name: 'AI Agent',
-    title: 'What should I create?',
-    button: 'Generate',
-    status: { ready: 'Ready', typing: 'Writing prompt', working: 'Creating' },
+    name: 'Business AI Agent',
+    title: 'What should your AI Agent execute?',
+    button: 'Run Agent',
+    status: { ready: 'Agent Ready', typing: 'Assigning goal', working: 'Executing' },
     prompts: [
-      { text: 'A quiet mountain lake at sunrise, with soft mist', making: 'Creating your image', kind: 'AI image', art: 'lake' },
-      { text: 'A landing page for a cosy coffee shop', making: 'Designing your website', kind: 'Website design' },
-      { text: 'Flowing ribbons of light, abstract digital art', making: 'Painting your artwork', kind: 'Digital artwork', art: 'ribbons' },
+      { text: 'Qualify 45 Meta ad leads & send WhatsApp follow-ups', making: 'Qualifying leads & drafting replies', kind: 'Sales Agent' },
+      { text: 'Draft a ₹2.5L client proposal & automated follow-up', making: 'Building proposal & pricing flow', kind: 'Proposal Agent', art: 'lake' },
+      { text: 'Reconcile Razorpay orders, GST sheet & alert dues', making: 'Syncing orders & revenue sheet', kind: 'Ops Agent', art: 'ribbons' },
     ],
   },
   // The three test cases from "Step 4. Test three cases".

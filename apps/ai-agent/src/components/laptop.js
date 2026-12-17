@@ -29,12 +29,12 @@ const face = `
 
 const site = `
 <div class="ai-site" data-site>
-  <div class="cs-nav" data-block><b>Bean &amp; Bloom</b><i></i><i></i><i></i></div>
-  <h4 data-block>Slow mornings,<br>good coffee.</h4>
-  <p data-block>Fresh roasts and warm bakes, every day from seven.</p>
-  <span class="cs-btn" data-block>See the menu</span>
-  <svg class="cs-cup" viewBox="0 0 200 200" data-block><circle cx="100" cy="104" r="92" fill="#e9cfb4"/><circle cx="100" cy="104" r="78" fill="#fffaf3"/><path d="M172 92c30-6 34 34 4 34" fill="none" stroke="#fffaf3" stroke-width="13"/><circle cx="100" cy="104" r="62" fill="#8a5433"/><circle cx="100" cy="104" r="55" fill="#b97a4c"/><path d="M100 146c-30-18-40-36-34-52 6-13 24-13 34 2 10-15 28-15 34-2 6 16-4 34-34 52z" fill="#fbead3"/><path d="M100 132c-18-12-26-23-22-33 4-8 15-8 22 3 7-11 18-11 22-3 4 10-4 21-22 33z" fill="#c98e60"/></svg>
-  ${each(['Roasts', 'Bakes', 'Visit'], (t, i) => `<div class="cs-card" style="left:${18 + i * 143}px" data-block><i></i><b>${t}</b></div>`)}
+  <div class="cs-nav" data-block><b>AI Sales Agent</b><i></i><i></i><i></i></div>
+  <h4 data-block>45 Leads<br>Qualified.</h4>
+  <p data-block>18 hot buyers tagged &amp; WhatsApp follow-ups drafted.</p>
+  <span class="cs-btn" data-block>Approve &amp; Send</span>
+  <svg class="cs-cup" viewBox="0 0 200 200" data-block><circle cx="100" cy="104" r="92" fill="#dbeafe"/><circle cx="100" cy="104" r="78" fill="#ffffff"/><circle cx="100" cy="104" r="62" fill="#1976d2"/><path d="M72 106l18 18 38-42" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  ${each(['CRM Sync', 'WhatsApp', 'GST Sheet'], (t, i) => `<div class="cs-card" style="left:${18 + i * 143}px" data-block><i></i><b>${t}</b></div>`)}
 </div>`;
 
 export const view = () => `
