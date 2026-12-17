@@ -113,21 +113,30 @@
 }
 @media (max-width: 430px) { .register { padding: 18px 16px; } }
 
-/* Phones: the form opens from a button as a popup. Everywhere else the button
-   is absent and the wrapper leaves the form exactly where it is. */
+/* Permanent bottom CTA bar (mounted on document.body so it stays above every section) */
+.sticky-cta-bar {
+  position: fixed; z-index: 60; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 10px max(var(--gutter), env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(25, 118, 210, 0.18);
+  box-shadow: 0 -10px 32px -12px rgba(23, 43, 77, 0.16);
+}
+.sticky-cta-info { display: none; min-width: 0; }
+.sticky-cta-info strong { display: block; color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.2; }
+.sticky-cta-info span { display: block; margin-top: 2px; color: var(--ink-2); font-size: 12.5px; }
 .register-popup { display: contents; }
-.register-open, .register-close { display: none; }
-.register-open { text-transform: uppercase; }
+.register-close { display: none; }
+.register-open { display: flex; width: 100%; justify-content: center; text-transform: uppercase; font-size: 1rem; box-shadow: 0 10px 24px -10px #1976d2aa; }
+.js .footer { padding-bottom: 92px; }
+@media (min-width: 720px) {
+  .sticky-cta-info { display: block; }
+  .register-open { width: 240px; flex: none; }
+  .js .footer { padding-bottom: 96px; }
+}
 @media (max-width: 719px) {
-  /* Show sticky bottom CTA once user scrolls past hero so it never covers hero buttons at y=0. */
   .js { --bar: calc(52px + max(12px, env(safe-area-inset-bottom))); }
-  .js .register-open {
-    position: fixed; z-index: 30; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; font-size: 1.02rem; box-shadow: 0 12px 28px -10px #1976d2aa;
-    left: max(var(--gutter), env(safe-area-inset-left)); right: max(var(--gutter), env(safe-area-inset-right));
-    opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity 0.25s, visibility 0.25s, transform 0.25s;
-  }
-  .js.robot-away .register-open { opacity: 1; visibility: visible; transform: translateY(0); }
-  .js .footer { padding-bottom: calc(44px + var(--bar)); } /* the end of the page scrolls clear of it */
+  .js .footer { padding-bottom: calc(56px + var(--bar)); }
 
   .js .register-popup { display: none; }
   .js .register-popup.is-open {
@@ -142,15 +151,13 @@
 }
 /* The robot goes to the Register Now button: robotTravel.js moves it out of the hero
    and adds these classes, so without it nothing here applies. */
-.robot-free { position: fixed; z-index: 20; pointer-events: none; will-change: transform; }
+.robot-free { position: fixed; z-index: 65; pointer-events: none; will-change: transform; }
 .robot-travels .footer { padding-bottom: calc(112px + var(--bar)); } /* the footer's own text ends above the robot and the button */
 /* Where the robot's hands touch the button */
 .tap { position: absolute; top: 0; left: calc(50% + var(--hand) - 16px); width: 32px; height: 16px; opacity: 0; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; transform-origin: 50% 0; pointer-events: none; }
 .tap-left { --hand: -34px; } .tap-right { --hand: 34px; }
 @media (min-width: 720px) {
   .robot-travels { --bar: 76px; }
-  .robot-travels .register-open { position: fixed; z-index: 30; bottom: 22px; right: 24px; left: auto; display: flex; width: 240px; justify-content: center; font-size: 1rem; box-shadow: 0 14px 30px -10px #1976d2aa; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s, background-color 0.25s, scale 0.2s; }
-  .robot-away .register-open { opacity: 1; visibility: visible; }
 }
 @keyframes popup-in { from { opacity: 0; } }
 @keyframes popup-up { from { transform: translateY(28px); } }

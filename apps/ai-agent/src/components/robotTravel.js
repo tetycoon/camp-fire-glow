@@ -34,9 +34,11 @@ export function mount({ root, stage, button, shot, actor, onPhase }) {
     const s = page.classList.contains('robot-flat') ? { x: 0.5, y: 0.5, h: 0.62 } : shot(w, h);
     const tall = h * s.h, left = place.getBoundingClientRect().left;
     const isWide = window.innerWidth >= 720;
-    const btnCenterX = isWide ? (window.innerWidth - 24 - 120) : (left + w * s.x);
+    const btnRect = button.getBoundingClientRect();
+    const btnCenterX = btnRect.width ? (btnRect.left + btnRect.width / 2) : (isWide ? (window.innerWidth - 24 - 120) : (left + w * s.x));
+    const btnTop = btnRect.height ? btnRect.top : (window.innerHeight - 62);
     const shiftX = isWide ? (btnCenterX - (left + w * s.x)) : 0;
-    g = { small: SMALL / tall, drop: button.offsetTop - SMALL / 2 - (top + h * s.y), shiftX };
+    g = { small: SMALL / tall, drop: btnTop - SMALL / 2 - (top + h * s.y), shiftX };
     page.style.setProperty('--robot-x', `${btnCenterX}px`);
     Object.assign(stage.style, {
       left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px`,

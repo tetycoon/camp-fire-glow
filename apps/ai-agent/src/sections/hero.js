@@ -84,7 +84,7 @@ export function mount(root, robots) {
   // button and points at it.
   const poses = { home: 'idle', travel: 'glide', land: 'point' };
   const refresh = travel.mount({
-    root, stage: stageEl, button: q('open'), shot, actor,
+    root, stage: stageEl, button: document.querySelector('[data-open]'), shot, actor,
     onPhase(phase) { run++; say('HELLO'); actor.pose(poses[phase]); },
   });
   robots.onTap = () => popup.tapped(root);

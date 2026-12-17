@@ -7,7 +7,14 @@ import { icon } from './html.js';
 
 const taps = ['left', 'right'].map((side) => `<svg class="tap tap-${side}" viewBox="-16 0 32 16" aria-hidden="true" data-tap><path d="M-7.500 4.500L-12 7.500M0 6.500V12M7.500 4.500L12 7.500"/></svg>`).join('');
 
-export const button = () => `<button class="btn btn-solid register-open" type="button" aria-haspopup="dialog" aria-controls="register-popup" data-open>${register.open}${icon.arrow}${taps}</button>`;
+export const button = () => `
+<div class="sticky-cta-bar" data-sticky-bar>
+  <div class="sticky-cta-info">
+    <strong>AI Agents LIVE Masterclass</strong>
+    <span>3-Hour Online Live Session • Date To Be Announced</span>
+  </div>
+  <button class="btn btn-solid register-open" type="button" aria-haspopup="dialog" aria-controls="register-popup" data-open>${register.open}${icon.arrow}${taps}</button>
+</div>`;
 
 // A quick flash of lines on the button where the robot's hands touch it.
 export function tapped(root) {
@@ -25,7 +32,11 @@ export const wrap = (form) => `
 </div>`;
 
 export function mount(root) {
-  const q = (s) => root.querySelector(`[data-${s}]`);
+  const bar = root.querySelector('[data-sticky-bar]');
+  if (bar && bar.parentElement !== document.body) {
+    document.body.append(bar);
+  }
+  const q = (s) => document.querySelector(`[data-${s}]`);
   const popup = q('popup'), opener = q('open'), phone = matchMedia('(max-width: 719px)');
   const isOpen = () => popup.classList.contains('is-open');
 
