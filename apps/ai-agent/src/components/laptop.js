@@ -27,14 +27,38 @@ const face = `
   <ellipse cx="150" cy="118" rx="114" ry="106" fill="#dfe9f3"/><rect x="64" y="42" width="172" height="152" rx="72" fill="#0b1830"/>
   <g data-eyes fill="#eaf6ff"><ellipse cx="118" cy="122" rx="15" ry="21"/><ellipse cx="182" cy="122" rx="15" ry="21"/></g></svg>`;
 
+const DASHBOARDS = {
+  'Sales Agent': {
+    nav: 'AI Sales Agent',
+    heading: '45 Leads<br>Qualified.',
+    sub: '18 hot buyers tagged &amp; WhatsApp follow-ups drafted.',
+    cta: 'Approve &amp; Send',
+    cards: ['CRM Sync', 'WhatsApp', 'GST Sheet'],
+  },
+  'Proposal Agent': {
+    nav: 'AI Proposal Agent',
+    heading: '₹2.5L Proposal<br>Ready.',
+    sub: 'Scope, pricing &amp; 3-step email follow-up drafted.',
+    cta: 'Send Proposal',
+    cards: ['PDF Deck', 'Email', 'Reminder'],
+  },
+  'Ops Agent': {
+    nav: 'AI Ops Agent',
+    heading: 'Orders &amp; GST<br>Synced.',
+    sub: 'Razorpay payouts matched • 3 pending dues flagged.',
+    cta: 'Export Sheet',
+    cards: ['Razorpay', 'GST Sheet', 'Alerts'],
+  },
+};
+
 const site = `
 <div class="ai-site" data-site>
-  <div class="cs-nav" data-block><b>AI Sales Agent</b><i></i><i></i><i></i></div>
-  <h4 data-block>45 Leads<br>Qualified.</h4>
-  <p data-block>18 hot buyers tagged &amp; WhatsApp follow-ups drafted.</p>
-  <span class="cs-btn" data-block>Approve &amp; Send</span>
+  <div class="cs-nav" data-block><b data-dash-nav>AI Sales Agent</b><i></i><i></i><i></i></div>
+  <h4 data-block data-dash-heading>45 Leads<br>Qualified.</h4>
+  <p data-block data-dash-sub>18 hot buyers tagged &amp; WhatsApp follow-ups drafted.</p>
+  <span class="cs-btn" data-block data-dash-cta>Approve &amp; Send</span>
   <svg class="cs-cup" viewBox="0 0 200 200" data-block><circle cx="100" cy="104" r="92" fill="#dbeafe"/><circle cx="100" cy="104" r="78" fill="#ffffff"/><circle cx="100" cy="104" r="62" fill="#1976d2"/><path d="M72 106l18 18 38-42" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  ${each(['CRM Sync', 'WhatsApp', 'GST Sheet'], (t, i) => `<div class="cs-card" style="left:${18 + i * 143}px" data-block><i></i><b>${t}</b></div>`)}
+  ${each(['CRM Sync', 'WhatsApp', 'GST Sheet'], (t, i) => `<div class="cs-card" style="left:${18 + i * 143}px" data-block><i></i><b data-dash-card="${i}">${t}</b></div>`)}
 </div>`;
 
 export const view = () => `
@@ -95,6 +119,12 @@ export function mount(figure) {
   const q = (s) => root.querySelector(`[data-${s}]`);
   const el = Object.fromEntries(['fit', 'aura', 'status', 'ask', 'box', 'typed', 'caret', 'rest', 'go', 'ripple', 'load', 'star', 'making', 'progress', 'out', 'canvas', 'site', 'sweep', 'cursor', 'eyes'].map((n) => [n, q(n)]));
   const blocks = [...el.site.querySelectorAll('[data-block]')], pen = el.canvas.getContext('2d');
+  const dashNav = el.site.querySelector('[data-dash-nav]');
+  const dashHeading = el.site.querySelector('[data-dash-heading]');
+  const dashSub = el.site.querySelector('[data-dash-sub]');
+  const dashCta = el.site.querySelector('[data-dash-cta]');
+  const dashCards = [...el.site.querySelectorAll('[data-dash-card]')];
+  let activeDashKind = '';
   const set = (node, opacity, transform = '') => { node.style.opacity = opacity; node.style.transform = transform; node.style.visibility = opacity <= 0.001 ? 'hidden' : ''; };
   const text = (node, value) => { if (node.textContent !== value) node.textContent = value; };
   let drawn = '';
@@ -171,7 +201,18 @@ export function mount(figure) {
     if (showing) {
       const made = span(t, p.reveal + 0.1, p.done), web = !p.art;
       el.canvas.style.visibility = web ? 'hidden' : ''; el.site.style.visibility = web ? '' : 'hidden';
-      if (web) blocks.forEach((b, i) => { const k = out(span(made, i * 0.095, i * 0.095 + 0.26)); b.style.opacity = k; b.style.transform = `translateY(${(1 - k) * 14}px)`; });
+      if (web) {
+        if (activeDashKind !== p.kind && DASHBOARDS[p.kind]) {
+          activeDashKind = p.kind;
+          const d = DASHBOARDS[p.kind];
+          if (dashNav) dashNav.textContent = d.nav;
+          if (dashHeading) dashHeading.innerHTML = d.heading;
+          if (dashSub) dashSub.innerHTML = d.sub;
+          if (dashCta) dashCta.innerHTML = d.cta;
+          dashCards.forEach((c, idx) => { if (d.cards[idx]) c.textContent = d.cards[idx]; });
+        }
+        blocks.forEach((b, i) => { const k = out(span(made, i * 0.095, i * 0.095 + 0.26)); b.style.opacity = k; b.style.transform = `translateY(${(1 - k) * 14}px)`; });
+      }
       else { paint(p, made); el.canvas.style.transform = `scale(${1 + span(t, p.reveal, p.end) * 0.05})`; }
       set(el.sweep, Math.sin(made * Math.PI) * 0.9, `translateX(${mix(-60, 105, ease(made))}%)`);
     }

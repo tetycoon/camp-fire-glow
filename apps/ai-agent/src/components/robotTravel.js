@@ -33,8 +33,11 @@ export function mount({ root, stage, button, shot, actor, onPhase }) {
     const w = place.offsetWidth, h = place.offsetHeight, top = root.offsetTop + place.offsetTop;
     const s = page.classList.contains('robot-flat') ? { x: 0.5, y: 0.5, h: 0.62 } : shot(w, h);
     const tall = h * s.h, left = place.getBoundingClientRect().left;
-    g = { small: SMALL / tall, drop: button.offsetTop - SMALL / 2 - (top + h * s.y) };
-    page.style.setProperty('--robot-x', `${left + w * s.x}px`); // wider screens: the button waits right below it
+    const isWide = window.innerWidth >= 720;
+    const btnCenterX = isWide ? (window.innerWidth - 24 - 120) : (left + w * s.x);
+    const shiftX = isWide ? (btnCenterX - (left + w * s.x)) : 0;
+    g = { small: SMALL / tall, drop: button.offsetTop - SMALL / 2 - (top + h * s.y), shiftX };
+    page.style.setProperty('--robot-x', `${btnCenterX}px`);
     Object.assign(stage.style, {
       left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px`,
       transformOrigin: `${s.x * 100}% ${s.y * 100}%`,
@@ -43,7 +46,7 @@ export function mount({ root, stage, button, shot, actor, onPhase }) {
 
   function draw() {
     const e = ease(k), scale = mix(1, g.small, e);
-    stage.style.transform = `translate3d(0, ${(g.drop * e).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+    stage.style.transform = `translate3d(${(g.shiftX * e).toFixed(2)}px, ${(g.drop * e).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
     actor.shadow(1 - ramp(k, 0, 0.3)); // no floor beneath it once it has left the hero
     actor.detail(scale > 0.6 ? 1 : scale > 0.32 ? 0.6 : 0.32); // never draws more pixels than it shows
     const next = k === 0 ? 'home' : k > 0.6 ? 'land' : 'travel';

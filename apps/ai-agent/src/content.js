@@ -34,8 +34,8 @@ export const hero = {
     status: { ready: 'Agent Ready', typing: 'Assigning goal', working: 'Executing' },
     prompts: [
       { text: 'Qualify 45 Meta ad leads & send WhatsApp follow-ups', making: 'Qualifying leads & drafting replies', kind: 'Sales Agent' },
-      { text: 'Draft a ₹2.5L client proposal & automated follow-up', making: 'Building proposal & pricing flow', kind: 'Proposal Agent', art: 'lake' },
-      { text: 'Reconcile Razorpay orders, GST sheet & alert dues', making: 'Syncing orders & revenue sheet', kind: 'Ops Agent', art: 'ribbons' },
+      { text: 'Draft a ₹2.5L client proposal & automated follow-up', making: 'Building proposal & pricing flow', kind: 'Proposal Agent' },
+      { text: 'Reconcile Razorpay orders, GST sheet & alert dues', making: 'Syncing orders & revenue sheet', kind: 'Ops Agent' },
     ],
   },
   // The three test cases from "Step 4. Test three cases".
