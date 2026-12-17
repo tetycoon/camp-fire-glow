@@ -58,11 +58,23 @@ export function mount(root) {
 
   opener.addEventListener('click', () => {
     if (phone.matches) { open(); return; }
-    scrollTo({ top: 0 });
+    const regEl = q('register');
+    if (regEl && window.innerWidth < 1100) {
+      regEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      scrollTo({ top: 0, behavior: 'smooth' });
+    }
     const field = popup.querySelector('#reg-name');
     // Focus once the form is visible again: it is hidden while the hero is scrolled past.
     const until = Date.now() + 3000;
-    const ready = () => { if (Date.now() > until) return; if (scrollY > 4) requestAnimationFrame(ready); else setTimeout(() => field.focus({ preventScroll: true }), 80); };
+    const ready = () => {
+      if (Date.now() > until) return;
+      if (window.innerWidth >= 1100 && scrollY > 4) {
+        requestAnimationFrame(ready);
+      } else {
+        setTimeout(() => field?.focus({ preventScroll: true }), 120);
+      }
+    };
     ready();
   });
   q('close').addEventListener('click', close);

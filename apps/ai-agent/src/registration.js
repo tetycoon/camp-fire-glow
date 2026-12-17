@@ -33,6 +33,6 @@ export function check(input) {
   if (values.name.length < 2 || !/^[\p{L}\p{M} .'’-]+$/u.test(values.name)) errors.name = 'Enter your full name.';
   if (!/^[6-9]\d{9}$/.test(values.mobile)) errors.mobile = 'Enter a valid 10-digit mobile number.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email)) errors.email = 'Enter a valid email address.';
-  if (!occupations.includes(values.occupation)) errors.occupation = 'Select your occupation.';
+  if (!occupations.includes(values.occupation)) errors.occupation = 'Select your profession.';
   return { values, errors, ok: !Object.keys(errors).length };
 }

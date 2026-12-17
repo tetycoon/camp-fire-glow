@@ -57,7 +57,7 @@ export const register = {
     { name: 'name', label: 'Full Name', type: 'text', autocomplete: 'name', maxlength: 80, placeholder: 'Enter your full name' },
     { name: 'mobile', label: 'WhatsApp / Mobile Number', type: 'tel', inputmode: 'tel', autocomplete: 'tel', maxlength: 18, placeholder: '10-digit mobile number' },
     { name: 'email', label: 'Email Address', type: 'email', inputmode: 'email', autocomplete: 'email', maxlength: 120, placeholder: 'you@example.com' },
-    { name: 'occupation', label: 'Occupation', type: 'select', placeholder: 'Select your occupation' },
+    { name: 'occupation', label: 'Profession', type: 'select', placeholder: 'Select your profession' },
   ],
   submit: 'REGISTER NOW - ₹99',
   note: 'Pay ₹99 securely via Razorpay. Confirmed session date will be sent via WhatsApp & email.',
