@@ -13,44 +13,59 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="/ai-training-for-teachers/css/styles.css" />
   <style>
-    .hero-bg { z-index: 0; }
-    .hero-grid { position: relative; z-index: 2; }
+    .hero-bg { z-index: 0; background: var(--ice); }
+    /* No stacking context on the grid, so the portrait below can blend with the hero background. */
+    .hero .hero-grid { position: relative; z-index: auto; }
     .hero-bg::before, .hero-bg::after { z-index: 1; }
-    .hero-media {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .hero-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 75% center;
+
+    /* Studio portrait on a white backdrop: multiply drops the white into the page colour,
+       and the mask feathers the slightly grey right edge and the bottom. The face is never masked. */
+    .hero-portrait { margin: 0; }
+    .hero-portrait img {
       display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      -webkit-mask-image: linear-gradient(to left, transparent 0, #000 28%), linear-gradient(to bottom, #000 78%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to left, transparent 0, #000 28%), linear-gradient(to bottom, #000 78%, transparent 100%);
+      mask-composite: intersect;
     }
-    .hero-media::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        90deg,
-        #ffffff 0%,
-        rgba(255, 255, 255, 0.96) 40%,
-        rgba(255, 255, 255, 0.78) 54%,
-        rgba(255, 255, 255, 0.18) 76%,
-        rgba(255, 255, 255, 0) 100%
-      );
+    @media (min-width: 901px) {
+      .hero .hero-copy { max-width: min(620px, 48vw); position: relative; z-index: 2; }
+      .hero-portrait { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; width: 100%; max-width: min(74vh, 640px); }
+    }
+    /* Desktop: the whole hero fits in one screen. Space is shared out by viewport height,
+       the copy clears the header above and the wave below, and the portrait never outgrows the space left. */
+    @media (min-width: 901px) {
+      .hero {
+        --hero-pad-top: calc(var(--header-h) + clamp(12px, 3vh, 36px));
+        --hero-pad-bottom: clamp(84px, 14vh, 150px);
+        min-height: 100svh;
+        padding-top: var(--hero-pad-top);
+        padding-bottom: var(--hero-pad-bottom);
+      }
+      .hero .hero-grid { column-gap: clamp(24px, 4vw, 72px); }
+      .hero .hero-copy { max-width: min(640px, 50vw); }
+      .hero-portrait {
+        max-width: min(640px, calc(100svh - var(--hero-pad-top) - var(--hero-pad-bottom) - 8px));
+      }
+      .hero .hero-title { margin-top: 0; font-size: clamp(36px, min(4.6vw, 7.4vh), 80px); }
+      /* Keep "Hands-On" whole instead of breaking it at the hyphen */
+      .hero .hero-title .hero-hl { white-space: nowrap; }
+      .hero .hero-sub { margin-top: clamp(10px, 2.2vh, 24px); max-width: 40ch; font-size: clamp(16px, min(1.35vw, 2.4vh), 20px); }
+      .hero .hero-points { margin-top: clamp(12px, 2.6vh, 30px); }
+      .hero .hero-points li { gap: clamp(6px, 1.1vh, 10px); font-size: clamp(13px, 1.9vh, 15px); }
+      .hero .hero-point-icon { width: clamp(38px, 5.6vh, 54px); height: clamp(38px, 5.6vh, 54px); }
+      .hero .hero-points + .hero-ctas { margin-top: clamp(14px, 2.8vh, 32px); }
+    }
+    @media (min-width: 901px) and (max-height: 720px) {
+      .hero .btn-lg { --h: 50px; }
     }
     @media (max-width: 900px) {
-      .hero-media::after {
-        background: linear-gradient(
-          180deg,
-          rgba(255, 255, 255, 0.96) 0%,
-          rgba(255, 255, 255, 0.9) 65%,
-          rgba(255, 255, 255, 0.55) 100%
-        );
-      }
+      .hero .hero-grid { display: flex; flex-direction: column; }
+      .hero-portrait { order: -1; width: min(78vw, 360px); margin: 0 auto clamp(14px, 3vw, 22px); }
     }
     .hero-stats {
       position: relative;
@@ -126,16 +141,14 @@
     <!-- 1. Hero -->
     <section class="hero" id="hero" aria-labelledby="hero-title">
       <div class="hero-bg" aria-hidden="true">
-        <div class="hero-media">
-          <img src="/working-professionals/assets/hero-training-1280.jpg" width="1280" height="590" fetchpriority="high" decoding="async" alt="" />
-        </div>
         <span class="hero-glow"></span>
       </div>
 
       <div class="container hero-grid">
+        <figure class="hero-portrait">
+          <img src="/ai-business-landing/assets/hero-portrait-900.jpg" srcset="/ai-business-landing/assets/hero-portrait-900.jpg 900w, /ai-business-landing/assets/hero-portrait-1600.jpg 1600w" sizes="(max-width: 900px) 360px, 640px" width="900" height="890" fetchpriority="high" decoding="async" alt="AI for Business trainer" />
+        </figure>
         <div class="hero-copy">
-          <p class="hero-eyebrow hero-anim"><span class="hero-eyebrow-rule" aria-hidden="true"></span>Every Friday • 5:30 PM – 8:30 PM IST • Live Online</p>
-
           <h1 class="hero-title" id="hero-title">
             <span class="line"><span class="line-inner">AI for <span class="hero-hl">Business.</span></span></span>
             <span class="line"><span class="line-inner">Practical <span class="hero-hl">Hands-On</span> Session.</span></span>
@@ -156,13 +169,6 @@
             <a class="btn btn-ghost btn-lg" href="#demo"><svg class="icon icon-play" aria-hidden="true"><use href="#i-play"/></svg> See Live Example</a>
           </div>
         </div>
-
-        <ul class="hero-stats hero-anim" aria-label="Session overview">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span><strong>3-Hour</strong> Live Online Session</span></li>
-          <li><svg class="icon icon-star" aria-hidden="true"><use href="#i-star"/></svg><span><strong>Every Friday</strong> 5:30 – 8:30 PM IST</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg><span><strong>Zero Coding</strong> Required</span></li>
-          <li><svg class="icon icon-shield" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Tamil &amp; English</strong> Bilingual</span></li>
-        </ul>
       </div>
     </section>
 
