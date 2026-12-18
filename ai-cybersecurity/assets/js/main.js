@@ -127,21 +127,6 @@
   });
   }
 
-  /* ---------- Small demos ---------- */
-  const words = 'mango lantern bicycle rain copper window monsoon pencil river saffron kettle orbit cricket velvet garden marble ticket harbour pepper cloud tailor violin coconut bridge'.split(' ');
-  $('#shuffle').addEventListener('click', () => {
-    const pool = [...words], pick = [];
-    while (pick.length < 4) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-    $('#phrase').textContent = [...pick, 10 + Math.floor(Math.random() * 90)].join('-') + '!@#%&*'[Math.floor(Math.random() * 6)];
-  });
-  $('#perms').addEventListener('change', () => {
-    const boxes = $$('#perms input'), need = boxes.find(b => b.hasAttribute('data-need'));
-    const extra = boxes.filter(b => b !== need && b.checked).length;
-    $('#perm-t').textContent = !need.checked ? 'The light won’t work without the camera flash. That one is a fair request.'
-      : extra ? `Still sharing ${extra === 1 ? 'one thing' : 'two things'} a torch doesn’t need.`
-      : 'Just right. It has only what it needs to work.';
-  });
-
   /* ---------- Registration form ---------- */
   const form = $('#form'), fail = $('#fail'), send = $('#send');
   const F = { name: $('#name'), phone: $('#phone'), email: $('#email') };
