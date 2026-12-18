@@ -144,6 +144,8 @@ const App = () => (
           <Route path="/ai_teacher/" element={<AiTeacherPage />} />
           <Route path="/ai-teacher" element={<AiTeacherPage />} />
           <Route path="/ai-teacher/" element={<AiTeacherPage />} />
+          <Route path="/ai-training-for-teachers" element={<AiTeacherPage />} />
+          <Route path="/ai-training-for-teachers/" element={<AiTeacherPage />} />
           <Route path="/ai_business" element={<AiBusinessPage />} />
           <Route path="/ai_business/" element={<AiBusinessPage />} />
           <Route path="/ai-business" element={<AiBusinessPage />} />
