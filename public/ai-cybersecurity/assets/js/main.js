@@ -49,8 +49,15 @@
     if (a) track('cta_click', { location: a.dataset.cta });
   });
 
-  /* ---------- Sticky phone button: hidden while the hero button or the form is on screen ---------- */
+  /* ---------- Floating register bar: always on screen, except while the form is open ---------- */
   const dock = $('#dock'), seen = new Map();
+  const sync = () => {
+    const show = !form.hidden && !['form', 'done'].some(id => seen.get(id));
+    dock.classList.toggle('on', show);
+    dock.inert = !show;
+  };
+  // Anywhere on the bar opens the form.
+  dock.addEventListener('click', e => { if (!e.target.closest('.cta')) dock.querySelector('.cta').click(); });
   if ('IntersectionObserver' in window) {
     let viewed = false;
     const io = new IntersectionObserver(es => {
@@ -58,14 +65,12 @@
         seen.set(e.target.id, e.isIntersecting);
         if (e.target.id === 'form' && e.isIntersecting && !viewed) { viewed = true; track('form_view'); }
       });
-      const show = !form.hidden && !['hero-cta', 'form', 'done'].some(id => seen.get(id));
-      dock.classList.toggle('on', show);
-      dock.inert = !show;
+      sync();
     });
-    ['#hero-cta', '#form', '#done'].forEach(q => io.observe($(q)));
-  }
+    ['#form', '#done'].forEach(q => io.observe($(q)));
+  } else sync();
 
-  /* ---------- Pause button for the slow background glow ---------- */
+  /* ---------- Pause button for the looping background motion ---------- */
   const root = document.documentElement, motionBtn = $('#motion');
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   let paused = false;
@@ -83,7 +88,8 @@
   calm.addEventListener('change', roll);
   roll();
 
-  /* ---------- Message check ---------- */
+  /* ---------- Message check (runs only if that demo is on the page) ---------- */
+  if ($('#try')) {
   const notes = [
     ['An unknown number', 'Anyone can claim to be an office. Open the official website yourself.'],
     ['Fear and hurry', 'Scammers want you to rush. Stop and put the phone down.'],
@@ -119,6 +125,7 @@
     tally();
     flags[0].focus({ preventScroll: true });
   });
+  }
 
   /* ---------- Small demos ---------- */
   const words = 'mango lantern bicycle rain copper window monsoon pencil river saffron kettle orbit cricket velvet garden marble ticket harbour pepper cloud tailor violin coconut bridge'.split(' ');
@@ -226,7 +233,7 @@
     } catch (err) {
       track('form_error', { type: err.message === 'not_connected' ? 'not_connected' : 'submit' });
       const a = document.createElement('a');
-      a.href = wa(`Hi, I’d like to register for the Cyber Safe masterclass. My name is ${name}.`);
+      a.href = wa(`Hi, I’d like to register for the AI Cyber Security masterclass. My name is ${name}.`);
       a.target = '_blank';
       a.rel = 'noopener';
       a.textContent = 'register on WhatsApp';
@@ -238,5 +245,5 @@
     }
   });
 
-  $('#invite').href = `https://wa.me/?text=${encodeURIComponent('I’ve registered for a beginner-friendly Cyber Safe masterclass. You can join too: ' + location.origin + location.pathname)}`;
+  $('#invite').href = `https://wa.me/?text=${encodeURIComponent('I’ve registered for a beginner-friendly AI Cyber Security masterclass. You can join too: ' + location.origin + location.pathname)}`;
 })();
