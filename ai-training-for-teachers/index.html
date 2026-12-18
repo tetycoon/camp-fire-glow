@@ -8,7 +8,7 @@
   <title>AI Skills for Teachers and Professors | Tech Tycoon Digital Solution LLP</title>
   <meta name="description" content="A practical AI skill session for teachers and professors. Plan lessons, build slides, set question papers and give feedback faster." />
   <!-- Live address of this page -->
-  <link rel="canonical" href="https://course.techtycoon.in/ai-training-for-teachers/" />
+  <link rel="canonical" href="https://course.techtycoon.in/ai-teacher/" />
   <meta name="theme-color" content="#F0F8FE" />
 
   <!-- ============ Social sharing ============ -->
@@ -16,7 +16,7 @@
   <meta property="og:site_name" content="Tech Tycoon Digital Solution LLP" />
   <meta property="og:title" content="AI Skills for Teachers and Professors" />
   <meta property="og:description" content="Spend less time on paperwork. Spend more time teaching. A practical AI skill session for teachers and professors." />
-  <meta property="og:url" content="https://course.techtycoon.in/ai-training-for-teachers/" />
+  <meta property="og:url" content="https://course.techtycoon.in/ai-teacher/" />
   <meta property="og:image" content="https://course.techtycoon.in/ai-training-for-teachers/assets/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -35,6 +35,10 @@
   <!-- Runs before paint: marks JS as on -->
   <script>
     (function () {
+      if (window.top === window && window.location.search.indexOf('embed=ai_teacher') === -1) {
+        window.location.replace('/ai-teacher/' + window.location.search + window.location.hash);
+        return;
+      }
       var d = document.documentElement;
       d.classList.add('js');
       try {
