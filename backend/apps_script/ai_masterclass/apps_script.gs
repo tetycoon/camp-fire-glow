@@ -362,6 +362,10 @@ function doGet(e) {
   if (params.action === 'reconcileTeacherLeads') {
     return createJsonResponse(reconcileMissedTeacherLeads());
   }
+
+  if (params.action === 'checkTeacherPayments') {
+    return createJsonResponse(checkTeacherLeadsPayments());
+  }
   
   if (params.action === 'whatsapp') {
     markWhatsappClicked(params.orderId);
@@ -2625,6 +2629,83 @@ function reconcileMissedTeacherLeads() {
   }
   SpreadsheetApp.flush();
   return { success: true, backfilledCount: added.length, backfilled: added };
+}
+
+function checkTeacherLeadsPayments() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const teacherSheet = getOrCreateAiTeacherSheet(ss);
+  const layout = getRegSheetLayout(teacherSheet);
+  const rows = teacherSheet.getDataRange().getValues();
+
+  const keyId = getRazorpayKeyId(false);
+  const keySecret = getScriptSecret("RAZORPAY_KEY_SECRET");
+  const authHeader = "Basic " + Utilities.base64Encode(keyId + ":" + keySecret);
+  const res = UrlFetchApp.fetch("https://api.razorpay.com/v1/payments?count=100", {
+    method: "get",
+    headers: { Authorization: authHeader },
+    muteHttpExceptions: true
+  });
+  if (res.getResponseCode() !== 200) {
+    return { success: false, error: "Razorpay API error " + res.getResponseCode() };
+  }
+  const payments = (JSON.parse(res.getContentText()).items || []).filter(function (p) {
+    return p && p.status === "captured";
+  });
+
+  const byEmail = {};
+  const byPhone = {};
+  for (let p = 0; p < payments.length; p++) {
+    const pay = payments[p];
+    const em = String(pay.email || "").trim().toLowerCase();
+    const ph = String(pay.contact || "").replace(/\D/g, "").slice(-10);
+    if (em && !byEmail[em]) byEmail[em] = pay;
+    if (ph && !byPhone[ph]) byPhone[ph] = pay;
+  }
+
+  const targetNames = {
+    "karthik.periannan@gmail.com": true,
+    "pbanu30phd@gmail.com": true,
+    "saravananm180982@gmail.com": true,
+    "mudaliyarprabhu2005@gmail.com": true,
+    "devanadhen80@gmail.com": true,
+    "crcathani@gmail.com": true,
+    "gb.vicky2484@gmail.com": true,
+    "dsfdsf@gmail.com": true,
+    "mdusman@gmail.com": true
+  };
+
+  const results = [];
+  let updatedCount = 0;
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const em = String(r[2] || "").trim().toLowerCase();
+    const ph = String(r[3] || "").replace(/\D/g, "").slice(-10);
+    const status = String(r[layout.status] || "").trim();
+    const isTarget = Boolean(targetNames[em]);
+    if (!isTarget && status === "✅ PAID") continue;
+
+    const match = (em && byEmail[em]) || (ph && byPhone[ph]) || null;
+    if (match) {
+      const paidInr = Math.round((Number(match.amount) || 0) / 100);
+      if (status !== "✅ PAID") {
+        teacherSheet.getRange(i + 1, layout.status + 1).setValue("✅ PAID");
+        teacherSheet.getRange(i + 1, layout.paymentId + 1).setValue(sanitizeCell(match.id));
+        if (match.order_id) teacherSheet.getRange(i + 1, layout.orderId + 1).setValue(sanitizeCell(match.order_id));
+        if (paidInr > 0) teacherSheet.getRange(i + 1, 7).setValue(paidInr);
+        updatedCount++;
+      }
+      if (isTarget) {
+        results.push({ name: r[1], email: em, phone: ph, paid: true, paymentId: match.id, amountInr: paidInr });
+      }
+    } else if (isTarget) {
+      results.push({ name: r[1], email: em, phone: ph, paid: false });
+    }
+  }
+  if (updatedCount > 0) {
+    writeToLogs("CHECK_TEACHER_PAYMENTS", "Marked " + updatedCount + " ai_teacher row(s) as PAID from Razorpay", SHEET_NAME_AI_TEACHER);
+  }
+  SpreadsheetApp.flush();
+  return { success: true, razorpayCapturedChecked: payments.length, updatedCount: updatedCount, nineLeadsStatus: results };
 }
 
 function getLandingLeads() {
