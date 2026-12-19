@@ -358,6 +358,10 @@ function doGet(e) {
     const createdRegs = ensureAllRegistrationSheets(ss);
     return createJsonResponse({ success: true, logTabs: createdLogs, registrationTabs: createdRegs });
   }
+
+  if (params.action === 'reconcileTeacherLeads') {
+    return createJsonResponse(reconcileMissedTeacherLeads());
+  }
   
   if (params.action === 'whatsapp') {
     markWhatsappClicked(params.orderId);
@@ -2512,6 +2516,22 @@ function saveLandingLead(data) {
       sanitizeCell(String(data.userAgent || "").substring(0, 300))
     ]);
     SpreadsheetApp.flush();
+    writeToLogs("LANDING_LEAD_SAVED", "Lead: " + leadId + " | Name: " + check.name + " | Page: " + (data.pageUrl || ""), data);
+    if (isAiTeacherRegistration(data, null)) {
+      try {
+        saveToSheet({
+          name: check.name,
+          email: check.email,
+          phone: check.phone,
+          userType: "AI for Teachers",
+          trackId: "teachers",
+          pageUrl: data.pageUrl || "",
+          amount: 299
+        }, leadId);
+      } catch (tErr) {
+        writeToLogs("LANDING_LEAD_TEACHER_SYNC_WARN", tErr.message, data);
+      }
+    }
     return { success: true, leadId: leadId };
   } catch (err) {
     writeToLogs("LANDING_LEAD_ERROR", err.message);
@@ -2519,6 +2539,92 @@ function saveLandingLead(data) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function reconcileMissedTeacherLeads() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const teacherSheet = getOrCreateAiTeacherSheet(ss);
+  const layout = getRegSheetLayout(teacherSheet);
+  const existingRows = teacherSheet.getDataRange().getValues();
+  const seenEmails = {};
+  const seenPhones = {};
+  for (let i = 1; i < existingRows.length; i++) {
+    const em = String(existingRows[i][2] || "").trim().toLowerCase();
+    const ph = String(existingRows[i][3] || "").replace(/\D/g, "").slice(-10);
+    if (em) seenEmails[em] = true;
+    if (ph) seenPhones[ph] = true;
+  }
+
+  const added = [];
+  const normPhone = function (v) { return String(v || "").replace(/\D/g, "").slice(-10); };
+  const isTeacherUrlOrText = function (v) {
+    const s = String(v || "").toLowerCase();
+    return s.indexOf("ai_teacher") !== -1 || s.indexOf("ai-teacher") !== -1 || s.indexOf("ai-training-for-teachers") !== -1 || s.indexOf("ai for teacher") !== -1;
+  };
+
+  // 1. Scan Landing_Leads
+  const landingSheet = ss.getSheetByName(SHEET_NAME_LANDING_LEADS);
+  if (landingSheet) {
+    const lRows = landingSheet.getDataRange().getValues();
+    for (let i = 1; i < lRows.length; i++) {
+      const r = lRows[i];
+      const pageUrl = String(r[5] || "");
+      if (!isTeacherUrlOrText(pageUrl)) continue;
+      const email = String(r[4] || "").trim().toLowerCase();
+      const phone10 = normPhone(r[3]);
+      if ((email && seenEmails[email]) || (phone10 && seenPhones[phone10])) continue;
+      const leadId = String(r[1] || ("lead_backfill_" + i));
+      teacherSheet.appendRow(buildRegSheetRow(layout, {
+        timestamp: r[0] || new Date(),
+        name: sanitizeCell(r[2] || ""),
+        email: sanitizeCell(email),
+        phone: "'" + String(r[3] || "").replace(/^'/, ""),
+        profession: "AI for Teachers",
+        language: "Online Session (Live)",
+        amount: 299,
+        status: "INITIATED",
+        batch: "AI for Teachers (Live Online)",
+        sessionDate: "To Be Announced",
+        orderId: leadId,
+        paymentId: "",
+        emailStatus: "WAITING",
+        whatsappClicked: "NO",
+        reminder24h: "NO",
+        reminder2h: "NO",
+        reminder15m: "NO",
+        pageUrl: sanitizeCell(pageUrl),
+        sessionTime: "5:30 PM – 8:30 PM IST",
+        preferredSlot: "To Be Announced (5:30 PM – 8:30 PM IST)"
+      }));
+      if (email) seenEmails[email] = true;
+      if (phone10) seenPhones[phone10] = true;
+      added.push({ source: "Landing_Leads", name: r[2], phone: String(r[3] || "").replace(/^'/, ""), email: email, pageUrl: pageUrl, leadId: leadId });
+    }
+  }
+
+  // 2. Scan primary ai-business sheet in case any teacher row landed there
+  const mainSheet = getPrimaryBusinessSheet(ss);
+  if (mainSheet && mainSheet.getName() !== SHEET_NAME_AI_TEACHER) {
+    const mLayout = getRegSheetLayout(mainSheet);
+    const mRows = mainSheet.getDataRange().getValues();
+    for (let i = 1; i < mRows.length; i++) {
+      const r = mRows[i];
+      if (!isTeacherUrlOrText(r[4]) && !isTeacherUrlOrText(r[mLayout.batch]) && !isTeacherUrlOrText(r[mLayout.pageUrl])) continue;
+      const email = String(r[2] || "").trim().toLowerCase();
+      const phone10 = normPhone(r[3]);
+      if ((email && seenEmails[email]) || (phone10 && seenPhones[phone10])) continue;
+      teacherSheet.appendRow(r);
+      if (email) seenEmails[email] = true;
+      if (phone10) seenPhones[phone10] = true;
+      added.push({ source: mainSheet.getName(), name: r[1], phone: String(r[3] || "").replace(/^'/, ""), email: email, orderId: r[mLayout.orderId] || "" });
+    }
+  }
+
+  if (added.length > 0) {
+    writeToLogs("RECONCILE_TEACHER_LEADS", "Backfilled " + added.length + " missed lead(s): " + JSON.stringify(added), SHEET_NAME_AI_TEACHER);
+  }
+  SpreadsheetApp.flush();
+  return { success: true, backfilledCount: added.length, backfilled: added };
 }
 
 function getLandingLeads() {
