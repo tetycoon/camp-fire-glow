@@ -13,44 +13,293 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="/ai-training-for-teachers/css/styles.css" />
   <style>
-    .hero-bg { z-index: 0; }
-    .hero-grid { position: relative; z-index: 2; }
+    .hero-bg { z-index: 0; background: var(--ice); }
+    /* No stacking context on the grid, so the portrait below can blend with the hero background. */
+    .hero .hero-grid { position: relative; z-index: auto; }
     .hero-bg::before, .hero-bg::after { z-index: 1; }
-    .hero-media {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .hero-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 75% center;
+
+    /* Studio portrait on a white backdrop: multiply drops the white into the page colour,
+       and the mask feathers the slightly grey right edge and the bottom. The face is never masked. */
+    .hero-portrait { margin: 0; }
+    .hero-portrait img {
       display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      -webkit-mask-image: linear-gradient(to left, transparent 0, #000 28%), linear-gradient(to bottom, #000 78%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to left, transparent 0, #000 28%), linear-gradient(to bottom, #000 78%, transparent 100%);
+      mask-composite: intersect;
     }
-    .hero-media::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        90deg,
-        #ffffff 0%,
-        rgba(255, 255, 255, 0.96) 40%,
-        rgba(255, 255, 255, 0.78) 54%,
-        rgba(255, 255, 255, 0.18) 76%,
-        rgba(255, 255, 255, 0) 100%
-      );
+    @media (min-width: 901px) {
+      .hero .hero-copy { max-width: min(620px, 48vw); position: relative; z-index: 2; }
+      .hero-portrait { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; width: 100%; max-width: min(74vh, 640px); }
+    }
+    /* Desktop: the whole hero fits in one screen. Space is shared out by viewport height,
+       the copy clears the header above and the wave below, and the portrait never outgrows the space left. */
+    @media (min-width: 901px) {
+      .hero {
+        --hero-pad-top: calc(var(--header-h) + clamp(12px, 3vh, 36px));
+        /* Clears the fixed register bar (bar + trainer cut-out reach ~140px up from the bottom) */
+        --hero-pad-bottom: clamp(152px, 17vh, 184px);
+        min-height: 100svh;
+        padding-top: var(--hero-pad-top);
+        padding-bottom: var(--hero-pad-bottom);
+      }
+      .hero .hero-grid { column-gap: clamp(24px, 4vw, 72px); }
+      .hero .hero-copy { max-width: min(640px, 50vw); }
+      .hero-portrait {
+        max-width: min(640px, calc(100svh - var(--hero-pad-top) - var(--hero-pad-bottom) - 8px));
+      }
+      .hero .hero-title { margin-top: 0; font-size: clamp(36px, min(4.6vw, 7.4vh), 80px); }
+      /* Keep "Hands-On" whole instead of breaking it at the hyphen */
+      .hero .hero-title .hero-hl { white-space: nowrap; }
+      .hero .hero-sub { margin-top: clamp(10px, 2.2vh, 24px); max-width: 40ch; font-size: clamp(16px, min(1.35vw, 2.4vh), 20px); }
+      .hero .hero-points { margin-top: clamp(12px, 2.6vh, 30px); }
+      .hero .hero-points li { gap: clamp(6px, 1.1vh, 10px); font-size: clamp(13px, 1.9vh, 15px); }
+      .hero .hero-point-icon { width: clamp(38px, 5.6vh, 54px); height: clamp(38px, 5.6vh, 54px); }
+      .hero .hero-points + .hero-ctas { margin-top: clamp(14px, 2.8vh, 32px); }
+    }
+    /* Shorter laptop screens: a little tighter so the copy ends above the fixed register bar */
+    @media (min-width: 901px) and (max-height: 820px) {
+      .hero .hero-title { font-size: clamp(34px, min(4.6vw, 6.5vh), 80px); }
+      .hero .hero-sub { margin-top: clamp(8px, 1.6vh, 18px); font-size: clamp(15px, min(1.3vw, 2.2vh), 19px); }
+      .hero .hero-points { margin-top: clamp(10px, 1.8vh, 22px); }
+      .hero .hero-point-icon { width: clamp(34px, 5vh, 48px); height: clamp(34px, 5vh, 48px); }
+      .hero .hero-points + .hero-ctas { margin-top: clamp(12px, 2vh, 24px); }
+    }
+    @media (min-width: 901px) and (max-height: 720px) {
+      .hero .btn-lg { --h: 50px; }
     }
     @media (max-width: 900px) {
-      .hero-media::after {
-        background: linear-gradient(
-          180deg,
-          rgba(255, 255, 255, 0.96) 0%,
-          rgba(255, 255, 255, 0.9) 65%,
-          rgba(255, 255, 255, 0.55) 100%
-        );
+      .hero .hero-grid { display: flex; flex-direction: column; }
+      .hero-portrait { order: -1; width: min(78vw, 360px); margin: 0 auto clamp(14px, 3vw, 22px); }
+    }
+    /* ---------- Desktop hero showcase ----------
+       Centred layout: badge, trainer in a blue arch with floating cards, lockup and live pill,
+       then the headline, points and buttons centred below. Phones get the same, minus the cards. */
+    /* The portrait is a transparent cut-out: natural colours on the blue arch, no blending */
+    .hs-stage .hero-portrait img {
+      mix-blend-mode: normal;
+      -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 98%);
+      mask-image: linear-gradient(to bottom, #000 74%, transparent 98%);
+    }
+    @media (max-width: 900px) {
+      .hero .hero-grid { align-items: center; text-align: center; }
+      .hs-card { display: none; }
+      .hs-badge {
+        order: -2; display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px;
+        padding: 9px 16px; border-radius: 999px; background: rgba(255, 255, 255, .8); border: 1px solid #cfe0fb;
+        box-shadow: 0 0 0 4px rgba(59, 123, 245, .08), 0 10px 24px -14px rgba(31, 95, 224, .5);
+        font-family: Inter, "Segoe UI", system-ui, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #0b1f45;
       }
+      .hs-badge span { color: #3b7bf5; }
+      .hs-badge b { font-size: 1.5em; font-weight: 800; letter-spacing: 0; color: #1f5fe0; }
+      .hs-stage { order: -1; position: relative; width: min(88vw, 400px); margin: 0 auto 20px; padding-bottom: 50px; }
+      .hs-arch {
+        position: absolute; left: 0; right: 0; top: 9%; bottom: 50px; border-radius: 999px 999px 0 0;
+        background: radial-gradient(120% 85% at 50% 8%, #a9c9ff 0, #6a9ef3 42%, #3271e3 100%);
+        -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+      }
+      .hero .hs-stage .hero-portrait { order: 0; position: relative; width: 100%; margin: 0; }
+      .hs-lockup {
+        position: absolute; z-index: 2; left: 50%; bottom: 56px; transform: translateX(-50%); margin: 0;
+        display: flex; align-items: center; gap: 10px; white-space: nowrap; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: #0b1f45;
+      }
+      .hs-lockup b { font-size: clamp(17px, 5vw, 22px); font-weight: 800; letter-spacing: -.03em; }
+      .hs-sep { width: 2px; height: 28px; background: #0b1f45; opacity: .8; }
+      .hs-prod { display: flex; align-items: center; gap: 5px; text-align: left; }
+      .hs-prod svg { width: 16px; height: 16px; fill: none; stroke: #1f5fe0; stroke-width: 2; stroke-linejoin: round; }
+      .hs-prod > span { display: flex; flex-direction: column; font-size: clamp(12px, 3.6vw, 15px); font-weight: 800; text-transform: uppercase; line-height: 1.05; }
+      .hs-prod small { font-size: 7.5px; font-style: italic; font-weight: 700; letter-spacing: .22em; color: #1f5fe0; margin-top: 2px; }
+      .hs-live {
+        position: absolute; z-index: 2; left: 50%; bottom: 0; transform: translateX(-50%); margin: 0;
+        display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 9px 14px; border-radius: 999px;
+        background: #fff; border: 2px solid #cfe0fb; box-shadow: 0 0 0 4px rgba(59, 123, 245, .12), 0 10px 24px -14px rgba(31, 95, 224, .5);
+        font-family: Inter, "Segoe UI", system-ui, sans-serif; font-size: clamp(9.5px, 2.9vw, 12px); font-weight: 500; text-transform: uppercase; color: #0b1f45;
+      }
+      .hs-live i { flex: none; width: 11px; height: 11px; border-radius: 50%; background: #ef2b2b; box-shadow: 0 0 0 3px #fde2e2; animation: hs-pulse 1.6s infinite; }
+      .hs-live b { font-weight: 700; }
+      .hero .hero-sub { margin-left: auto; margin-right: auto; }
+      .hero .hero-points, .hero .hero-ctas { justify-content: center; }
+    }
+    @media (min-width: 901px) {
+      .hero { display: block; min-height: 0; padding-bottom: clamp(120px, 14vh, 160px); }
+      .hero .hero-grid { display: flex; flex-direction: column; align-items: center; text-align: center; }
+      .hs-badge {
+        display: inline-flex; align-items: center; gap: 14px; margin: 0 0 clamp(12px, 2.2vh, 24px);
+        padding: 12px 30px; border-radius: 999px; background: rgba(255, 255, 255, .78); border: 1px solid #cfe0fb;
+        box-shadow: 0 0 0 5px rgba(59, 123, 245, .08), 0 12px 30px -16px rgba(31, 95, 224, .5);
+        font-family: Inter, "Segoe UI", system-ui, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #0b1f45;
+      }
+      .hs-badge span { color: #3b7bf5; }
+      .hs-badge b { font-size: 1.6em; font-weight: 800; letter-spacing: 0; color: #1f5fe0; }
+
+      .hs-stage { position: relative; width: min(560px, 42vw); padding-bottom: 66px; }
+      .hs-arch {
+        position: absolute; left: 0; right: 0; top: 9%; bottom: 66px; border-radius: 999px 999px 0 0;
+        background: radial-gradient(120% 85% at 50% 8%, #a9c9ff 0, #6a9ef3 42%, #3271e3 100%);
+        -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+      }
+      .hero .hero-portrait { position: relative; width: 100%; max-width: none; margin: 0; justify-self: auto; align-self: auto; }
+
+      .hs-card {
+        position: absolute; z-index: 3; width: clamp(200px, 18vw, 262px); padding: 18px 20px; margin: 0;
+        border-radius: 18px; background: #fff; border: 1px solid #e3ecfb; text-align: left;
+        box-shadow: 0 26px 50px -26px rgba(15, 23, 42, .4);
+        font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      }
+      .hs-card p { margin: 0; }
+      .hs-card-l { right: calc(100% - 70px); top: 9%; }
+      .hs-card-r { left: calc(100% - 70px); top: 39%; }
+      .hs-label { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #5b6b86; }
+      .hs-label i { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; }
+      .hs-big { margin-top: 8px !important; font-size: clamp(26px, 2.3vw, 34px); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; color: #1f5fe0; }
+      .hs-small { margin-top: 4px !important; font-size: 13px; color: #475569; }
+      .hs-spark { display: block; width: 100%; height: 46px; margin-top: 10px; }
+      .hs-tag { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 999px; background: #e7f8ee; color: #13824a; font-size: 12px; font-weight: 700; }
+      .hs-prompt { margin-top: 12px !important; font-size: 14.5px; line-height: 1.5; color: #0b1f45; }
+      .hs-result { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px !important; padding: 11px 14px; border-radius: 10px; background: #0b1736; color: #fff; font-size: 13.5px; font-weight: 600; }
+      .hs-result em { font-style: normal; font-size: 12.5px; color: #4ade80; white-space: nowrap; }
+
+      .hs-lockup {
+        position: absolute; z-index: 2; left: 50%; bottom: 74px; transform: translateX(-50%); margin: 0;
+        display: flex; align-items: center; gap: 16px; white-space: nowrap; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: #0b1f45;
+      }
+      .hs-lockup b { font-size: clamp(24px, 2.2vw, 32px); font-weight: 800; letter-spacing: -.03em; }
+      .hs-sep { width: 2px; height: 38px; background: #0b1f45; opacity: .8; }
+      .hs-prod { display: flex; align-items: center; gap: 8px; text-align: left; }
+      .hs-prod svg { fill: none; stroke: #1f5fe0; stroke-width: 2; stroke-linejoin: round; }
+      .hs-prod > span { display: flex; flex-direction: column; font-size: clamp(17px, 1.5vw, 22px); font-weight: 800; text-transform: uppercase; line-height: 1.05; }
+      .hs-prod small { font-size: 10.5px; font-style: italic; font-weight: 700; letter-spacing: .28em; color: #1f5fe0; margin-top: 3px; }
+      .hs-live {
+        position: absolute; z-index: 2; left: 50%; bottom: 0; transform: translateX(-50%); margin: 0;
+        display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; padding: 12px 26px; border-radius: 999px;
+        background: #fff; border: 2px solid #cfe0fb; box-shadow: 0 0 0 5px rgba(59, 123, 245, .12), 0 14px 30px -16px rgba(31, 95, 224, .5);
+        font-family: Inter, "Segoe UI", system-ui, sans-serif; font-size: 15px; font-weight: 500; letter-spacing: .02em; text-transform: uppercase; color: #0b1f45;
+      }
+      .hs-live i { width: 16px; height: 16px; border-radius: 50%; background: #ef2b2b; box-shadow: 0 0 0 4px #fde2e2; animation: hs-pulse 1.6s infinite; }
+      .hs-live b { font-weight: 700; }
+
+      .hero .hero-copy { max-width: 880px; margin: clamp(24px, 3.6vh, 44px) auto 0; }
+      .hero .hero-sub { margin-left: auto; margin-right: auto; max-width: 54ch; }
+      .hero .hero-points, .hero .hero-ctas { justify-content: center; }
+    }
+    /* Smaller laptops: cards sit a little further out and higher, so they never cover the lockup */
+    @media (min-width: 901px) and (max-width: 1199px) {
+      .hs-card { width: 228px; padding: 16px 18px; }
+      .hs-card-l { right: calc(100% - 44px); top: 6%; }
+      .hs-card-r { left: calc(100% - 44px); top: 27%; }
+      .hs-spark { height: 36px; }
+      .hs-result span { white-space: nowrap; }
+    }
+    @keyframes hs-pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 43, 43, .55); } 100% { box-shadow: 0 0 0 10px rgba(239, 43, 43, 0); } }
+    @media (prefers-reduced-motion: reduce) { .hs-live i { animation: none; } }
+
+    /* ---------- Header ticker ----------
+       The ticker sits inside the fixed header. --header-h now includes it, so every offset that uses
+       --header-h (hero padding, anchor scroll offset) moves down with it automatically. */
+    :root { --tk-h: 34px; --nav-h: 68px; --header-h: calc(var(--nav-h) + var(--tk-h)); }
+    @media (min-width: 768px) { :root { --tk-h: 38px; --nav-h: 76px; } }
+    .site-header .header-inner { height: var(--nav-h); }
+    .tk {
+      height: var(--tk-h); display: flex; align-items: center; overflow: hidden; white-space: nowrap;
+      background: #0b1736; color: #e7eeff;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif; font-size: .85rem; font-weight: 700; letter-spacing: .03em;
+    }
+    .tk-track { display: inline-flex; animation: tk-scroll 20s linear infinite; }
+    .tk:hover .tk-track { animation-play-state: paused; }
+    .tk-set { display: inline-flex; margin: 0; white-space: nowrap; }
+    .tk span { display: inline-flex; align-items: center; gap: 22px; padding-right: 22px; }
+    .tk span::after { content: "✦"; color: #9cc4ff; font-size: .8em; }
+    .tk b { color: #7ff0ff; font-weight: 800; }
+    .tk .tk-live { gap: 8px; color: #ffb3be; text-transform: uppercase; letter-spacing: .1em; }
+    .tk .tk-live i { width: 7px; height: 7px; border-radius: 50%; background: #ff5a6e; animation: tk-ping 1.4s infinite; }
+    .tk .tk-live::after { margin-left: 14px; }
+    @media (max-width: 767px) { .tk { font-size: .78rem; } .tk-track { animation-duration: 16s; } }
+    @keyframes tk-scroll { to { transform: translateX(-50%); } }
+    @keyframes tk-ping { 0% { box-shadow: 0 0 0 0 rgba(255, 90, 110, .6); } 100% { box-shadow: 0 0 0 8px rgba(255, 90, 110, 0); } }
+    @media (prefers-reduced-motion: reduce) { .tk-track, .tk .tk-live i { animation: none; } }
+
+    /* ---------- Floating register bar ---------- */
+    .rb-dock {
+      --rb-blue: #1f5fe0; --rb-blue2: #3b7bf5; --rb-navy: #0b1736; --rb-ease: cubic-bezier(.2, .8, .2, 1);
+      position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 60;
+      max-width: 680px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 7px 7px 7px 178px; border-radius: 999px; cursor: pointer; color: #fff;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(120% 180% at 0 0, #9cc4ff 0, rgba(156, 196, 255, 0) 45%), linear-gradient(90deg, var(--rb-blue2), var(--rb-blue));
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .35) inset, 0 18px 40px -14px rgba(31, 95, 224, .8), 0 0 0 5px rgba(59, 123, 245, .15);
+      transform: translateY(160%); visibility: hidden;
+      transition: transform .45s var(--rb-ease), visibility .45s;
+    }
+    .rb-dock::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: repeating-radial-gradient(circle at 0 50%, transparent 0 26px, rgba(255, 255, 255, .07) 26px 27px); }
+    .rb-dock::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .28) 50%, transparent 60%) 0 0 / 250% 100% no-repeat; animation: rb-shine 5s ease-in-out infinite; }
+    .rb-dock > * { position: relative; z-index: 1; }
+    .rb-dock.on { transform: none; visibility: visible; }
+    .rb-pop { position: absolute !important; left: 16px; bottom: 0; z-index: 2 !important; width: 160px; height: 172px; overflow: hidden; border-bottom-left-radius: 32px; pointer-events: none; }
+    .rb-pop img { position: absolute; left: 0; bottom: -6px; width: 160px; height: auto; max-width: none; filter: drop-shadow(0 10px 16px rgba(7, 31, 88, .35)); }
+    .rb-dock:not(.on) .rb-pop { visibility: hidden; }
+    .rb-dock.on .rb-pop img { animation: rb-popup .7s cubic-bezier(.2, .9, .3, 1.4) .2s both; }
+    .rb-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; line-height: 1.1; }
+    .rb-price { display: flex; align-items: center; gap: 8px; }
+    .rb-price b { font-weight: 800; font-size: 1.55rem; letter-spacing: -.03em; }
+    .rb-price em { white-space: nowrap; padding: 3px 8px; border-radius: 999px; background: #fff; color: var(--rb-blue); font-style: normal; font-size: .68rem; font-weight: 800; letter-spacing: .06em; }
+    .rb-info small { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; white-space: nowrap; opacity: .95; }
+    .rb-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: rb-pulse 1.6s infinite; }
+    .rb-cta {
+      position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      min-height: 52px; padding: 6px 6px 6px 22px; border-radius: 999px; overflow: hidden; isolation: isolate;
+      background: var(--rb-navy); color: #fff; text-decoration: none; font-weight: 700; font-size: .85rem; letter-spacing: .04em; text-transform: uppercase;
+      box-shadow: 0 8px 20px -8px rgba(11, 23, 54, .8); transition: transform .2s var(--rb-ease);
+    }
+    .rb-cta i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--rb-blue2); transition: transform .35s var(--rb-ease); }
+    .rb-cta svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; animation: rb-nudge 1.6s ease-in-out infinite; }
+    .rb-cta:active { transform: scale(.98); }
+    @media (hover: hover) {
+      .rb-cta:hover { transform: translateY(-2px); }
+      .rb-cta:hover i { transform: rotate(-45deg) scale(1.06); }
+    }
+    .rb-cta:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    /* Room at the end of the page so the bar never covers the footer */
+    body:has(.rb-dock) { padding-bottom: 96px; }
+    html:has(.rb-dock.on) { scroll-padding-bottom: 96px; }
+    /* Desktop: a slightly smaller cut-out so the always-visible bar stays clear of the hero content */
+    @media (min-width: 901px) {
+      .rb-dock { padding-left: 150px; }
+      .rb-pop { width: 124px; height: 130px; border-bottom-left-radius: 30px; }
+      .rb-pop img { width: 124px; }
+    }
+    @media (max-width: 600px) {
+      .rb-dock { gap: 8px; padding-left: 112px; }
+      .rb-pop { left: 8px; width: 106px; height: 118px; border-bottom-left-radius: 26px; }
+      .rb-pop img { width: 106px; }
+      .rb-price b { font-size: 1.25rem; }
+      .rb-price em { font-size: .6rem; padding: 2px 6px; letter-spacing: .04em; }
+      .rb-info small { font-size: .72rem; }
+      .rb-hw { display: none; }
+      .rb-cta { min-height: 46px; padding-left: 14px; gap: 8px; font-size: .75rem; }
+      .rb-cta i { width: 34px; height: 34px; }
+      body:has(.rb-dock) { padding-bottom: 80px; }
+    }
+    @media (max-width: 380px) {
+      .rb-price { gap: 5px; }
+      .rb-price em { letter-spacing: .02em; padding: 2px 5px; }
+      .rb-cta { padding: 6px 16px; }
+      .rb-cta i { display: none; }
+      .rb-dock { padding-left: 100px; }
+      .rb-pop { width: 94px; height: 108px; }
+      .rb-pop img { width: 94px; }
+    }
+    @keyframes rb-shine { 0%, 55% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+    @keyframes rb-popup { 0% { transform: translateY(50px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+    @keyframes rb-nudge { 50% { transform: translateX(4px); } }
+    @keyframes rb-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .8); } 100% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); } }
+    @media (prefers-reduced-motion: reduce) {
+      .rb-dock { transition: none; }
+      .rb-dock::after, .rb-dot, .rb-cta svg, .rb-dock.on .rb-pop img { animation: none; }
     }
     .hero-stats {
       position: relative;
@@ -103,6 +352,7 @@
   </svg>
 
   <header class="site-header" id="top">
+    <div class="tk" aria-label="Session highlights"><div class="tk-track"><p class="tk-set"><span class="tk-live"><i></i>Live masterclass</span><span>AI for Students · 3 hours, live online</span><span>Just <b>₹99</b> incl. GST</span><span>Build your AI career roadmap</span><span>Write an ATS-winning resume with AI</span><span>Practise mock interviews with AI</span><span>Smart study planner</span><span>Beginner-friendly · Zero coding needed</span></p><p class="tk-set" aria-hidden="true"><span class="tk-live"><i></i>Live masterclass</span><span>AI for Students · 3 hours, live online</span><span>Just <b>₹99</b> incl. GST</span><span>Build your AI career roadmap</span><span>Write an ATS-winning resume with AI</span><span>Practise mock interviews with AI</span><span>Smart study planner</span><span>Beginner-friendly · Zero coding needed</span></p></div></div>
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Tech Tycoon Digital Solution LLP, back to top">
         <img src="/ai-training-for-teachers/assets/logo-mark.png" alt="" width="40" height="40" class="brand-mark" />
@@ -126,16 +376,34 @@
     <!-- 1. Hero -->
     <section class="hero" id="hero" aria-labelledby="hero-title">
       <div class="hero-bg" aria-hidden="true">
-        <div class="hero-media">
-          <img src="/images/summer_camp.jpg" width="1280" height="720" fetchpriority="high" decoding="async" alt="" />
-        </div>
         <span class="hero-glow"></span>
       </div>
 
       <div class="container hero-grid">
+        <!-- Desktop showcase: badge, trainer in a blue arch, floating cards, lockup, live pill.
+             On phones only the portrait shows (the rest is hidden), so the mobile layout is unchanged. -->
+        <p class="hs-badge"><span aria-hidden="true">✦</span> The smartest career move of <b>2027</b> <span aria-hidden="true">✦</span></p>
+        <div class="hs-stage">
+          <span class="hs-arch" aria-hidden="true"></span>
+          <figure class="hero-portrait">
+            <img src="/ai-student-landing/assets/hero-portrait-cut-720.webp" srcset="/ai-student-landing/assets/hero-portrait-cut-720.webp 720w, /ai-student-landing/assets/hero-portrait-cut-1200.webp 1200w" sizes="(max-width: 900px) 86vw, 560px" width="720" height="712" fetchpriority="high" decoding="async" alt="AI for Students trainer" />
+          </figure>
+          <div class="hs-card hs-card-l" aria-hidden="true">
+            <p class="hs-label">Your AI career roadmap</p>
+            <p class="hs-big">Plan ready</p>
+            <p class="hs-small">career path, skills &amp; next steps</p>
+            <svg class="hs-spark" viewBox="0 0 220 56" preserveAspectRatio="none"><defs><linearGradient id="hsFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b7bf5" stop-opacity=".25"/><stop offset="1" stop-color="#3b7bf5" stop-opacity="0"/></linearGradient></defs><path d="M0 48 C 40 44 70 40 100 36 S 150 22 180 16 S 210 10 220 8 L220 56 L0 56 Z" fill="url(#hsFill)"/><path d="M0 48 C 40 44 70 40 100 36 S 150 22 180 16 S 210 10 220 8" fill="none" stroke="#1f5fe0" stroke-width="2.4" stroke-linecap="round"/><circle cx="218" cy="8" r="4" fill="#3b7bf5"/></svg>
+            <span class="hs-tag">▲ Built with AI, live in class</span>
+          </div>
+          <div class="hs-card hs-card-r" aria-hidden="true">
+            <p class="hs-label"><i></i>Live · you type</p>
+            <p class="hs-prompt">Build an ATS resume for my data analyst internship application</p>
+            <p class="hs-result"><span>Resume ready</span><em>● Ready</em></p>
+          </div>
+          <p class="hs-lockup" aria-hidden="true"><b>Tech Tycoon</b><span class="hs-sep"></span><span class="hs-prod"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/></svg><span>AI for Students<small>Career guidance live</small></span></span></p>
+          <p class="hs-live"><i aria-hidden="true"></i>Live online masterclass · <b>3 hours · ₹99</b> incl. GST</p>
+        </div>
         <div class="hero-copy">
-          <p class="hero-eyebrow hero-anim"><span class="hero-eyebrow-rule" aria-hidden="true"></span>Upcoming Batch • 3-Hour Live Session</p>
-
           <h1 class="hero-title" id="hero-title">
             <span class="line"><span class="line-inner">Build Your <span class="hero-hl">Future.</span></span></span>
             <span class="line"><span class="line-inner">Career Guidance with <span class="hero-hl">AI.</span></span></span>
@@ -156,13 +424,6 @@
             <a class="btn btn-ghost btn-lg" href="#demo"><svg class="icon icon-play" aria-hidden="true"><use href="#i-play"/></svg> Watch Demo</a>
           </div>
         </div>
-
-        <ul class="hero-stats hero-anim" aria-label="Why students choose us">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span><strong>School &amp; College</strong> Freshers Welcome</span></li>
-          <li><svg class="icon icon-star" aria-hidden="true"><use href="#i-star"/></svg><span><strong>4.9/5</strong> Student Rating</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg><span><strong>90-Day</strong> Skill Action Plan</span></li>
-          <li><svg class="icon icon-shield" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Tamil &amp; English</strong> Live Interactive</span></li>
-        </ul>
       </div>
     </section>
 
@@ -513,25 +774,30 @@
         </a>
         <p>Empowering students and freshers with AI career clarity and future-ready skills.</p>
       </div>
-      <nav class="footer-links" aria-label="Footer">
-        <p class="footer-h">Links</p>
-        <a href="https://techtycoon.in" target="_blank" rel="noopener">techtycoon.in <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
-        <a href="/ai_masterclass/">All 4 Tracks <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
-      </nav>
-      <div class="footer-cta">
-        <p class="footer-h">Start early</p>
-        <a class="btn btn-primary" href="#pricing" data-register>Register Now <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-      </div>
     </div>
     <div class="container footer-bottom">
       <p>&copy; <span id="year">2026</span> Tech Tycoon Digital Solution LLP. All rights reserved.</p>
     </div>
   </footer>
 
-  <div class="sticky-cta" aria-hidden="true">
-    <div class="sticky-cta-text"><strong>AI for Students</strong><span>Upcoming Batch • From ₹99</span></div>
-    <a class="btn btn-primary" href="#pricing" data-register tabindex="-1">Register Now</a>
+  <!-- Floating register bar: fixed at the bottom of the screen on every part of the page -->
+  <div class="rb-dock on" id="rb-dock">
+    <span class="rb-pop" aria-hidden="true"><img src="/ai-business-landing/assets/trainer-cut.webp" width="500" height="500" alt="" decoding="async" /></span>
+    <p class="rb-info">
+      <span class="rb-price"><b>₹99</b><em>INCL. GST</em></span>
+      <small><span class="rb-dot"></span>Live<span class="rb-hw"> masterclass</span> · 3 hours</small>
+    </p>
+    <a class="rb-cta" href="#pricing" data-register><span>Register<span class="rb-hw"> Now</span></span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
   </div>
+  <script>
+    (function () {
+      var dock = document.getElementById("rb-dock");
+      if (!dock) return;
+      var link = dock.querySelector(".rb-cta");
+      // Anywhere on the bar opens the registration, same as its button.
+      dock.addEventListener("click", function (e) { if (!e.target.closest(".rb-cta")) link.click(); });
+    })();
+  </script>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
