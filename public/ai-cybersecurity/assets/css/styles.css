@@ -710,8 +710,7 @@ html:has(.dock.on){scroll-padding-bottom:96px}
   .bt b{font-size:clamp(15px,3.7vw,24px)}
   .bt i{font-size:clamp(7.5px,1.7vw,11px);margin-top:4px}
   .bl svg{width:clamp(22px,5vw,30px);height:auto}
-  .hx-lock{--u:16px;gap:clamp(10px,2.4vw,20px);top:calc(clamp(320px,102vw,640px) + 14px)}
-  .hx-art{height:calc(clamp(320px,102vw,640px) + clamp(76px,16vw,104px))}
+  .hx-lock{--u:16px;gap:clamp(10px,2.4vw,20px);top:76%}
   .hx-lock .bt b{font-size:clamp(18px,4.6vw,30px)}
   .hx-lock .bl svg{width:clamp(24px,5.6vw,36px)}
   .hx-lock .bl{padding:clamp(8px,1.8vw,12px) clamp(14px,3.4vw,24px)}
