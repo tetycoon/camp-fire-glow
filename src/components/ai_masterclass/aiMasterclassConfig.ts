@@ -195,7 +195,7 @@ export const MASTERCLASS_TRACKS: MasterclassTrack[] = [
         scheduleNote: "Session Date: To Be Announced • Timing: 5:30 PM – 8:30 PM IST. The confirmed date and live classroom link will be announced inside our Teachers WhatsApp Community after registration.",
         outcomeHeadline: "Prepare engaging lessons, quizzes & teaching materials 5x faster",
         description: "Transform classroom preparation with AI—generate structured lesson plans, bilingual explanations, visual slides, question papers, and personalized worksheets effortlessly.",
-        whatsappCommunity: "https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS",
+        whatsappCommunity: "https://chat.whatsapp.com/Hl9WXMEnMgV1OHQFLWlMv7",
         highlights: [
             "Generate syllabus-aligned lesson plans & teaching scripts",
             "Create visual classroom slides, diagrams & storytelling aids",
