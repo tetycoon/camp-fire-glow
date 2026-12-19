@@ -201,12 +201,8 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
 
         setLoading(true);
 
-        const loaded = await loadRazorpayScript();
-        if (!loaded) {
-            alert("Failed to load payment gateway.");
-            setLoading(false);
-            return;
-        }
+        // Start loading Razorpay Checkout in parallel so Google Sheets still captures the lead even if checkout.js is blocked.
+        const razorpayPromise = loadRazorpayScript();
 
         const pageUrl = window.location.href;
         const isTestEmail = isAuthorizedTestEmail(safeEmail);
@@ -322,6 +318,13 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                         });
                     } catch (_) {}
                 }
+            }
+
+            const loaded = await razorpayPromise;
+            if (!loaded) {
+                alert("Failed to load payment gateway. Please try again.");
+                setLoading(false);
+                return;
             }
 
             const options: RazorpayOptions = {
