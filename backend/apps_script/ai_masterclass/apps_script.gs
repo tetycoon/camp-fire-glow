@@ -15,6 +15,13 @@ const SHEET_NAME_AI_WORKING_PROF = "ai_working_professional";
 const SHEET_NAME_AI_TEACHER = "ai_teacher";
 const SHEET_NAME_AI_AGENT = "ai_agent";
 const SHEET_NAME_LOGS = "Logs";
+const LOG_TABS_BY_SHEET = {
+  "ai-business": "Logs_ai_business",
+  "ai_working_professional": "Logs_ai_working_professional",
+  "ai_student": "Logs_ai_student",
+  "ai_teacher": "Logs_ai_teacher",
+  "ai_agent": "Logs_ai_agent"
+};
 const SHEET_NAME_LANDING_LEADS = "Landing_Leads";
 const REG_SHEET_DEFAULT_HEADERS = [
   "Column1", "Name", "Email", "Phone", "Profession", "Preferred Language",
@@ -826,10 +833,12 @@ function getAllRegistrationSheets(ss, preferTab) {
 
 function doPost(e) {
   const rawData = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
-  writeToLogs("RAW_WEBHOOK", rawData.substring(0, 500));
+  let parsedBody = null;
 
   try {
     const body = JSON.parse(rawData);
+    parsedBody = body;
+    writeToLogs("RAW_WEBHOOK", rawData.substring(0, 500), body);
 
     // Landing gate leads must be handled before the generic name/email/phone branch,
     // which would otherwise create a Razorpay order for a lead that supplied an email.
@@ -891,13 +900,14 @@ function doPost(e) {
     if (body.name && body.email && body.phone && !body.object) {
       const pCheck = isAiMasterclassPayload(body, null);
       if (!pCheck.isMatch) {
-        writeToLogs("ISOLATION_REJECT", "Rejected registration from foreign page: " + (body.pageUrl || "") + " (" + pCheck.reason + ")");
+        writeToLogs("ISOLATION_REJECT", "Rejected registration from foreign page: " + (body.pageUrl || "") + " (" + pCheck.reason + ")", body);
         return createJsonResponse({ success: false, error: "This endpoint only processes AI Masterclass registrations (" + pCheck.reason + ")" });
       }
       const isIntl = Boolean(body.countryCode && body.countryCode !== "+91");
       const orderId = createRazorpayOrder(body);
       saveToSheet(body, orderId);
       saveRegistrationToLandingLeads(body, orderId);
+      writeToLogs("ORDER_AND_SHEET_SAVED", "Order: " + orderId + " | Track: " + (body.trackId || body.userType || "") + " | Amount: " + (body.amount || ""), body);
       return createJsonResponse({
         success: true,
         orderId: orderId,
@@ -913,7 +923,7 @@ function doPost(e) {
 
     return createJsonResponse({ success: false, message: "Unknown action" });
   } catch (err) {
-    writeToLogs("ERROR", err.message);
+    writeToLogs("ERROR", err.message, parsedBody || rawData);
     return createJsonResponse({ success: false, error: err.message });
   }
 }
@@ -3024,10 +3034,41 @@ function sendWhatsAppImage(to, imageUrl, caption) {
   }
 }
 
-function writeToLogs(event, data) {
+function resolveLogTabName(context, dataText) {
+  try {
+    if (typeof context === "string" && context.trim()) {
+      const key = context.trim();
+      if (LOG_TABS_BY_SHEET[key]) return LOG_TABS_BY_SHEET[key];
+      if (key.indexOf("Logs_") === 0) return key;
+    }
+    if (context && typeof context === "object") {
+      const payload = context.body || context.data || context;
+      const paymentEntity = context.paymentEntity || (payload.payload && payload.payload.payment && payload.payload.payment.entity) || null;
+      if (isAiAgentRegistration(payload, paymentEntity)) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_AGENT];
+      if (isAiTeacherRegistration(payload, paymentEntity)) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_TEACHER];
+      if (isAiStudentRegistration(payload, paymentEntity)) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_STUDENT];
+      if (isAiWorkingProfessionalRegistration(payload, paymentEntity)) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_WORKING_PROF];
+      if (payload.name || payload.trackId || payload.pageUrl || paymentEntity) return LOG_TABS_BY_SHEET[SHEET_NAME_REG];
+    }
+    const text = String(dataText || "").toLowerCase();
+    if (text.indexOf("ai_agent") !== -1 || text.indexOf("ai-agent") !== -1) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_AGENT];
+    if (text.indexOf("ai_teacher") !== -1 || text.indexOf("ai-teacher") !== -1 || text.indexOf("teachers") !== -1) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_TEACHER];
+    if (text.indexOf("ai_student") !== -1 || text.indexOf("ai-student") !== -1) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_STUDENT];
+    if (text.indexOf("ai_working_professional") !== -1 || text.indexOf("working-professional") !== -1) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_WORKING_PROF];
+    if (text.indexOf("ai-business") !== -1 || text.indexOf("ai_business") !== -1) return LOG_TABS_BY_SHEET[SHEET_NAME_REG];
+  } catch (e) {}
+  return SHEET_NAME_LOGS;
+}
+
+function writeToLogs(event, data, context) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let logSheet = ss.getSheetByName(SHEET_NAME_LOGS) || ss.insertSheet(SHEET_NAME_LOGS);
+    const tabName = resolveLogTabName(context, data);
+    let logSheet = ss.getSheetByName(tabName) || ss.insertSheet(tabName);
+    if (logSheet.getLastRow() === 0) {
+      logSheet.appendRow(["Timestamp", "Event", "Details"]);
+      if (typeof logSheet.setFrozenRows === "function") logSheet.setFrozenRows(1);
+    }
     logSheet.appendRow([new Date(), event, data]);
   } catch (e) {}
 }
