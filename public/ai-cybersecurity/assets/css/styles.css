@@ -118,7 +118,8 @@ h2 .serif{font-size:1.06em}
 /* The announcement pill */
 .oppw{position:relative;z-index:5;display:flex;justify-content:center;padding:22px 16px 0}
 .opp{position:relative;display:inline-flex;align-items:center;gap:14px;padding:11px 26px;border-radius:999px;background:linear-gradient(180deg,rgba(18,40,86,.85),rgba(10,24,56,.85));border:1.5px solid rgba(86,160,255,.8);font-weight:700;font-size:.95rem;letter-spacing:.16em;text-transform:uppercase;color:#fff;overflow:hidden;isolation:isolate;box-shadow:0 0 0 4px rgba(59,130,246,.12),0 0 26px rgba(59,130,246,.45),inset 0 0 18px rgba(59,130,246,.25)}
-.opp-t{color:#cfe0ff;font-weight:600}
+.opp-t{color:#fff;font-weight:800;font-size:1.25em;letter-spacing:.14em;text-shadow:0 0 14px rgba(90,176,255,.55)}
+.opp-t em{letter-spacing:.02em;margin-left:6px}
 .opp em{position:relative;display:inline-block;font-family:var(--head);font-style:normal;font-weight:800;font-size:1.5em;line-height:1.15;letter-spacing:-.015em;text-transform:none;vertical-align:-.1em;margin-left:4px;color:#7ff0ff;background:linear-gradient(100deg,#7ff0ff 0%,#5ab0ff 55%,#a9c8ff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 10px rgba(90,176,255,.55));animation:hlrev 1s var(--ease) 1s both}
 .opp em::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;border-radius:2px;background:linear-gradient(90deg,#7ff0ff,#3b7bf5);transform:scaleX(0);transform-origin:left;animation:hlline .7s var(--ease) 1.8s forwards}
 .opp .ln{width:18px;height:18px;color:#6be4ff;display:grid;place-items:center;animation:twk 2s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(107,228,255,.8))}
@@ -128,6 +129,8 @@ h2 .serif{font-size:1.06em}
 
 /* The stage: a 1240 × 720 design canvas, scaled to fit the first screen */
 .hx-canvas{container-type:inline-size;position:relative;width:min(1240px,100%,max(640px,calc((100svh - 400px)*2.15)));aspect-ratio:1240/720;margin:0 auto}
+/* Room below the stage for the lowered AI CYBER SECURITY badge (sits at 76% + 80px, ~80px tall): 160px minus the 24% of stage height left under 76% */
+@media(min-width:901px){.hx-canvas{margin-bottom:max(0px,calc(170px - 0.139355*min(1240px,100%,max(640px,calc((100svh - 400px)*2.15)))))}}
 .hx-art,.hx-art-in,.hx-cards{position:absolute;inset:0}
 /* --u scales the cards and the title with the stage: 16px on a full 1240px stage, never below 11px */
 .hx-cards,.hx-lock{--u:clamp(11px,1.2903cqi,16px)}
@@ -192,7 +195,7 @@ h2 .serif{font-size:1.06em}
 .hx-sh .st{fill:#fff;font:700 14px/1 var(--head);text-anchor:middle;letter-spacing:-.01em}
 
 /* Title lockup at the base of the dial */
-.hx-lock{position:absolute;left:0;right:0;top:72%;z-index:2;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.375);white-space:nowrap}
+.hx-lock{position:absolute;left:0;right:0;top:calc(76% + 80px);z-index:2;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.375);white-space:nowrap}
 .bn{font-family:var(--head);font-weight:700;font-size:calc(var(--u)*2.625);line-height:1;letter-spacing:-.03em;color:#fff;text-shadow:0 calc(var(--u)*0.25) calc(var(--u)*1.5) rgba(0,0,0,.6)}
 .bd{width:calc(var(--u)*0.125);height:calc(var(--u)*2.875);border-radius:calc(var(--u)*0.125);background:rgba(255,255,255,.75)}
 .bl{display:flex;align-items:center;gap:calc(var(--u)*0.625)}
@@ -200,6 +203,12 @@ h2 .serif{font-size:1.06em}
 .bt{display:flex;flex-direction:column;line-height:1;text-align:left}
 .bt b{font-weight:700;font-size:calc(var(--u)*1.75);letter-spacing:-.005em;color:#fff}
 .bt i{margin-top:calc(var(--u)*0.4375);font-weight:600;font-size:calc(var(--u)*0.75);letter-spacing:.34em;color:#9fb6d6}
+/* Hero lockup: AI CYBER SECURITY as a centred, glowing badge */
+.hx-lock .bl{position:relative;gap:calc(var(--u)*0.9);padding:calc(var(--u)*0.75) calc(var(--u)*1.6);border-radius:calc(var(--u)*1.1);background:linear-gradient(180deg,rgba(14,36,80,.88),rgba(8,20,48,.88));border:1.5px solid rgba(110,190,255,.75);box-shadow:0 0 0 calc(var(--u)*0.25) rgba(59,130,246,.14),0 0 calc(var(--u)*2.2) rgba(59,130,246,.5),inset 0 0 calc(var(--u)*1.2) rgba(59,130,246,.25)}
+.hx-lock .bl svg{width:calc(var(--u)*2.6);height:calc(var(--u)*2.6)}
+.hx-lock .bt{text-align:center;align-items:center}
+.hx-lock .bt b{font-family:var(--head);font-weight:800;font-size:calc(var(--u)*2.3);letter-spacing:.04em;background:linear-gradient(100deg,#7ff0ff 0%,#5ab0ff 55%,#c9dcff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#7ff0ff;filter:drop-shadow(0 0 calc(var(--u)*0.6) rgba(90,176,255,.6))}
+.hx-lock .bt i{letter-spacing:.42em;color:#cfe0ff}
 
 /* Glass cards */
 .fc{position:absolute;padding:calc(var(--u)*1.125) calc(var(--u)*1.125) calc(var(--u)*1);border-radius:calc(var(--u)*1.125);background:linear-gradient(180deg,rgba(26,46,82,.78),rgba(12,26,52,.82));border:1px solid rgba(130,180,240,.22);box-shadow:0 calc(var(--u)*1.5) calc(var(--u)*3.125) calc(var(--u)*-1.125) rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(calc(var(--u)*0.625));backdrop-filter:blur(calc(var(--u)*0.625));opacity:0;animation:cin .9s var(--spring) forwards,float 6s ease-in-out infinite}
@@ -701,12 +710,17 @@ html:has(.dock.on){scroll-padding-bottom:96px}
   .bt b{font-size:clamp(15px,3.7vw,24px)}
   .bt i{font-size:clamp(7.5px,1.7vw,11px);margin-top:4px}
   .bl svg{width:clamp(22px,5vw,30px);height:auto}
-  .hx-lock{--u:16px;gap:clamp(10px,2.4vw,20px)}
+  .hx-lock{--u:16px;gap:clamp(10px,2.4vw,20px);top:calc(clamp(320px,102vw,640px) + 14px)}
+  .hx-art{height:calc(clamp(320px,102vw,640px) + clamp(76px,16vw,104px))}
+  .hx-lock .bt b{font-size:clamp(18px,4.6vw,30px)}
+  .hx-lock .bl svg{width:clamp(24px,5.6vw,36px)}
+  .hx-lock .bl{padding:clamp(8px,1.8vw,12px) clamp(14px,3.4vw,24px)}
   .hero-copy{padding-top:32px}
 }
 @media(max-width:600px){
   .opp{font-size:.72rem;letter-spacing:.08em;gap:6px;padding:8px 14px;text-align:center}
   .opp em{font-size:1.55em;margin:2px 0 0}
+  .opp-t{font-size:1.35em;letter-spacing:.1em}
   .opp .ln{width:12px}
   .opp .ln::before{font-size:12px}
   .oppw{padding-top:16px}
