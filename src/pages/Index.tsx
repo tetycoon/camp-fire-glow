@@ -120,101 +120,77 @@ const faqs = [
  * Course card for the homepage catalog. Static landing pages (served from /public)
  * use a plain <a> so the browser loads the real static page; SPA routes use <Link>.
  */
-const CourseCard: React.FC<{ course: Course }> = ({ course }) => {
+const CourseCard: React.FC<{ course: Course; index?: number }> = ({ course, index = 0 }) => {
   const ctaClass =
-    "w-full bg-slate-900 hover:bg-indigo-600 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-colors shadow-sm group/btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2";
+    "group/btn shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 text-[13px] font-semibold shadow-sm shadow-indigo-600/30 hover:shadow-md hover:shadow-indigo-600/40 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2";
   const ctaLabel = (
     <>
       <span>View Course</span>
-      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-1" />
+      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover/btn:translate-x-1" />
     </>
   );
   const FormatIcon = course.category === "offline" ? MapPin : course.category === "mentorship" ? Users : course.category === "self-paced" ? Laptop : Video;
 
   return (
-    <article className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:shadow-indigo-900/5 hover:border-indigo-200 transition-all duration-300 hover:-translate-y-1 flex flex-col group">
-      {/* Thumbnail — fixed 16:9 so every card lines up */}
-      <div className="relative aspect-[16/9] overflow-hidden bg-slate-100">
+    <article
+      className="course-card-in group h-full flex flex-col bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-[0_6px_24px_-12px_rgba(15,23,42,0.18)] hover:shadow-[0_22px_44px_-18px_rgba(79,70,229,0.35)] hover:border-indigo-200 hover:-translate-y-1.5 transition-[transform,box-shadow,border-color] duration-500 ease-out"
+      style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}
+    >
+      {/* Image — fixed 2:1 so every card lines up */}
+      <div className="course-card-shine relative aspect-[2/1] overflow-hidden bg-slate-900">
         <img
           src={course.image}
           alt={course.title}
           loading="lazy"
           decoding="async"
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/35 via-transparent to-slate-950/10"></div>
 
-        <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-slate-900 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
+        <div className="absolute top-3 left-3 bg-white/95 backdrop-blur text-indigo-600 text-[11px] font-semibold px-3 py-1 rounded-full shadow-sm">
           {course.tag}
         </div>
 
-        <div className="absolute bottom-3 left-3 flex items-center gap-1.5 text-white text-[11px] font-bold drop-shadow">
-          <Clock className="w-3.5 h-3.5" />
+        <div className="absolute top-3 right-3 inline-flex items-center gap-1 bg-slate-900/85 backdrop-blur text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm ring-1 ring-white/15">
+          <Clock className="w-3 h-3" />
           {course.duration}
         </div>
-
-        {course.fees && (
-          <div className="absolute bottom-3 right-3 bg-indigo-600 text-white text-xs font-black px-3.5 py-1.5 rounded-xl shadow-md flex items-baseline gap-1.5">
-            {course.fees}
-            {course.originalFees && (
-              <span className="text-[10px] font-semibold text-indigo-200 line-through">{course.originalFees}</span>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Body */}
-      <div className="p-6 flex flex-col flex-1">
-        <div className="flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 mb-3">
-          <FormatIcon className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">{course.format}</span>
-        </div>
-
-        <h3 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-2.5 group-hover:text-indigo-600 transition-colors">
+      <div className="p-5 flex flex-col flex-1">
+        <h3 className="text-[16px] font-semibold text-slate-900 leading-snug line-clamp-2 min-h-[2.75em] group-hover:text-indigo-600 transition-colors duration-300">
           {course.title}
         </h3>
 
-        <p className="text-[13px] text-slate-600 leading-relaxed line-clamp-3 mb-5">
-          {course.intro}
-        </p>
-
-        <ul className="space-y-2 mb-6">
-          {course.highlights.map((h, i) => (
-            <li key={i} className="flex items-start gap-2 text-xs text-slate-700 font-medium">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-              <span>{h}</span>
-            </li>
-          ))}
-        </ul>
-
-        {/* Footer pinned to bottom so CTAs align across a row */}
-        <div className="mt-auto pt-4 border-t border-slate-100 space-y-3.5">
-          <div className="space-y-1.5 text-[11px] font-semibold text-slate-500">
-            {course.schedule && (
-              <div className="flex items-start gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-px" />
-                <span className="text-slate-700">{course.schedule}</span>
+        {/* Footer pinned to bottom so buttons align across a row */}
+        <div className="mt-auto pt-4">
+          <div className="border-t border-slate-100 pt-4 flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[12px] text-slate-400 mb-1">
+                <FormatIcon className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{course.format}</span>
               </div>
-            )}
-            <div className="flex items-start gap-1.5">
-              <IndianRupee className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-px" />
-              <span>
-                {course.fees && <strong className="text-slate-900">{course.fees}</strong>}
-                {course.fees && course.feeNote && " · "}
-                {course.feeNote}
-              </span>
+              {course.fees && (
+                <div className="flex items-baseline gap-2">
+                  <span className="text-lg font-bold text-slate-900 tracking-tight">{course.fees}</span>
+                  {course.originalFees && (
+                    <span className="text-xs font-medium text-slate-400 line-through">{course.originalFees}</span>
+                  )}
+                </div>
+              )}
             </div>
-          </div>
 
-          {course.isStatic ? (
-            <a href={course.link} className={ctaClass} aria-label={`View course: ${course.title}`}>
-              {ctaLabel}
-            </a>
-          ) : (
-            <Link to={course.link} className={ctaClass} aria-label={`View course: ${course.title}`}>
-              {ctaLabel}
-            </Link>
-          )}
+            {course.isStatic ? (
+              <a href={course.link} className={ctaClass} aria-label={`View course: ${course.title}`}>
+                {ctaLabel}
+              </a>
+            ) : (
+              <Link to={course.link} className={ctaClass} aria-label={`View course: ${course.title}`}>
+                {ctaLabel}
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </article>
@@ -601,8 +577,8 @@ const Index: React.FC = () => {
 
         {/* Course Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {filteredCourses.map((course) => (
-            <CourseCard key={course.id} course={course} />
+          {filteredCourses.map((course, i) => (
+            <CourseCard key={course.id} course={course} index={i} />
           ))}
         </div>
 
