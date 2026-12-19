@@ -351,6 +351,13 @@ function doGet(e) {
   if (params.action === 'reconcile') {
     return ContentService.createTextOutput(reconcileAiMasterclassRows());
   }
+
+  if (params.action === 'setupTabs') {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const createdLogs = ensureAllLandingLogSheets(ss);
+    const createdRegs = ensureAllRegistrationSheets(ss);
+    return createJsonResponse({ success: true, logTabs: createdLogs, registrationTabs: createdRegs });
+  }
   
   if (params.action === 'whatsapp') {
     markWhatsappClicked(params.orderId);
@@ -530,7 +537,7 @@ function isAiTeacherRegistration(data, paymentEntity) {
     notes.page_url || notes.pageUrl || ""
   ).trim().toLowerCase();
   const pagePath = pageUrl.split("?")[0].split("#")[0];
-  if (pagePath.indexOf("/ai_teacher") !== -1 || pagePath.indexOf("/ai-teacher") !== -1) {
+  if (pagePath.indexOf("/ai_teacher") !== -1 || pagePath.indexOf("/ai-teacher") !== -1 || pagePath.indexOf("/ai-training-for-teachers") !== -1) {
     return true;
   }
 
@@ -904,7 +911,17 @@ function doPost(e) {
         return createJsonResponse({ success: false, error: "This endpoint only processes AI Masterclass registrations (" + pCheck.reason + ")" });
       }
       const isIntl = Boolean(body.countryCode && body.countryCode !== "+91");
-      const orderId = createRazorpayOrder(body);
+      let orderId = "";
+      try {
+        orderId = createRazorpayOrder(body);
+      } catch (orderErr) {
+        try {
+          saveToSheet(body, "ORDER_FAILED");
+          saveRegistrationToLandingLeads(body, "ORDER_FAILED");
+        } catch (_) {}
+        writeToLogs("ORDER_CREATE_ERROR", orderErr.message + " | Track: " + (body.trackId || body.userType || "") + " | Email: " + (body.email || ""), body);
+        return createJsonResponse({ success: false, error: orderErr.message });
+      }
       saveToSheet(body, orderId);
       saveRegistrationToLandingLeads(body, orderId);
       writeToLogs("ORDER_AND_SHEET_SAVED", "Order: " + orderId + " | Track: " + (body.trackId || body.userType || "") + " | Amount: " + (body.amount || ""), body);
@@ -3060,9 +3077,39 @@ function resolveLogTabName(context, dataText) {
   return SHEET_NAME_LOGS;
 }
 
+function ensureAllLandingLogSheets(ss) {
+  if (!ss) return [];
+  const names = Object.keys(LOG_TABS_BY_SHEET).map(function (k) { return LOG_TABS_BY_SHEET[k]; });
+  for (let i = 0; i < names.length; i++) {
+    const name = names[i];
+    let logSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(name) : null;
+    if (!logSheet && typeof ss.insertSheet === "function") {
+      logSheet = ss.insertSheet(name);
+    }
+    if (logSheet && typeof logSheet.getLastRow === "function" && logSheet.getLastRow() === 0 && typeof logSheet.appendRow === "function") {
+      logSheet.appendRow(["Timestamp", "Event", "Details"]);
+      if (typeof logSheet.setFrozenRows === "function") logSheet.setFrozenRows(1);
+    }
+  }
+  return names;
+}
+
+function ensureAllRegistrationSheets(ss) {
+  if (!ss) return [];
+  getPrimaryBusinessSheet(ss);
+  getOrCreateAiStudentSheet(ss);
+  getOrCreateAiWorkingProfSheet(ss);
+  getOrCreateAiTeacherSheet(ss);
+  getOrCreateAiAgentSheet(ss);
+  return [SHEET_NAME_REG, SHEET_NAME_AI_STUDENT, SHEET_NAME_AI_WORKING_PROF, SHEET_NAME_AI_TEACHER, SHEET_NAME_AI_AGENT];
+}
+
 function writeToLogs(event, data, context) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (ss && typeof ss.getSheetByName === "function" && !ss.getSheetByName(LOG_TABS_BY_SHEET[SHEET_NAME_AI_TEACHER])) {
+      ensureAllLandingLogSheets(ss);
+    }
     const tabName = resolveLogTabName(context, data);
     let logSheet = ss.getSheetByName(tabName) || ss.insertSheet(tabName);
     if (logSheet.getLastRow() === 0) {
