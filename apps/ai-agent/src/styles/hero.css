@@ -17,7 +17,9 @@
 /* Registration card */
 .brand-logo { display: block; height: 30px; width: auto; }
 @media (min-width: 720px) { .brand-logo { height: 36px; } }
-.footer-logo { display: block; width: 200px; height: auto; filter: brightness(0) invert(1); }
+/* Full-colour company logo, same as the header, on a white badge so it stays crisp on the blue footer */
+.footer-mark:has(.footer-logo) { display: inline-flex; width: fit-content; padding: 12px 20px; border-radius: 14px; background: var(--white); box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.45); }
+.footer-logo { display: block; width: clamp(180px, 46vw, 240px); height: auto; }
 .register { position: relative; padding: 22px; border-radius: 20px; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px); border: 1px solid rgba(25, 118, 210, 0.18); box-shadow: 0 24px 60px -18px rgba(23, 43, 77, 0.22); overflow: hidden; }
 .register::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #1976d2, #00bcd4, #1976d2); }
 .reg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; }
@@ -175,7 +177,8 @@
 @media (max-width: 719px) {
   .js { --bar: calc(52px + max(12px, env(safe-area-inset-bottom))); }
   .js .footer { padding-bottom: calc(56px + var(--bar)); }
-  .js .register-popup { display: block; }
+  /* Phones: no inline form under the hero; it only appears as the popup */
+  .js .register-popup:not(.is-open) { display: none; }
 }
 .js .register-popup.is-open {
   position: fixed; z-index: 70; inset: 0; height: 100dvh; max-height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 10px;

@@ -4,10 +4,8 @@
 export const nav = {
   left: [
     { href: '#learn', label: 'What you’ll learn' },
-    { href: '#agent', label: 'How it works' },
   ],
   right: [
-    { href: '#faq', label: 'FAQ' },
     { href: '#top', label: 'Try the agent' },
   ],
 };
