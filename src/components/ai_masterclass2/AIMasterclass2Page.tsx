@@ -23,6 +23,7 @@ import {
     MASTERCLASS_TRACKS,
     MasterclassTrackId,
 } from "../ai_masterclass/aiMasterclassConfig";
+import { trackMetaViewContent } from "@/lib/metaTracking";
 
 interface TrackCardMeta {
     image: string;
@@ -446,11 +447,13 @@ const AIMasterclass2CardsHub: React.FC = () => {
 const AIMasterclass2Page: React.FC = () => {
     useEffect(() => {
         document.title = `${AI_MASTERCLASS_CONFIG.PROGRAM_FULL_NAME} | ${AI_MASTERCLASS_CONFIG.ORGANIZATION_NAME}`;
-        if (typeof (window as any).fbq === "function") {
-            (window as any).fbq("track", "ViewContent", {
-                content_name: "AI Secrets Revealed",
-            });
-        }
+        trackMetaViewContent({
+            contentId: "ai_masterclass",
+            contentName: "AI Secrets Revealed",
+            contentCategory: "AI Masterclass Landing Page",
+            value: AI_MASTERCLASS_CONFIG.PRICING.standardPrice,
+            currency: "INR",
+        });
     }, []);
 
     return (

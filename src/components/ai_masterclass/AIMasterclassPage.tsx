@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import AIMasterclassFooter from "./AIMasterclassFooter";
 import { AI_MASTERCLASS_CONFIG } from "./aiMasterclassConfig";
+import { trackMetaViewContent } from "@/lib/metaTracking";
 
 interface DropdownOption {
     value: string;
@@ -104,11 +105,13 @@ const AIMasterclassPage: React.FC<AIMasterclassPageProps> = () => {
 
     useEffect(() => {
         document.title = `${AI_MASTERCLASS_CONFIG.PROGRAM_FULL_NAME} | ${AI_MASTERCLASS_CONFIG.ORGANIZATION_NAME}`;
-        if (typeof (window as any).fbq === "function") {
-            (window as any).fbq("track", "ViewContent", {
-                content_name: "AI Secrets Revealed",
-            });
-        }
+        trackMetaViewContent({
+            contentId: "ai_masterclass",
+            contentName: "AI Secrets Revealed",
+            contentCategory: "AI Masterclass Landing Page",
+            value: AI_MASTERCLASS_CONFIG.PRICING.standardPrice,
+            currency: "INR",
+        });
 
         const raf = requestAnimationFrame(() => setMounted(true));
 

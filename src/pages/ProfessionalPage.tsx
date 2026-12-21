@@ -11,6 +11,7 @@ import ProfessionalRegistrationForm from "../components/professionals/Profession
 import ProfessionalFAQ from "../components/professionals/ProfessionalFAQ";
 import ProfessionalFooter from "../components/professionals/ProfessionalFooter";
 import ProfessionalRegisterModal from "../components/professionals/ProfessionalRegisterModal";
+import { trackMetaViewContent, trackMetaInitiateCheckout } from "@/lib/metaTracking";
 import { Lock, ArrowRight, Zap, Sparkles, CheckCircle2 } from "lucide-react";
 
 const ProfessionalPage: React.FC = () => {
@@ -19,6 +20,13 @@ const ProfessionalPage: React.FC = () => {
 
   useEffect(() => {
     document.title = "Advance AI for Non-Tech Working Professionals — Tech Tycoon";
+    trackMetaViewContent({
+      contentId: "advance_professionals",
+      contentName: "Advance AI for Non-Tech Working Professionals",
+      contentCategory: "Working Professionals Landing Page",
+      value: 6449,
+      currency: "INR",
+    });
 
     const handleScroll = () => {
       setShowStickyBar(window.scrollY > 450);
@@ -30,6 +38,14 @@ const ProfessionalPage: React.FC = () => {
 
   const openRegisterModal = () => {
     setIsRegisterModalOpen(true);
+    trackMetaInitiateCheckout({
+      contentId: "advance_professionals",
+      contentName: "Advance AI for Non-Tech Working Professionals",
+      contentCategory: "Working Professionals Registration Modal",
+      value: 6449,
+      currency: "INR",
+      numItems: 1,
+    });
   };
 
   const closeRegisterModal = () => {

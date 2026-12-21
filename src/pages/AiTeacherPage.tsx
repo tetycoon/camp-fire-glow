@@ -4,6 +4,7 @@ import {
     useAIMasterclassRegisterModal,
 } from "@/components/ai_masterclass/AIMasterclassRegisterModalContext";
 import AIMasterclassRegisterModal from "@/components/ai_masterclass/AIMasterclassRegisterModal";
+import { trackMetaViewContent } from "@/lib/metaTracking";
 
 const AI_TEACHER_PRICING = {
     livePrice: 299,
@@ -73,13 +74,13 @@ const AiTeacherEmbeddedContent: React.FC = () => {
 const AiTeacherPage: React.FC = () => {
     useEffect(() => {
         document.title = "AI Skills for Teachers and Professors | Tech Tycoon Digital Solution LLP";
-        if (typeof (window as any).fbq === "function") {
-            (window as any).fbq("track", "ViewContent", {
-                content_name: "AI Teacher Session",
-                value: AI_TEACHER_PRICING.livePrice,
-                currency: "INR",
-            });
-        }
+        trackMetaViewContent({
+            contentId: "ai_teacher",
+            contentName: "AI Teacher Session",
+            contentCategory: "AI Teacher Landing Page",
+            value: AI_TEACHER_PRICING.livePrice,
+            currency: "INR",
+        });
     }, []);
 
     return (

@@ -5,6 +5,7 @@ import {
 } from "@/components/ai_masterclass/AIMasterclassRegisterModalContext";
 import AIMasterclassRegisterModal from "@/components/ai_masterclass/AIMasterclassRegisterModal";
 import { AI_MASTERCLASS_CONFIG, MasterclassTrackId } from "@/components/ai_masterclass/aiMasterclassConfig";
+import { trackMetaViewContent } from "@/lib/metaTracking";
 
 interface EmbeddedTrackLandingPageProps {
     iframeSrc: string;
@@ -91,14 +92,14 @@ const EmbeddedTrackLandingPage: React.FC<EmbeddedTrackLandingPageProps> = (props
 
     useEffect(() => {
         document.title = pageTitle;
-        if (typeof (window as any).fbq === "function") {
-            (window as any).fbq("track", "ViewContent", {
-                content_name: metaContentName,
-                value: pixelValue,
-                currency: "INR",
-            });
-        }
-    }, [pageTitle, metaContentName, pixelValue]);
+        trackMetaViewContent({
+            contentId: `ai_${props.trackId}`,
+            contentName: metaContentName,
+            contentCategory: "AI Masterclass Track Landing Page",
+            value: pixelValue,
+            currency: "INR",
+        });
+    }, [pageTitle, metaContentName, pixelValue, props.trackId]);
 
     return (
         <AIMasterclassRegisterModalProvider>

@@ -10,6 +10,7 @@ import {
     openPrintableGstInvoice,
 } from "../lib/gstUtils";
 import { getActiveClaudeOnlineBatch } from "../lib/claudeBatchSchedule";
+import { trackMetaPurchase } from "../lib/metaTracking";
 
 const ThankYou = () => {
     const location = useLocation();
@@ -179,18 +180,35 @@ const ThankYou = () => {
         const alreadyTracked = stateData.alreadyTrackedPurchase || isTrackedInSession;
 
         if (!alreadyTracked && paymentId) {
-            try {
-                sessionStorage.setItem(`purchase_tracked_${paymentId}`, "true");
-            } catch (_) {}
+            const contentId = isClaude
+                ? "claude_masterclass"
+                : isFilmmaking
+                ? "ai_filmmaking"
+                : isAiAgentTrack
+                ? "ai_agent"
+                : isTeacherTrack
+                ? "ai_teacher"
+                : isStudentTrack
+                ? "ai_student"
+                : isWorkingProfTrack
+                ? "working_professionals"
+                : "ai_masterclass";
 
-            // Meta Pixel Purchase
-            if (typeof window.fbq === "function") {
-                window.fbq("track", "Purchase", {
-                    content_name: course,
-                    currency: "INR",
-                    value: Number(amount) || 117,
-                }, { eventID: paymentId });
-            }
+            // Meta Pixel Purchase (deduplicated via paymentId eventID + Advanced Matching)
+            trackMetaPurchase({
+                eventId: paymentId,
+                contentId,
+                contentName: course,
+                contentCategory: "Course Purchase",
+                value: Number(amount) || 117,
+                currency: "INR",
+                numItems: 1,
+                user: {
+                    name: stateData.name || searchParams.get("name") || "",
+                    email: stateData.email || searchParams.get("email") || "",
+                    phone: stateData.phone || searchParams.get("phone") || "",
+                },
+            });
 
             // Google Analytics 4 Purchase
             if (typeof (window as any).gtag === "function") {

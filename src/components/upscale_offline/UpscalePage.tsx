@@ -15,10 +15,18 @@ import UpscaleRegisterModal from "./UpscaleRegisterModal";
 import UpscaleStickyBar from "./UpscaleStickyBar";
 import UpscaleWhatsApp from "./UpscaleWhatsApp";
 import { UpscaleRegisterModalProvider } from "./UpscaleRegisterModalContext";
+import { trackMetaViewContent } from "@/lib/metaTracking";
 
 const UpscalePage: React.FC = () => {
     useEffect(() => {
         document.title = "Level-2 Offline AI Workshop (Chennai) — Tech Tycoon";
+        trackMetaViewContent({
+            contentId: "upscale_offline",
+            contentName: "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)",
+            contentCategory: "Upscale Offline Landing Page",
+            value: 4999,
+            currency: "INR",
+        });
     }, []);
 
     return (

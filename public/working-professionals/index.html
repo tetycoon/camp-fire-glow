@@ -52,35 +52,25 @@
   <link rel="stylesheet" href="/working-professionals/css/theme.css?v=2" />
   <script>document.documentElement.classList.add('js');</script>
   <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
-  <!-- Meta Pixel Code -->
+  <!-- Meta Pixel Code (Single Source of Truth: 1077721348415196) -->
+  <script src="/shared/meta-tracking.js?v=20261221"></script>
   <script>
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s)}(window, document,'script',
-    'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '2155724311994078');
-    fbq('init', '1077721348415196');
-    fbq('init', '1471178434042180');
-    fbq('track', 'PageView');
-    fbq('trackSingle', '1077721348415196', 'ViewContent', {
-      content_name: 'Working Professional Session',
-      content_category: 'AI Session',
-      value: 99,
-      currency: 'INR'
-    });
+    if (window.self === window.top && window.TTMeta) {
+      window.TTMeta.trackViewContent({
+        contentId: "working_professionals",
+        contentName: "Working Professional Session",
+        contentCategory: "AI Session",
+        value: 99,
+        currency: "INR"
+      });
+    }
   </script>
   <!-- End Meta Pixel Code -->
 </head>
 
 <body data-no-bridge="true">
 <noscript>
-  <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2155724311994078&ev=PageView&noscript=1" />
   <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1077721348415196&ev=PageView&noscript=1" />
-  <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1471178434042180&ev=PageView&noscript=1" />
 </noscript>
 
 <!-- Icon sprite -->

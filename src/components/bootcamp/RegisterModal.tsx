@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { CheckCircle2, Loader2, Phone, X } from "lucide-react";
 import { useRegisterModal } from "./RegisterModalContext";
+import { trackMetaInitiateCheckout, trackMetaLead } from "@/lib/metaTracking";
 
 const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzMlMVIAGQbGNkdmdVjlrakzCuGFRQxmMSmRZs_QgKf0PabRGlhOUzMiz1gkQjdtRw/exec";
 
@@ -21,6 +22,14 @@ const RegisterModal: React.FC = () => {
         if (isOpen) {
             requestAnimationFrame(() => setVisible(true));
             document.body.style.overflow = "hidden";
+            trackMetaInitiateCheckout({
+                contentId: "ai_summer_bootcamp",
+                contentName: "AI Summer Bootcamp '26",
+                contentCategory: "Bootcamp Enquiry Modal",
+                value: 0,
+                currency: "INR",
+                numItems: 1,
+            });
         } else {
             setVisible(false);
             document.body.style.overflow = "";
@@ -71,6 +80,19 @@ const RegisterModal: React.FC = () => {
             const result = await response.json();
 
             if (result.success) {
+                trackMetaLead({
+                    eventId: String(result.leadId || `bootcamp_${Date.now()}`).trim(),
+                    contentId: "ai_summer_bootcamp",
+                    contentName: "AI Summer Bootcamp '26",
+                    contentCategory: "Bootcamp Enquiry Form",
+                    value: 0,
+                    currency: "INR",
+                    user: {
+                        name: form.name,
+                        email: form.email,
+                        phone: form.phone,
+                    },
+                });
                 setSubmitted(true);
             } else {
                 alert("Failed to submit enquiry. Please try again.");

@@ -6,6 +6,7 @@ import { countryCodes } from "../../lib/countryCodes";
 import logo from "@/assets/tech_tycoon_logo.png";
 import GstPriceBreakdown from "../common/GstPriceBreakdown";
 import { InvoicePrintParams, calculateGstBreakdown, isAuthorizedTestEmail, isValidEmail, isValidGstin, openPrintableGstInvoice, registerVerifiedInvoiceRecord, sanitizeTextInput } from "@/lib/gstUtils";
+import { trackMetaInitiateCheckout, trackMetaLead, trackMetaPurchase } from "@/lib/metaTracking";
 
 
 const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzPxPpp0ksCcE6IY8mUlzcu0jqY1RSfhCl2Locq1iOYbbe5beBeeQ6uefCV93Nxy8rbsg/exec";
@@ -116,6 +117,14 @@ const UpscaleRegisterModal: React.FC = () => {
         if (isOpen) {
             requestAnimationFrame(() => setVisible(true));
             document.body.style.overflow = "hidden";
+            trackMetaInitiateCheckout({
+                contentId: "upscale_offline",
+                contentName: "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)",
+                contentCategory: "Upscale Registration Modal",
+                value: baseTotal,
+                currency: "INR",
+                numItems: seatsCount,
+            });
         } else {
             setVisible(false);
             document.body.style.overflow = "";
@@ -203,6 +212,22 @@ const UpscaleRegisterModal: React.FC = () => {
                 return;
             }
 
+            // Stage 4: Meta Pixel Lead (strictly on valid form submission + Advanced Matching)
+            trackMetaLead({
+                eventId: String(result.orderId).trim(),
+                contentId: "upscale_offline",
+                contentName: "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)",
+                contentCategory: "Upscale Registration Form",
+                value: finalPayableInr,
+                currency: "INR",
+                user: {
+                    name: sanitizedName,
+                    email: sanitizedEmail,
+                    phone: `${form.countryCode}${form.phone}`,
+                    country: selectedCountry.iso,
+                },
+            });
+
             const options: RazorpayOptions = {
                 key: result.keyId,
                 ...(result.orderId && String(result.orderId).startsWith("order_") ? { order_id: result.orderId } : {}),
@@ -273,6 +298,21 @@ const UpscaleRegisterModal: React.FC = () => {
                         }
 
                         const verifiedAmt = Number(verifyData.amount) || finalPayableInr;
+                        trackMetaPurchase({
+                            eventId: payId,
+                            contentId: "upscale_offline",
+                            contentName: "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)",
+                            contentCategory: "Upscale Purchase",
+                            value: verifiedAmt,
+                            currency: "INR",
+                            numItems: seatsCount,
+                            user: {
+                                name: sanitizedName,
+                                email: sanitizedEmail,
+                                phone: `${form.countryCode}${form.phone}`,
+                                country: selectedCountry.iso,
+                            },
+                        });
                         const registeredInv = registerVerifiedInvoiceRecord({
                             customerName: sanitizedName,
                             customerEmail: sanitizedEmail,

@@ -282,8 +282,10 @@ describe("Register Now Meta Lead & Purchase Tracking Suite", () => {
         "track",
         "Lead",
         expect.objectContaining({
-          content_name: expect.stringContaining("AI Secrets Revealed Masterclass"),
-          content_category: "Masterclass Registration Form"
+          content_ids: ["ai_business"],
+          content_name: "AI for Business",
+          content_category: "Masterclass Registration Form",
+          currency: "INR"
         }),
         { eventID: mockOrderId }
       );
@@ -430,17 +432,15 @@ describe("Register Now Meta Lead & Purchase Tracking Suite", () => {
     expect(fbqMock).not.toHaveBeenCalledWith("track", "Purchase", expect.anything(), expect.anything());
   });
 
-  // 12: Preserves existing intentional pixel integrations in index.html
-  it("Requirement 12: index.html contains both Tech Tycoon (2155724311994078) and Amiable Tamil (1077721348415196) datasets", () => {
+  // 12: Enforces Single Source of Truth Meta Pixel (1077721348415196) in index.html
+  it("Requirement 12: index.html initializes ONLY the unified Amiable Tamil (1077721348415196) dataset", () => {
     const indexHtmlPath = path.join(ROOT_DIR, "index.html");
     const html = fs.readFileSync(indexHtmlPath, "utf8");
 
-    expect(html).toContain("2155724311994078");
     expect(html).toContain("1077721348415196");
-    expect(html).toContain("1471178434042180");
-    expect(html).toContain("fbq('init', '2155724311994078')");
     expect(html).toContain("fbq('init', '1077721348415196')");
-    expect(html).toContain("fbq('init', '1471178434042180')");
+    expect(html).not.toContain("2155724311994078");
+    expect(html).not.toContain("1471178434042180");
   });
 
   // 13: UTM parameters and lead attribution retention

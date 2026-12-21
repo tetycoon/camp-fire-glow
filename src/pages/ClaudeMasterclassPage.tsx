@@ -13,6 +13,7 @@ import GstPriceBreakdown from '../components/common/GstPriceBreakdown';
 // ClaudeMasterclassLeadGate removed
 import { calculateGstBreakdown, calculateInclusiveGstBreakdown, isAuthorizedTestEmail, isValidEmail, isValidGstin, sanitizeTextInput } from '../lib/gstUtils';
 import { getActiveClaudeOnlineBatch } from '../lib/claudeBatchSchedule';
+import { trackMetaViewContent, trackMetaInitiateCheckout, trackMetaLead } from '../lib/metaTracking';
 
 declare global {
   interface Window {
@@ -411,6 +412,16 @@ const ClaudeMasterclassPage: React.FC = () => {
     setActiveFaq(activeFaq === index ? null : index);
   };
 
+  useEffect(() => {
+    trackMetaViewContent({
+      contentId: 'claude_masterclass',
+      contentName: 'Claude AI Live Masterclass',
+      contentCategory: 'Claude Masterclass Landing Page',
+      value: 499,
+      currency: 'INR',
+    });
+  }, []);
+
   const handleOpenModal = (plan: number = 999) => {
     if (IS_OFFLINE_REGISTRATION_PAUSED && (masterclassMode === 'offline' || plan === 4999)) {
       alert('In-Person Chennai workshop registrations are currently paused. Please join our 2-Day Live Online MasterClass or check back soon!');
@@ -418,6 +429,14 @@ const ClaudeMasterclassPage: React.FC = () => {
     }
     setSelectedPlan(plan);
     setPromoCodeInput('CLAUDE');
+    trackMetaInitiateCheckout({
+      contentId: 'claude_masterclass',
+      contentName: plan === 999 ? 'Claude AI Masterclass (Live + Recording Pass)' : 'Claude AI Masterclass (Standard Live Pass)',
+      contentCategory: 'Claude Masterclass Registration Modal',
+      value: plan,
+      currency: 'INR',
+      numItems: 1,
+    });
     setAppliedPromo('CLAUDE');
     setDiscountPercent(10);
     setPromoMessage({ text: 'CLAUDE code applied! 10% discount matches. 🎉', type: 'success' });
@@ -577,6 +596,22 @@ const ClaudeMasterclassPage: React.FC = () => {
       } catch (err) {
         console.warn("Could not generate order ID from backend, falling back to direct Razorpay modal", err);
       }
+
+      // Stage 4: Meta Pixel Lead (strictly on valid form submission + eventID dedupe + Advanced Matching)
+      const leadEventId = String(orderId || `claude_${Date.now()}`).trim();
+      trackMetaLead({
+        eventId: leadEventId,
+        contentId: 'claude_masterclass',
+        contentName: selectedPlan === 999 ? 'Claude AI Masterclass (Live + Recording Pass)' : 'Claude AI Masterclass (Standard Live Pass)',
+        contentCategory: 'Claude Masterclass Registration Form',
+        value: finalPrice,
+        currency: 'INR',
+        user: {
+          name: sanitizedName,
+          email: sanitizedEmail,
+          phone: fullPhone,
+        },
+      });
 
       if (!razorpayKey) { alert("Unable to initialize payment gateway. Please try again."); setIsSubmitting(false); return; }
       // Step 2: Open Razorpay Live Payment Modal

@@ -264,26 +264,23 @@ footer{background:var(--navy);padding:44px 5%;display:flex;align-items:center;ju
   gtag('config', 'G-HZW7DZSQH9');
 </script>
 
-<!-- Meta Pixel Code -->
+<!-- Meta Pixel Code (Single Source of Truth: 1077721348415196) -->
+<script src="/shared/meta-tracking.js?v=20261221"></script>
 <script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2155724311994078');
-fbq('init', '1077721348415196');
-fbq('track', 'PageView');
+  if (window.TTMeta) {
+    window.TTMeta.trackViewContent({
+      contentId: "advanced_masterclass",
+      contentName: "Executive AI Mastery Program",
+      contentCategory: "Advanced Masterclass Landing Page",
+      value: 4999,
+      currency: "INR"
+    });
+  }
 </script>
 <!-- End Meta Pixel Code -->
 </head>
 <body>
 <noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=2155724311994078&ev=PageView&noscript=1"
-/><img height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=1077721348415196&ev=PageView&noscript=1"
 /></noscript>
 
@@ -746,6 +743,16 @@ function openRegisterModal(amount) {
   const modal = document.getElementById('registerModal');
   modal.style.display = 'flex';
   setTimeout(() => modal.classList.add('active'), 10);
+  if (window.TTMeta) {
+    window.TTMeta.trackInitiateCheckout({
+      contentId: "advanced_masterclass",
+      contentName: amount === 500 ? "Executive AI Mastery Program (Seat Lock)" : "Executive AI Mastery Program",
+      contentCategory: "Advanced Masterclass Checkout",
+      value: Number(amount) || 4999,
+      currency: "INR",
+      numItems: 1
+    });
+  }
 }
 
 function closeRegisterModal() {
@@ -798,6 +805,20 @@ async function processPayment() {
 
     const result = await response.json();
 
+    // Stage 4: Meta Pixel Lead (strictly after valid form submit + Advanced Matching)
+    if (window.TTMeta) {
+      const leadEventId = String(result.orderId || result.leadId || ("adv_" + Date.now())).trim();
+      window.TTMeta.trackLead({
+        eventId: leadEventId,
+        contentId: "advanced_masterclass",
+        contentName: currentAmount === 500 ? "Executive AI Mastery Program (Seat Lock)" : "Executive AI Mastery Program",
+        contentCategory: "Advanced Masterclass Registration Form",
+        value: amountToPay,
+        currency: "INR",
+        user: { name, email, phone }
+      });
+    }
+
     if (false && (!result.success || !result.orderId)) {
       alert("Failed to create order. Please try again.");
       btn.innerHTML = `&#9889; Proceed to Payment — \u20b9${totalAmt.toLocaleString('en-IN')}`;
@@ -842,8 +863,22 @@ async function processPayment() {
           return;
         }
 
-        // Show success screen inside modal
+        // Stage 5: Meta Pixel Purchase (strictly after server verification + deduplicated by payment ID)
         const txId = paymentRes.razorpay_payment_id || result.orderId;
+        if (window.TTMeta && txId) {
+          window.TTMeta.trackPurchase({
+            eventId: txId,
+            contentId: "advanced_masterclass",
+            contentName: currentAmount === 500 ? "Executive AI Mastery Program (Seat Lock)" : "Executive AI Mastery Program",
+            contentCategory: "Advanced Masterclass Purchase",
+            value: amountToPay,
+            currency: "INR",
+            numItems: 1,
+            user: { name, email, phone }
+          });
+        }
+
+        // Show success screen inside modal
         const card = document.querySelector('.modal-card');
         const bizPhone = '917558133039';
         const waMessage = encodeURIComponent(

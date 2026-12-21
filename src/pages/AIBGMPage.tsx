@@ -8,6 +8,7 @@ import AIBGMTrainer from "../components/ai_bgm/AIBGMTrainer";
 import AIBGMFAQ from "../components/ai_bgm/AIBGMFAQ";
 import AIBGMFooter from "../components/ai_bgm/AIBGMFooter";
 import AIBGMRegisterModal from "../components/ai_bgm/AIBGMRegisterModal";
+import { trackMetaViewContent } from "@/lib/metaTracking";
 import { Lock, ArrowRight } from "lucide-react";
 
 const AIBGMPage: React.FC = () => {
@@ -16,6 +17,13 @@ const AIBGMPage: React.FC = () => {
 
   useEffect(() => {
     document.title = "Advance AI-Business Generative Model (AI-BGM) — Tech Tycoon";
+    trackMetaViewContent({
+      contentId: "ai_bgm",
+      contentName: "Advance AI-Business Generative Model (AI-BGM)",
+      contentCategory: "AI-BGM Landing Page",
+      value: 6449,
+      currency: "INR",
+    });
 
     const handleScroll = () => {
       setShowStickyBar(window.scrollY > 400);

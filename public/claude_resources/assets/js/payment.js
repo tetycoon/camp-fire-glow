@@ -523,6 +523,16 @@
     } else {
       regDialog.setAttribute('open', '');
     }
+    if (window.TTMeta) {
+      window.TTMeta.trackInitiateCheckout({
+        contentId: 'claude_resources',
+        contentName: 'Ultimate Claude Resources',
+        contentCategory: 'Claude Resources Checkout',
+        value: Number(currentPayable) || 499,
+        currency: 'INR',
+        numItems: 1
+      });
+    }
     if (regName) regName.focus();
   };
 

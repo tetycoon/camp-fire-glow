@@ -15,10 +15,18 @@ import PricingSection from "./PricingSection";
 import Footer from "./Footer";
 import RegisterModal from "./RegisterModal";
 import { RegisterModalProvider } from "./RegisterModalContext";
+import { trackMetaViewContent } from "@/lib/metaTracking";
 
 const BootcampPage: React.FC = () => {
   useEffect(() => {
     document.title = "AI Summer Bootcamp 2026 — Tech Tycoon";
+    trackMetaViewContent({
+      contentId: "ai_summer_bootcamp",
+      contentName: "AI Summer Bootcamp '26",
+      contentCategory: "Bootcamp Landing Page",
+      value: 0,
+      currency: "INR",
+    });
   }, []);
 
   return (

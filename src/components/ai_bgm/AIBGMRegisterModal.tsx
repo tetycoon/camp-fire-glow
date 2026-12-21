@@ -27,6 +27,7 @@ import {
 import { countryCodes, CountryCode } from "../../lib/countryCodes";
 import GstPriceBreakdown from "../common/GstPriceBreakdown";
 import { InvoicePrintParams, calculateGstBreakdown, calculateInclusiveGstBreakdown, isAuthorizedTestEmail, isValidEmail, isValidGstin, openPrintableGstInvoice, registerVerifiedInvoiceRecord, sanitizeTextInput } from "../../lib/gstUtils";
+import { trackMetaInitiateCheckout, trackMetaLead, trackMetaPurchase } from "@/lib/metaTracking";
 
 declare global {
   interface Window {
@@ -107,6 +108,14 @@ const AIBGMRegisterModal: React.FC<AIBGMRegisterModalProps> = ({ isOpen, onClose
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
+      trackMetaInitiateCheckout({
+        contentId: "ai_bgm",
+        contentName: "Advance AI-Business Generative Model (AI-BGM)",
+        contentCategory: "AI-BGM Registration Modal",
+        value: 6449,
+        currency: "INR",
+        numItems: 1,
+      });
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === "Escape") onClose();
       };
@@ -331,6 +340,22 @@ const AIBGMRegisterModal: React.FC<AIBGMRegisterModalProps> = ({ isOpen, onClose
         }).catch(() => {});
       }
 
+      // 1b. Stage 4: Meta Pixel Lead (strictly on valid form submission + Advanced Matching)
+      trackMetaLead({
+        eventId: generatedOrderId,
+        contentId: "ai_bgm",
+        contentName: "Advance AI-Business Generative Model (AI-BGM)",
+        contentCategory: "AI-BGM Registration Form",
+        value: finalChargeAmount,
+        currency: "INR",
+        user: {
+          name: sanitizedName,
+          email: sanitizedEmail,
+          phone: fullPhone,
+          country: selectedCountry.iso,
+        },
+      });
+
       // 2. Load Razorpay Gateway
       const loaded = await loadRazorpayScript();
       if (!loaded) {
@@ -412,6 +437,21 @@ const AIBGMRegisterModal: React.FC<AIBGMRegisterModalProps> = ({ isOpen, onClose
             }
 
             const verifiedAmount = Number(verifyData.amount) || finalChargeAmount;
+            trackMetaPurchase({
+              eventId: payId,
+              contentId: "ai_bgm",
+              contentName: "Advance AI-Business Generative Model (AI-BGM)",
+              contentCategory: "AI-BGM Purchase",
+              value: verifiedAmount,
+              currency: "INR",
+              numItems: 1,
+              user: {
+                name: sanitizedName,
+                email: sanitizedEmail,
+                phone: fullPhone,
+                country: selectedCountry.iso,
+              },
+            });
             const verifiedInvoice = registerVerifiedInvoiceRecord({
               customerName: sanitizedName,
               customerEmail: sanitizedEmail,

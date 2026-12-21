@@ -26,6 +26,12 @@ import {
 } from 'lucide-react';
 import { countryCodes, CountryCode } from '../lib/countryCodes';
 import { getAiFilmmakingSessionInfo } from '../lib/aiFilmmakingBatches';
+import {
+  trackMetaViewContent,
+  trackMetaInitiateCheckout,
+  trackMetaLead,
+  trackMetaPurchase,
+} from '../lib/metaTracking';
 import logo from '../assets/tech_tycoon_logo.png';
 import antonyImage from '../assets/trainer-photo.png';
 import aiLogoSample from '../assets/ai_logo_sample.jpg';
@@ -536,11 +542,13 @@ const AiFilmmakingPage: React.FC = () => {
       '3-Hours AI Filmmaking & Video Generation Live Webinar | Tech Tycoon';
     getTrackingAttribution();
 
-    if (typeof (window as any).fbq === 'function') {
-      (window as any).fbq('track', 'ViewContent', {
-        content_name: '3-Hours AI Filmmaking & Video Generation Live Webinar'
-      });
-    }
+    trackMetaViewContent({
+      contentId: 'ai_filmmaking',
+      contentName: '3-Hours AI Filmmaking & Video Generation Live Webinar',
+      contentCategory: 'AI Filmmaking Landing Page',
+      value: 99,
+      currency: 'INR',
+    });
 
     document.documentElement.classList.add('cfx', 'cfx-light');
 
@@ -568,11 +576,22 @@ const AiFilmmakingPage: React.FC = () => {
   const accounting = useMemo(() => getAccountingBreakdown(totalAmount), [totalAmount]);
 
   const openCheckout = (preselectPdfAddon?: boolean) => {
+    const willIncludePdf = typeof preselectPdfAddon === 'boolean' ? preselectPdfAddon : includePdfMaterial;
     if (typeof preselectPdfAddon === 'boolean') {
       setIncludePdfMaterial(preselectPdfAddon);
     }
     setFormError('');
     setIsCheckoutModalOpen(true);
+    trackMetaInitiateCheckout({
+      contentId: 'ai_filmmaking',
+      contentName: willIncludePdf
+        ? '3-Hours AI Filmmaking & Video Generation Live Webinar + Resource ToolKit'
+        : '3-Hours AI Filmmaking & Video Generation Live Webinar',
+      contentCategory: 'AI Filmmaking Registration Modal',
+      value: willIncludePdf ? 499 : 99,
+      currency: 'INR',
+      numItems: 1,
+    });
   };
 
   // Load Razorpay Checkout SDK dynamically
@@ -708,7 +727,7 @@ const AiFilmmakingPage: React.FC = () => {
         }
       }
 
-      // 1b. Fire Meta Pixel Lead Event & GA4 generate_lead (Deduplicated via eventID)
+      // 1b. Fire Meta Pixel Lead Event & GA4 generate_lead (Deduplicated via eventID + Advanced Matching)
       const leadEventId = String(resolvedLeadId || createdOrderId || clientLeadId).trim();
       const leadStorageKey = `lead_tracked_${leadEventId}`;
       const alreadyTrackedLead =
@@ -716,27 +735,22 @@ const AiFilmmakingPage: React.FC = () => {
 
       if (!alreadyTrackedLead && leadEventId) {
         leadTrackedRef.current = true;
-        try {
-          sessionStorage.setItem(leadStorageKey, 'true');
-        } catch (_) {}
-
-        if (typeof (window as any).fbq === 'function') {
-          try {
-            (window as any).fbq(
-              'track',
-              'Lead',
-              {
-                content_name: includePdfMaterial
-                  ? '3-Hours AI Filmmaking & Video Generation Live Webinar + Resource ToolKit'
-                  : '3-Hours AI Filmmaking & Video Generation Live Webinar',
-                content_category: 'AI Filmmaking Registration Form',
-                value: totalAmount,
-                currency: 'INR'
-              },
-              { eventID: leadEventId }
-            );
-          } catch (_) {}
-        }
+        trackMetaLead({
+          eventId: leadEventId,
+          contentId: 'ai_filmmaking',
+          contentName: includePdfMaterial
+            ? '3-Hours AI Filmmaking & Video Generation Live Webinar + Resource ToolKit'
+            : '3-Hours AI Filmmaking & Video Generation Live Webinar',
+          contentCategory: 'AI Filmmaking Registration Form',
+          value: totalAmount,
+          currency: 'INR',
+          user: {
+            name: cleanName,
+            email: cleanEmail,
+            phone: fullPhone,
+            country: selectedCountry.iso,
+          },
+        });
 
         if (typeof (window as any).gtag === 'function') {
           try {
@@ -840,27 +854,23 @@ const AiFilmmakingPage: React.FC = () => {
 
           if (!alreadyTrackedPurchase && payId) {
             purchaseTrackedRef.current = true;
-            try {
-              sessionStorage.setItem(purchaseStorageKey, 'true');
-            } catch (_) {}
-
-            if (typeof (window as any).fbq === 'function') {
-              try {
-                (window as any).fbq(
-                  'track',
-                  'Purchase',
-                  {
-                    value: totalAmount,
-                    currency: 'INR',
-                    content_name: includePdfMaterial
-                      ? '3-Hours AI Filmmaking & Video Generation Live Webinar + Resource ToolKit'
-                      : '3-Hours AI Filmmaking & Video Generation Live Webinar',
-                    content_type: 'product'
-                  },
-                  { eventID: payId }
-                );
-              } catch (_) {}
-            }
+            trackMetaPurchase({
+              eventId: payId,
+              contentId: 'ai_filmmaking',
+              contentName: includePdfMaterial
+                ? '3-Hours AI Filmmaking & Video Generation Live Webinar + Resource ToolKit'
+                : '3-Hours AI Filmmaking & Video Generation Live Webinar',
+              contentCategory: 'AI Filmmaking Purchase',
+              value: totalAmount,
+              currency: 'INR',
+              numItems: 1,
+              user: {
+                name: cleanName,
+                email: cleanEmail,
+                phone: fullPhone,
+                country: selectedCountry.iso,
+              },
+            });
             if (typeof (window as any).gtag === 'function') {
               try {
                 (window as any).gtag('event', 'purchase', {

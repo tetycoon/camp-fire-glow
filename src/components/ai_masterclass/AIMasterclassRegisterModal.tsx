@@ -7,6 +7,7 @@ import { getMasterclassDateStrings } from "../../lib/masterclassDateUtils";
 import { countryCodes } from "../../lib/countryCodes";
 import { calculateInclusiveGstBreakdown, isValidGstin, sanitizeTextInput, isAuthorizedTestEmail } from "../../lib/gstUtils";
 import { AI_MASTERCLASS_CONFIG, MASTERCLASS_TRACKS, MasterclassTrackId, getMasterclassTrack } from "./aiMasterclassConfig";
+import { trackMetaInitiateCheckout, trackMetaLead, trackMetaPurchase } from "@/lib/metaTracking";
 
 const trackIconMap: Record<MasterclassTrackId, React.ElementType> = {
     business: Building2,
@@ -138,6 +139,25 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
             setIncludePdfMaterial(initialIncludePdfMaterial);
             requestAnimationFrame(() => setVisible(true));
             document.body.style.overflow = "hidden";
+            const trackContentId =
+                effectiveTrackId === "teachers"
+                    ? "ai_teacher"
+                    : effectiveTrackId === "business"
+                    ? "ai_business"
+                    : effectiveTrackId === "students"
+                    ? "ai_student"
+                    : effectiveTrackId === "professionals"
+                    ? "working_professionals"
+                    : "ai_masterclass";
+            const initAmount = (basePricePerSeat + (initialIncludePdfMaterial ? pdfMaterialPrice : 0)) * seatsCount;
+            trackMetaInitiateCheckout({
+                contentId: trackContentId,
+                contentName: effectiveTrackId === "teachers" ? "AI Teacher Session" : activeTrack.name,
+                contentCategory: "Course Registration Modal",
+                value: initAmount,
+                currency: "INR",
+                numItems: seatsCount || 1,
+            });
         } else {
             setVisible(false);
             document.body.style.overflow = "";
@@ -272,40 +292,45 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                 return;
             }
 
-            // Meta Pixel Lead tracking (clean, no PII, strictly deduplicated with eventID)
+            // Meta Pixel Lead tracking (strictly after valid form submit + eventID dedupe + Advanced Matching)
             const leadEventId = String(result.leadId || result.orderId || clientLeadId).trim();
             const leadStorageKey = `lead_tracked_${leadEventId}`;
             const alreadyTrackedLead = leadTrackedRef.current || (leadEventId && sessionStorage.getItem(leadStorageKey));
+            const trackContentId =
+                effectiveTrackId === "teachers"
+                    ? "ai_teacher"
+                    : effectiveTrackId === "business"
+                    ? "ai_business"
+                    : effectiveTrackId === "students"
+                    ? "ai_student"
+                    : effectiveTrackId === "professionals"
+                    ? "working_professionals"
+                    : "ai_masterclass";
 
             if (!alreadyTrackedLead && leadEventId) {
                 leadTrackedRef.current = true;
-                try {
-                    sessionStorage.setItem(leadStorageKey, "true");
-                } catch (_) {}
-
-                if (typeof (window as any).fbq === "function") {
-                    try {
-                        const isAiTeacherFlow = effectiveTrackId === "teachers";
-                        const leadValue = isTestEmail ? 1 : totalAmount;
-                        (window as any).fbq(
-                            "track",
-                            "Lead",
-                            {
-                                content_name: isAiTeacherFlow
-                                    ? "AI Teacher Session"
-                                    : (includePdfMaterial
-                                        ? "AI Secrets Revealed Masterclass + Resource Toolkit"
-                                        : "AI Secrets Revealed Masterclass"),
-                                content_category: isAiTeacherFlow
-                                    ? "AI Teacher Session"
-                                    : "Masterclass Registration Form",
-                                value: leadValue,
-                                currency: "INR"
-                            },
-                            { eventID: leadEventId }
-                        );
-                    } catch (_) {}
-                }
+                const isAiTeacherFlow = effectiveTrackId === "teachers";
+                const leadValue = isTestEmail ? 1 : totalAmount;
+                trackMetaLead({
+                    eventId: leadEventId,
+                    contentId: trackContentId,
+                    contentName: isAiTeacherFlow
+                        ? "AI Teacher Session"
+                        : (includePdfMaterial
+                            ? `${activeTrack.name} + Resource Toolkit`
+                            : activeTrack.name),
+                    contentCategory: isAiTeacherFlow
+                        ? "AI Teacher Session"
+                        : "Masterclass Registration Form",
+                    value: leadValue,
+                    currency: "INR",
+                    user: {
+                        name: safeName,
+                        email: safeEmail,
+                        phone: `${form.countryCode}${form.phone.replace(/\D/g, "")}`,
+                        country: selectedCountry.iso,
+                    },
+                });
 
                 if (typeof (window as any).gtag === "function") {
                     try {
@@ -418,25 +443,28 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                             }).catch(() => {});
                         }
 
-                        // Track Purchase event (exactly once upon confirmed payment)
+                        // Track Purchase event (exactly once upon confirmed payment + Advanced Matching)
                         const actualPaidAmount = Number(verifyData.amount) || (isTestEmail ? 1 : totalAmount);
                         if (!purchaseTrackedRef.current) {
                             purchaseTrackedRef.current = true;
-                            try {
-                                sessionStorage.setItem(`purchase_tracked_${paymentId}`, "true");
-                            } catch (_) {}
-
-                            // Meta Pixel Purchase
-                            if (typeof (window as any).fbq === 'function') {
-                                const isAiTeacherFlow = effectiveTrackId === "teachers";
-                                (window as any).fbq('track', 'Purchase', {
-                                    content_name: isAiTeacherFlow
-                                        ? 'AI Teacher Session'
-                                        : (includePdfMaterial ? 'AI Secrets Revealed Masterclass + Session Material (PDF)' : 'AI Secrets Revealed Masterclass'),
-                                    currency: 'INR',
-                                    value: actualPaidAmount
-                                }, { eventID: paymentId });
-                            }
+                            const isAiTeacherFlow = effectiveTrackId === "teachers";
+                            trackMetaPurchase({
+                                eventId: paymentId,
+                                contentId: trackContentId,
+                                contentName: isAiTeacherFlow
+                                    ? "AI Teacher Session"
+                                    : (includePdfMaterial ? `${activeTrack.name} + Session Material (PDF)` : activeTrack.name),
+                                contentCategory: "Course Purchase",
+                                value: actualPaidAmount,
+                                currency: "INR",
+                                numItems: seatsCount || 1,
+                                user: {
+                                    name: safeName,
+                                    email: safeEmail,
+                                    phone: `${form.countryCode}${form.phone.replace(/\D/g, "")}`,
+                                    country: selectedCountry.iso,
+                                },
+                            });
 
                             // Google Analytics 4 Purchase
                             if (typeof (window as any).gtag === 'function') {

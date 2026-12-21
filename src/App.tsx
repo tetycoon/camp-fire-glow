@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { trackMetaPageView } from "@/lib/metaTracking";
 
 const MetaPixelRouteTracker = () => {
   const location = useLocation();
@@ -17,9 +18,7 @@ const MetaPixelRouteTracker = () => {
     }
     lastTrackedUrlRef.current = currentUrl;
 
-    if (typeof (window as any).fbq === "function") {
-      (window as any).fbq("track", "PageView");
-    }
+    trackMetaPageView();
   }, [location.pathname, location.search]);
 
   return null;
