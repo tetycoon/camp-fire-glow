@@ -366,6 +366,10 @@ function doGet(e) {
   if (params.action === 'checkTeacherPayments') {
     return createJsonResponse(checkTeacherLeadsPayments());
   }
+
+  if (params.action === 'reconcileAllSheets') {
+    return createJsonResponse(reconcileAllLandingPages());
+  }
   
   if (params.action === 'whatsapp') {
     markWhatsappClicked(params.orderId);
@@ -2706,6 +2710,222 @@ function checkTeacherLeadsPayments() {
   }
   SpreadsheetApp.flush();
   return { success: true, razorpayCapturedChecked: payments.length, updatedCount: updatedCount, nineLeadsStatus: results };
+}
+
+function reconcileAllLandingPages() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ensureAllLandingLogSheets(ss);
+  ensureAllRegistrationSheets(ss);
+
+  const sheetsMap = {};
+  sheetsMap[SHEET_NAME_REG] = getPrimaryBusinessSheet(ss);
+  sheetsMap[SHEET_NAME_AI_STUDENT] = getOrCreateAiStudentSheet(ss);
+  sheetsMap[SHEET_NAME_AI_WORKING_PROF] = getOrCreateAiWorkingProfSheet(ss);
+  sheetsMap[SHEET_NAME_AI_TEACHER] = getOrCreateAiTeacherSheet(ss);
+  sheetsMap[SHEET_NAME_AI_AGENT] = getOrCreateAiAgentSheet(ss);
+
+  const layouts = {};
+  const seenBySheet = {};
+  const normEmail = function (v) { return String(v || "").trim().toLowerCase(); };
+  const normPhone = function (v) { return String(v || "").replace(/\D/g, "").slice(-10); };
+
+  const sheetNames = Object.keys(sheetsMap);
+  for (let s = 0; s < sheetNames.length; s++) {
+    const sName = sheetNames[s];
+    const sh = sheetsMap[sName];
+    layouts[sName] = getRegSheetLayout(sh);
+    seenBySheet[sName] = { emails: {}, phones: {} };
+    const rows = sh.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      const em = normEmail(rows[i][2]);
+      const ph = normPhone(rows[i][3]);
+      if (em) seenBySheet[sName].emails[em] = true;
+      if (ph) seenBySheet[sName].phones[ph] = true;
+    }
+  }
+
+  const resolveSheetForPayload = function (payload) {
+    if (isAiAgentRegistration(payload, null)) return SHEET_NAME_AI_AGENT;
+    if (isAiTeacherRegistration(payload, null)) return SHEET_NAME_AI_TEACHER;
+    if (isAiStudentRegistration(payload, null)) return SHEET_NAME_AI_STUDENT;
+    if (isAiWorkingProfessionalRegistration(payload, null)) return SHEET_NAME_AI_WORKING_PROF;
+    return SHEET_NAME_REG;
+  };
+
+  const backfilledBySheet = {};
+  const appendIfMissing = function (targetName, rec) {
+    const em = normEmail(rec.email);
+    const ph = normPhone(rec.phone);
+    if (!rec.name && !em && !ph) return false;
+    const seen = seenBySheet[targetName];
+    if ((em && seen.emails[em]) || (ph && seen.phones[ph])) return false;
+    const sh = sheetsMap[targetName];
+    const lay = layouts[targetName];
+    const trackInfo = resolveAiMasterclassTrackInfo(rec.profession || targetName, rec.sessionDate, rec.sessionTime);
+    sh.appendRow(buildRegSheetRow(lay, {
+      timestamp: rec.timestamp || new Date(),
+      name: sanitizeCell(rec.name || "Learner"),
+      email: sanitizeCell(em),
+      phone: "'" + String(rec.phone || "").replace(/^'/, ""),
+      profession: sanitizeCell(rec.profession || trackInfo.trackName),
+      language: sanitizeCell(rec.language || "Online Session (Live)"),
+      amount: rec.amount || (targetName === SHEET_NAME_AI_TEACHER ? 299 : 99),
+      status: "INITIATED",
+      batch: sanitizeCell(rec.batch || trackInfo.trackName + " (Live Online)"),
+      sessionDate: sanitizeCell(rec.sessionDate || "To Be Announced"),
+      orderId: sanitizeCell(rec.orderId || ""),
+      paymentId: "",
+      emailStatus: "WAITING",
+      whatsappClicked: "NO",
+      reminder24h: "NO",
+      reminder2h: "NO",
+      reminder15m: "NO",
+      pageUrl: sanitizeCell(rec.pageUrl || ""),
+      sessionTime: sanitizeCell(rec.sessionTime || "To Be Announced"),
+      preferredSlot: sanitizeCell(rec.preferredSlot || trackInfo.scheduleText)
+    }));
+    if (em) seen.emails[em] = true;
+    if (ph) seen.phones[ph] = true;
+    if (!backfilledBySheet[targetName]) backfilledBySheet[targetName] = [];
+    backfilledBySheet[targetName].push({ name: rec.name, email: em, phone: ph, source: rec.source });
+    return true;
+  };
+
+  // 1. Scan Landing_Leads for any missed entries across all 5 landing pages
+  const landingSheet = ss.getSheetByName(SHEET_NAME_LANDING_LEADS);
+  if (landingSheet) {
+    const lRows = landingSheet.getDataRange().getValues();
+    for (let i = 1; i < lRows.length; i++) {
+      const r = lRows[i];
+      const pageUrl = String(r[5] || "");
+      const targetName = resolveSheetForPayload({ pageUrl: pageUrl });
+      appendIfMissing(targetName, {
+        timestamp: r[0] || new Date(),
+        orderId: r[1] || ("lead_backfill_" + i),
+        name: r[2],
+        phone: r[3],
+        email: r[4],
+        pageUrl: pageUrl,
+        source: "Landing_Leads"
+      });
+    }
+  }
+
+  // 2. Scan Logs and all Logs_* tabs for any RAW_WEBHOOK / error payloads with name+email/phone
+  const logTabNames = [
+    SHEET_NAME_LOGS,
+    LOG_TABS_BY_SHEET[SHEET_NAME_REG],
+    LOG_TABS_BY_SHEET[SHEET_NAME_AI_STUDENT],
+    LOG_TABS_BY_SHEET[SHEET_NAME_AI_WORKING_PROF],
+    LOG_TABS_BY_SHEET[SHEET_NAME_AI_TEACHER],
+    LOG_TABS_BY_SHEET[SHEET_NAME_AI_AGENT]
+  ];
+  const logSummary = {};
+  for (let t = 0; t < logTabNames.length; t++) {
+    const lName = logTabNames[t];
+    const lSheet = ss.getSheetByName(lName);
+    if (!lSheet) continue;
+    const rows = lSheet.getDataRange().getValues();
+    let errorCount = 0;
+    for (let i = 1; i < rows.length; i++) {
+      const ev = String(rows[i][1] || "");
+      const details = String(rows[i][2] || "");
+      if (ev.indexOf("ERROR") !== -1 || ev.indexOf("REJECT") !== -1) errorCount++;
+      if (ev === "RAW_WEBHOOK" && details.indexOf("{") === 0) {
+        try {
+          const parsed = JSON.parse(details);
+          if (parsed && parsed.name && (parsed.email || parsed.phone) && !parsed.object) {
+            const pCheck = isAiMasterclassPayload(parsed, null);
+            if (pCheck.isMatch) {
+              const targetName = resolveSheetForPayload(parsed);
+              appendIfMissing(targetName, {
+                timestamp: rows[i][0] || new Date(),
+                orderId: parsed.leadId || ("log_backfill_" + lName + "_" + i),
+                name: parsed.name,
+                phone: parsed.phone,
+                email: parsed.email,
+                profession: parsed.userType || parsed.profession,
+                language: parsed.language,
+                amount: parsed.amount,
+                batch: parsed.batch,
+                sessionDate: parsed.sessionDate,
+                sessionTime: parsed.sessionTime,
+                preferredSlot: parsed.preferredSlot,
+                pageUrl: parsed.pageUrl,
+                source: lName
+              });
+            }
+          }
+        } catch (_) {}
+      }
+    }
+    logSummary[lName] = { rows: Math.max(0, rows.length - 1), errors: errorCount };
+  }
+
+  // 3. Reconcile last 100 captured Razorpay payments across all 5 registration sheets
+  const paidUpdatedBySheet = {};
+  let razorpayChecked = 0;
+  try {
+    const keyId = getRazorpayKeyId(false);
+    const keySecret = getScriptSecret("RAZORPAY_KEY_SECRET");
+    const authHeader = "Basic " + Utilities.base64Encode(keyId + ":" + keySecret);
+    const res = UrlFetchApp.fetch("https://api.razorpay.com/v1/payments?count=100", {
+      method: "get",
+      headers: { Authorization: authHeader },
+      muteHttpExceptions: true
+    });
+    if (res.getResponseCode() === 200) {
+      const payments = (JSON.parse(res.getContentText()).items || []).filter(function (p) {
+        return p && p.status === "captured";
+      });
+      razorpayChecked = payments.length;
+      const byOrder = {}, byEmail = {}, byPhone = {};
+      for (let p = 0; p < payments.length; p++) {
+        const pay = payments[p];
+        if (pay.order_id && !byOrder[pay.order_id]) byOrder[pay.order_id] = pay;
+        const em = normEmail(pay.email);
+        const ph = normPhone(pay.contact);
+        if (em && !byEmail[em]) byEmail[em] = pay;
+        if (ph && !byPhone[ph]) byPhone[ph] = pay;
+      }
+      for (let s = 0; s < sheetNames.length; s++) {
+        const sName = sheetNames[s];
+        const sh = sheetsMap[sName];
+        const lay = layouts[sName];
+        const rows = sh.getDataRange().getValues();
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const status = String(r[lay.status] || "").trim();
+          if (status.indexOf("PAID") !== -1 || status.indexOf("TEST_VERIFIED") !== -1) continue;
+          const oid = String(r[lay.orderId] || "").trim();
+          const em = normEmail(r[2]);
+          const ph = normPhone(r[3]);
+          const match = (oid && byOrder[oid]) || (em && byEmail[em]) || (ph && byPhone[ph]) || null;
+          if (match) {
+            const paidInr = Math.round((Number(match.amount) || 0) / 100);
+            const isTestTx = isAuthorizedLiveTest(em, paidInr);
+            sh.getRange(i + 1, lay.status + 1).setValue(isTestTx ? "✅ TEST_VERIFIED (₹1)" : "✅ PAID");
+            sh.getRange(i + 1, lay.paymentId + 1).setValue(sanitizeCell(match.id));
+            if (match.order_id) sh.getRange(i + 1, lay.orderId + 1).setValue(sanitizeCell(match.order_id));
+            if (paidInr > 0) sh.getRange(i + 1, 7).setValue(paidInr);
+            if (!paidUpdatedBySheet[sName]) paidUpdatedBySheet[sName] = [];
+            paidUpdatedBySheet[sName].push({ name: r[1], email: em, paymentId: match.id, amountInr: paidInr });
+          }
+        }
+      }
+    }
+  } catch (rzpErr) {
+    writeToLogs("RECONCILE_ALL_RZP_WARN", rzpErr.message);
+  }
+
+  SpreadsheetApp.flush();
+  return {
+    success: true,
+    logSummary: logSummary,
+    backfilledBySheet: backfilledBySheet,
+    razorpayChecked: razorpayChecked,
+    paidUpdatedBySheet: paidUpdatedBySheet
+  };
 }
 
 function getLandingLeads() {
