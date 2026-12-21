@@ -370,6 +370,10 @@ function doGet(e) {
   if (params.action === 'reconcileAllSheets') {
     return createJsonResponse(reconcileAllLandingPages());
   }
+
+  if (params.action === 'installAutoSync') {
+    return createJsonResponse(installAutoReconcileTrigger());
+  }
   
   if (params.action === 'whatsapp') {
     markWhatsappClicked(params.orderId);
@@ -2378,35 +2382,42 @@ function saveToSheet(data, orderId) {
   }
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   assertSpreadsheetIsolation(ss);
-  const isTeacher = isAiTeacherRegistration(data, null);
-  const isStudent = !isTeacher && isAiStudentRegistration(data, null);
-  const isWorkingProf = !isTeacher && !isStudent && isAiWorkingProfessionalRegistration(data, null);
-  let sheet = getRegistrationTargetSheet(ss, data, null);
-  repairMisalignedMasterclassRows(sheet);
-  const layout = getRegSheetLayout(sheet);
-  const validAmount = validateMasterclassAmount(data);
-  sheet.appendRow(buildRegSheetRow(layout, {
-    timestamp: new Date(),
-    name: sanitizeCell(data.name),
-    email: sanitizeCell(data.email),
-    phone: "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""),
-    profession: sanitizeCell(data.userType || (isTeacher ? "AI for Teachers" : (isStudent ? "AI for Students (Career Guidance with AI)" : (isWorkingProf ? "AI for Working Professionals" : "AI for Business")))),
-    language: sanitizeCell(data.modeOfSession || data.language || "Online Session (Live)"),
-    amount: validAmount,
-    status: "INITIATED",
-    batch: sanitizeCell(data.batch || (isTeacher ? "AI for Teachers (Live Online)" : (isStudent ? "AI for Students (Live Online)" : (isWorkingProf ? "AI for Working Professionals (Live Online)" : "AI for Business (Live Online)")))),
-    sessionDate: sanitizeCell(data.sessionDate || ((isTeacher || isStudent || isWorkingProf) ? "To Be Announced" : "Every Friday Evening")),
-    orderId: orderId,
-    paymentId: "",
-    emailStatus: "WAITING",
-    whatsappClicked: "NO",
-    reminder24h: "NO",
-    reminder2h: "NO",
-    reminder15m: "NO",
-    pageUrl: sanitizeCell(data.pageUrl || ""),
-    sessionTime: sanitizeCell(data.sessionTime || (isTeacher ? "5:30 PM – 8:30 PM IST" : ((isStudent || isWorkingProf) ? "To Be Announced" : "5:30 PM – 8:30 PM IST"))),
-    preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : ((isStudent || isWorkingProf) ? "Upcoming Batch (Date Announced in WhatsApp)" : "Every Friday Evening (5:30 PM – 8:30 PM IST)")))
-  }));
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    const isTeacher = isAiTeacherRegistration(data, null);
+    const isStudent = !isTeacher && isAiStudentRegistration(data, null);
+    const isWorkingProf = !isTeacher && !isStudent && isAiWorkingProfessionalRegistration(data, null);
+    let sheet = getRegistrationTargetSheet(ss, data, null);
+    repairMisalignedMasterclassRows(sheet);
+    const layout = getRegSheetLayout(sheet);
+    const validAmount = validateMasterclassAmount(data);
+    sheet.appendRow(buildRegSheetRow(layout, {
+      timestamp: new Date(),
+      name: sanitizeCell(data.name),
+      email: sanitizeCell(data.email),
+      phone: "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""),
+      profession: sanitizeCell(data.userType || (isTeacher ? "AI for Teachers" : (isStudent ? "AI for Students (Career Guidance with AI)" : (isWorkingProf ? "AI for Working Professionals" : "AI for Business")))),
+      language: sanitizeCell(data.modeOfSession || data.language || "Online Session (Live)"),
+      amount: validAmount,
+      status: "INITIATED",
+      batch: sanitizeCell(data.batch || (isTeacher ? "AI for Teachers (Live Online)" : (isStudent ? "AI for Students (Live Online)" : (isWorkingProf ? "AI for Working Professionals (Live Online)" : "AI for Business (Live Online)")))),
+      sessionDate: sanitizeCell(data.sessionDate || ((isTeacher || isStudent || isWorkingProf) ? "To Be Announced" : "Every Friday Evening")),
+      orderId: orderId,
+      paymentId: "",
+      emailStatus: "WAITING",
+      whatsappClicked: "NO",
+      reminder24h: "NO",
+      reminder2h: "NO",
+      reminder15m: "NO",
+      pageUrl: sanitizeCell(data.pageUrl || ""),
+      sessionTime: sanitizeCell(data.sessionTime || (isTeacher ? "5:30 PM – 8:30 PM IST" : ((isStudent || isWorkingProf) ? "To Be Announced" : "5:30 PM – 8:30 PM IST"))),
+      preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : ((isStudent || isWorkingProf) ? "Upcoming Batch (Date Announced in WhatsApp)" : "Every Friday Evening (5:30 PM – 8:30 PM IST)")))
+    }));
+    SpreadsheetApp.flush();
+  } finally {
+    try { lock.releaseLock(); } catch (_) {}
+  }
 }
 
 // ------------------------------------------------------------
@@ -2926,6 +2937,30 @@ function reconcileAllLandingPages() {
     razorpayChecked: razorpayChecked,
     paidUpdatedBySheet: paidUpdatedBySheet
   };
+}
+
+function autoReconcileAllSheets() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    reconcileAllLandingPages();
+    reconcileAiMasterclassRows();
+  } catch (e) {
+    writeToLogs("AUTO_RECONCILE_ERROR", e.message);
+  } finally {
+    try { lock.releaseLock(); } catch (_) {}
+  }
+}
+
+function installAutoReconcileTrigger() {
+  const existing = ScriptApp.getProjectTriggers();
+  for (let i = 0; i < existing.length; i++) {
+    if (existing[i].getHandlerFunction() === "autoReconcileAllSheets") {
+      return { success: true, alreadyInstalled: true, intervalMinutes: 15 };
+    }
+  }
+  ScriptApp.newTrigger("autoReconcileAllSheets").timeBased().everyMinutes(15).create();
+  return { success: true, installed: true, intervalMinutes: 15 };
 }
 
 function getLandingLeads() {
