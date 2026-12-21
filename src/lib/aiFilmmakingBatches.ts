@@ -116,6 +116,8 @@ const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const ANCHOR_SUNDAY_UTC_MS = Date.UTC(2026, 11, 20); // Dec 20, 2026 = Batch 102
 const ANCHOR_BATCH_NUMBER = 102;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+// Skipped Sundays (no session conducted -> rolls forward to next Sunday, keeping same batch/WA link)
+const SKIPPED_SUNDAYS_UTC_MS = new Set<number>([Date.UTC(2026, 11, 27)]); // Dec 27, 2026 skipped -> Jan 3, 2027
 
 function getOrdinalSuffix(day: number): string {
   if (day >= 11 && day <= 13) return 'th';
@@ -147,11 +149,14 @@ export function getAiFilmmakingSessionInfo(nowMs: number = Date.now()): Filmmaki
   // Cutoff: Sunday 9:00 AM IST -> rolls over to next Sunday
   const daysToAdd = dayOfWeek === 0 ? (istHour >= 9 ? 7 : 0) : 7 - dayOfWeek;
 
-  const targetMidnightUtcMs = Date.UTC(
+  let targetMidnightUtcMs = Date.UTC(
     istNow.getUTCFullYear(),
     istNow.getUTCMonth(),
     istNow.getUTCDate() + daysToAdd
   );
+  while (SKIPPED_SUNDAYS_UTC_MS.has(targetMidnightUtcMs)) {
+    targetMidnightUtcMs += WEEK_MS;
+  }
   const targetUtc = new Date(targetMidnightUtcMs);
 
   const d = targetUtc.getUTCDate();
@@ -159,7 +164,11 @@ export function getAiFilmmakingSessionInfo(nowMs: number = Date.now()): Filmmaki
   const y = targetUtc.getUTCFullYear();
   const ordinal = `${d}${getOrdinalSuffix(d)}`;
 
-  const weeksDiff = Math.round((targetMidnightUtcMs - ANCHOR_SUNDAY_UTC_MS) / WEEK_MS);
+  let skippedCount = 0;
+  SKIPPED_SUNDAYS_UTC_MS.forEach((s) => {
+    if (targetMidnightUtcMs > s) skippedCount++;
+  });
+  const weeksDiff = Math.round((targetMidnightUtcMs - ANCHOR_SUNDAY_UTC_MS) / WEEK_MS) - skippedCount;
   const batchNumber = ANCHOR_BATCH_NUMBER + weeksDiff;
 
   const configuredLink = (AI_FILMMAKING_BATCH_LINKS[batchNumber] || '').trim();

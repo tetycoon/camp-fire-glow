@@ -284,12 +284,18 @@ const AI_FILMMAKING_BATCH_LINKS = {
   112: "https://chat.whatsapp.com/ImBy1oU7vrJ9XtTN5Of35K"  // 28th Feb 2027 (AI-Film Making Batch-112)
 };
 
+const SKIPPED_FILMMAKING_SUNDAYS_MS = [Date.UTC(2026, 11, 27)]; // Dec 27, 2026 skipped -> Jan 3, 2027
+
 function getActiveFilmmakingBatchNumber(targetDate) {
   const anchorMs = Date.UTC(2026, 11, 20); // Dec 20, 2026 = Batch 102
   const istOffsetMs = 5.5 * 60 * 60 * 1000;
   const targetIst = new Date(targetDate.getTime() + istOffsetMs);
   const targetUtcMidnight = Date.UTC(targetIst.getUTCFullYear(), targetIst.getUTCMonth(), targetIst.getUTCDate());
-  const weeksDiff = Math.round((targetUtcMidnight - anchorMs) / (7 * 24 * 60 * 60 * 1000));
+  let skippedCount = 0;
+  for (let i = 0; i < SKIPPED_FILMMAKING_SUNDAYS_MS.length; i++) {
+    if (targetUtcMidnight > SKIPPED_FILMMAKING_SUNDAYS_MS[i]) skippedCount++;
+  }
+  const weeksDiff = Math.round((targetUtcMidnight - anchorMs) / (7 * 24 * 60 * 60 * 1000)) - skippedCount;
   return 102 + weeksDiff;
 }
 
@@ -341,7 +347,11 @@ function getNextSundaySession(now) {
   const day = istNow.getUTCDay(); // 0: Sunday
   const istHour = istNow.getUTCHours();
   const diff = day === 0 ? (istHour >= 9 ? 7 : 0) : (7 - day);
-  const targetUtcMs = Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + diff, 10, 0, 0) - istOffsetMs;
+  let targetMidnightUtc = Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + diff);
+  while (SKIPPED_FILMMAKING_SUNDAYS_MS.indexOf(targetMidnightUtc) !== -1) {
+    targetMidnightUtc += 7 * 24 * 60 * 60 * 1000;
+  }
+  const targetUtcMs = targetMidnightUtc + (10 * 60 * 60 * 1000) - istOffsetMs;
   return new Date(targetUtcMs);
 }
 
