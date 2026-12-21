@@ -380,15 +380,15 @@
 
             <!-- RECOMMENDED WHATSAPP STEP (Get Session Date) -->
             <div class="whatsapp-recommend-box">
-                <span class="badge" id="ty-session-badge"><i class="fa-regular fa-calendar"></i> December 19th & 20th, 2026 (5:30 PM – 8:30 PM IST)</span>
+                <span class="badge" id="ty-session-badge"><i class="fa-regular fa-calendar"></i> January 2nd & 3rd, 2027 (5:30 PM – 8:30 PM IST)</span>
                 <h2>Join WhatsApp for Your Live Zoom Link</h2>
                 <p id="ty-session-desc">
-                    Your 2-Day Live Online MasterClass is scheduled for <strong>December 19th & 20th, 2026 (Saturday & Sunday)</strong>. Please join our official WhatsApp group to receive your <strong>Live Zoom link and MCP code starter kit</strong>!
+                    Your 2-Day Live Online MasterClass is scheduled for <strong>January 2nd & 3rd, 2027 (Saturday & Sunday)</strong>. Please join our official WhatsApp group to receive your <strong>Live Zoom link and MCP code starter kit</strong>!
                 </p>
 
-                <a href="https://chat.whatsapp.com/LEKhjOr8FHyLQ1NnGw6PSw" id="btn-join-wa" target="_blank" class="btn-whatsapp-primary">
+                <a href="https://chat.whatsapp.com/HbPA8hjbhDHKd02NbVVMiZ" id="btn-join-wa" target="_blank" class="btn-whatsapp-primary">
                     <i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i>
-                    <span id="btn-join-wa-label">Join WhatsApp Community (Claude Batch-4)</span>
+                    <span id="btn-join-wa-label">Join WhatsApp Community (Claude Batch-5)</span>
                 </a>
 
                 <a href="#" id="btn-chat-wa" target="_blank" class="btn-whatsapp-secondary">
@@ -479,24 +479,25 @@
             }
 
             // Active Batch Schedule & Auto-Switching WhatsApp Community (Saturday 5:00 PM IST cutoff)
+            // Dec 26-27, 2026 (Christmas weekend) skipped: Claude Batch-5 runs for Jan 2-3, 2027 and switches to Batch-6 after Jan 2 5:00 PM IST.
             const CLAUDE_ONLINE_BATCH_SCHEDULE = [
                 { satIso: "2026-12-19", batch: "Claude Batch-4", link: "https://chat.whatsapp.com/LEKhjOr8FHyLQ1NnGw6PSw" },
-                { satIso: "2026-12-26", batch: "Claude Batch-5", link: "https://chat.whatsapp.com/HbPA8hjbhDHKd02NbVVMiZ" },
-                { satIso: "2027-01-02", batch: "Claude Batch-6", link: "https://chat.whatsapp.com/KQ8SzBxs9O0I5c542IVnwo" },
-                { satIso: "2027-01-09", batch: "Claude Batch-7", link: "https://chat.whatsapp.com/BiMxHpV5SKu36EPwybXjx1" },
-                { satIso: "2027-01-16", batch: "Claude Batch-8", link: "https://chat.whatsapp.com/J1JDzZa9yuK68Wh0PcL1vl" },
-                { satIso: "2027-01-23", batch: "Claude Batch-9", link: "https://chat.whatsapp.com/DhT6g78uPomF42Pd1gZNtj" },
-                { satIso: "2027-01-30", batch: "Claude Batch-10", link: "https://chat.whatsapp.com/LZvmhCy4pEc1YuT8fTg3OB" },
-                { satIso: "2027-02-06", batch: "Claude Batch-11", link: "https://chat.whatsapp.com/FzjSCfQFn5R8IGNzZJVMbd" },
-                { satIso: "2027-02-13", batch: "Claude Batch-12", link: "https://chat.whatsapp.com/DXshZGw72e8GoBBhsq5ozD" },
-                { satIso: "2027-02-20", batch: "Claude Batch-13", link: "https://chat.whatsapp.com/Il485r2dVpS6faRgNurKQi" },
-                { satIso: "2027-02-27", batch: "Claude Batch-14", link: "https://chat.whatsapp.com/LUnkJPFodfaJAyIl4Cvgb5" },
-                { satIso: "2027-03-06", batch: "Claude Batch-15", link: "https://chat.whatsapp.com/GbMzeuqBddd1lGyeX2iA7T" }
+                { satIso: "2027-01-02", batch: "Claude Batch-5", link: "https://chat.whatsapp.com/HbPA8hjbhDHKd02NbVVMiZ" },
+                { satIso: "2027-01-09", batch: "Claude Batch-6", link: "https://chat.whatsapp.com/KQ8SzBxs9O0I5c542IVnwo" },
+                { satIso: "2027-01-16", batch: "Claude Batch-7", link: "https://chat.whatsapp.com/BiMxHpV5SKu36EPwybXjx1" },
+                { satIso: "2027-01-23", batch: "Claude Batch-8", link: "https://chat.whatsapp.com/J1JDzZa9yuK68Wh0PcL1vl" },
+                { satIso: "2027-01-30", batch: "Claude Batch-9", link: "https://chat.whatsapp.com/DhT6g78uPomF42Pd1gZNtj" },
+                { satIso: "2027-02-06", batch: "Claude Batch-10", link: "https://chat.whatsapp.com/LZvmhCy4pEc1YuT8fTg3OB" },
+                { satIso: "2027-02-13", batch: "Claude Batch-11", link: "https://chat.whatsapp.com/FzjSCfQFn5R8IGNzZJVMbd" },
+                { satIso: "2027-02-20", batch: "Claude Batch-12", link: "https://chat.whatsapp.com/DXshZGw72e8GoBBhsq5ozD" },
+                { satIso: "2027-02-27", batch: "Claude Batch-13", link: "https://chat.whatsapp.com/Il485r2dVpS6faRgNurKQi" },
+                { satIso: "2027-03-06", batch: "Claude Batch-14", link: "https://chat.whatsapp.com/LUnkJPFodfaJAyIl4Cvgb5" },
+                { satIso: "2027-03-13", batch: "Claude Batch-15", link: "https://chat.whatsapp.com/GbMzeuqBddd1lGyeX2iA7T" }
             ];
             function getActiveBatchInfo() {
                 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
                 const istNow = new Date(Date.now() + IST_OFFSET_MS);
-                const minSatIst = new Date(Date.UTC(2026, 11, 19, 17, 30, 0));
+                const minSatIst = new Date(Date.UTC(2027, 0, 2, 17, 30, 0));
                 const day = istNow.getUTCDay();
                 let daysUntilSat = (6 - day + 7) % 7;
                 if (day === 6 && istNow.getUTCHours() >= 17) daysUntilSat = 7;

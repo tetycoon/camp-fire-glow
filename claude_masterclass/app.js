@@ -274,19 +274,20 @@ function updatePricesUI() {
 
 // Weekly Saturday schedule for Claude Masterclass Online WhatsApp Communities.
 // Automatically switches every Saturday at 5:00 PM IST.
+// Dec 26-27, 2026 (Christmas weekend) skipped: Claude Batch-5 runs for Jan 2-3, 2027 and switches to Batch-6 after Jan 2 5:00 PM IST.
 const CLAUDE_ONLINE_BATCH_SCHEDULE = [
     { satIso: "2026-12-19", batch: "Claude Batch-4", link: "https://chat.whatsapp.com/LEKhjOr8FHyLQ1NnGw6PSw" },
-    { satIso: "2026-12-26", batch: "Claude Batch-5", link: "https://chat.whatsapp.com/HbPA8hjbhDHKd02NbVVMiZ" },
-    { satIso: "2027-01-02", batch: "Claude Batch-6", link: "https://chat.whatsapp.com/KQ8SzBxs9O0I5c542IVnwo" },
-    { satIso: "2027-01-09", batch: "Claude Batch-7", link: "https://chat.whatsapp.com/BiMxHpV5SKu36EPwybXjx1" },
-    { satIso: "2027-01-16", batch: "Claude Batch-8", link: "https://chat.whatsapp.com/J1JDzZa9yuK68Wh0PcL1vl" },
-    { satIso: "2027-01-23", batch: "Claude Batch-9", link: "https://chat.whatsapp.com/DhT6g78uPomF42Pd1gZNtj" },
-    { satIso: "2027-01-30", batch: "Claude Batch-10", link: "https://chat.whatsapp.com/LZvmhCy4pEc1YuT8fTg3OB" },
-    { satIso: "2027-02-06", batch: "Claude Batch-11", link: "https://chat.whatsapp.com/FzjSCfQFn5R8IGNzZJVMbd" },
-    { satIso: "2027-02-13", batch: "Claude Batch-12", link: "https://chat.whatsapp.com/DXshZGw72e8GoBBhsq5ozD" },
-    { satIso: "2027-02-20", batch: "Claude Batch-13", link: "https://chat.whatsapp.com/Il485r2dVpS6faRgNurKQi" },
-    { satIso: "2027-02-27", batch: "Claude Batch-14", link: "https://chat.whatsapp.com/LUnkJPFodfaJAyIl4Cvgb5" },
-    { satIso: "2027-03-06", batch: "Claude Batch-15", link: "https://chat.whatsapp.com/GbMzeuqBddd1lGyeX2iA7T" }
+    { satIso: "2027-01-02", batch: "Claude Batch-5", link: "https://chat.whatsapp.com/HbPA8hjbhDHKd02NbVVMiZ" },
+    { satIso: "2027-01-09", batch: "Claude Batch-6", link: "https://chat.whatsapp.com/KQ8SzBxs9O0I5c542IVnwo" },
+    { satIso: "2027-01-16", batch: "Claude Batch-7", link: "https://chat.whatsapp.com/BiMxHpV5SKu36EPwybXjx1" },
+    { satIso: "2027-01-23", batch: "Claude Batch-8", link: "https://chat.whatsapp.com/J1JDzZa9yuK68Wh0PcL1vl" },
+    { satIso: "2027-01-30", batch: "Claude Batch-9", link: "https://chat.whatsapp.com/DhT6g78uPomF42Pd1gZNtj" },
+    { satIso: "2027-02-06", batch: "Claude Batch-10", link: "https://chat.whatsapp.com/LZvmhCy4pEc1YuT8fTg3OB" },
+    { satIso: "2027-02-13", batch: "Claude Batch-11", link: "https://chat.whatsapp.com/FzjSCfQFn5R8IGNzZJVMbd" },
+    { satIso: "2027-02-20", batch: "Claude Batch-12", link: "https://chat.whatsapp.com/DXshZGw72e8GoBBhsq5ozD" },
+    { satIso: "2027-02-27", batch: "Claude Batch-13", link: "https://chat.whatsapp.com/Il485r2dVpS6faRgNurKQi" },
+    { satIso: "2027-03-06", batch: "Claude Batch-14", link: "https://chat.whatsapp.com/LUnkJPFodfaJAyIl4Cvgb5" },
+    { satIso: "2027-03-13", batch: "Claude Batch-15", link: "https://chat.whatsapp.com/GbMzeuqBddd1lGyeX2iA7T" }
 ];
 
 // Online batch schedule with Saturday 5:00 PM IST cutoff (timezone-independent)
@@ -294,8 +295,8 @@ function getUpcomingMasterclassWeekend() {
     const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
     const istNow = new Date(Date.now() + IST_OFFSET_MS);
 
-    // Baseline minimum Saturday: December 19, 2026 @ 5:30 PM IST (represented in shifted UTC)
-    const minSatIst = new Date(Date.UTC(2026, 11, 19, 17, 30, 0));
+    // Baseline minimum Saturday: January 2, 2027 @ 5:30 PM IST (skipping Dec 26-27 Christmas weekend)
+    const minSatIst = new Date(Date.UTC(2027, 0, 2, 17, 30, 0));
 
     const day = istNow.getUTCDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
     let daysUntilSat = (6 - day + 7) % 7;
