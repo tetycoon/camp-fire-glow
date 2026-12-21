@@ -1094,8 +1094,8 @@ function syncInvoiceWithFunnelsDone(customerName, customerEmail, customerPhone, 
           countryCode: "IN",
           postalCode: FUNNELSDONE_CONFIG.POSTAL_CODE
         },
-        customValues: ["GSTIN: " + FUNNELSDONE_CONFIG.COMPANY_GSTIN]
       },
+      termsNotes: "GSTIN: " + FUNNELSDONE_CONFIG.COMPANY_GSTIN + " | SAC: " + FUNNELSDONE_CONFIG.COMPANY_SAC,
       contactDetails: {
         id: contactId,
         name: customerName || "Learner",
@@ -1431,7 +1431,9 @@ function verifyPaymentWithRazorpayServer(orderId, paymentId, expectedAmountInr, 
   if (payment.currency !== "INR") {
     throw new Error("CURRENCY_MISMATCH: Expected INR, got " + (payment.currency || "unknown") + ".");
   }
-  if (Number(payment.amount) !== expectedPaise) {
+  const paidPaise = Number(payment.amount) || 0;
+  const maxAllowedPaise = Math.round(expectedPaise * 1.05) + 100; // Allow up to 5% + ₹1 Razorpay convenience/forex fee
+  if (paidPaise < expectedPaise || paidPaise > maxAllowedPaise) {
     throw new Error("AMOUNT_MISMATCH: Razorpay amount (" + payment.amount + " paise) does not match expected order amount (" + expectedPaise + " paise).");
   }
   return payment;
@@ -1656,20 +1658,39 @@ function formatClaudeSheetName(rawName, amount, dateObj) {
 
 function saveToSheet(data, orderId) {
   if (!isClaudeRegistration(data)) return;
-  const ss = getClaudeSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
-  const certTag = (data.wantCertificate || data.certificate === "YES (+₹1,000)") ? "YES (+₹1000)" : "NO";
-  const modeTag = (data.mode || (parseInt(data.amount) >= 4000 ? "OFFLINE" : "ONLINE")).toUpperCase();
-  const sessionModeDisplay = getModeOfSessionDisplay(data.mode, data.amount);
-  const rzpTag = getRazorpayAccountTag(data);
-  const price = parseInt(data.amount) || 499;
-  const formattedSheetName = formatClaudeSheetName(data.name, price, new Date());
+  const lock = LockService.getScriptLock();
+  const hasLock = lock.tryLock(15000);
+  try {
+    const ss = getClaudeSpreadsheet();
+    let sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheets()[0];
+    const cleanOrdId = String(orderId || "").trim();
+    if (cleanOrdId) {
+      const existing = sheet.getDataRange().getValues();
+      for (let i = 1; i < existing.length; i++) {
+        if (String(existing[i][8] || "").trim() === cleanOrdId) {
+          return; // Deduplicate retry for same orderId
+        }
+      }
+    }
+    const certTag = (data.wantCertificate || data.certificate === "YES (+₹1,000)") ? "YES (+₹1000)" : "NO";
+    const modeTag = (data.mode || (parseInt(data.amount) >= 4000 ? "OFFLINE" : "ONLINE")).toUpperCase();
+    const sessionModeDisplay = getModeOfSessionDisplay(data.mode, data.amount);
+    const rzpTag = getRazorpayAccountTag(data);
+    const price = parseInt(data.amount) || 499;
+    const nowDt = new Date();
+    const formattedSheetName = formatClaudeSheetName(data.name, price, nowDt);
 
-  sheet.appendRow([
-    new Date(), sanitizeCell(formattedSheetName), sanitizeCell(data.email), "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""), sanitizeCell(data.profession || "General"),
-    sessionModeDisplay, price, "INITIATED", orderId, "", "PENDING",
-    "NO", "NO", "NO", "NO", "NO", "NO", "NO", "NO", (data.promoCode || "CLAUDE") + " | MODE: " + modeTag + " | CERT: " + certTag + " | " + rzpTag
-  ]);
+    sheet.appendRow([
+      nowDt, sanitizeCell(formattedSheetName), sanitizeCell(data.email), "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""), sanitizeCell(data.profession || "General"),
+      sessionModeDisplay, price, "INITIATED", cleanOrdId, "", "PENDING",
+      "NO", "NO", "NO", "NO", "NO", "NO", "NO", "NO", (data.promoCode || "CLAUDE") + " | MODE: " + modeTag + " | CERT: " + certTag + " | " + rzpTag
+    ]);
+    SpreadsheetApp.flush();
+  } finally {
+    if (hasLock) {
+      try { lock.releaseLock(); } catch (e) {}
+    }
+  }
 }
 
 function isPromoCodeValid(code) {
@@ -1754,7 +1775,41 @@ function processVerifiedClaudePayment(orderId, paymentId, isInternational, clien
     }
 
     if (foundIndex === -1) {
-      throw new Error("ORDER_NOT_FOUND: Order ID not found in registration sheet.");
+      // Auto-backfill missing row when verified payment arrives for an order that missed initial Sheet1 append
+      const fallbackAmt = Number(clientSuppliedAmount) || Number(extraData && extraData.amount) || 499;
+      const validFallback = [1, 499, 999, 1499, 1999, 4999].indexOf(Math.round(fallbackAmt)) !== -1 ? Math.round(fallbackAmt) : 0;
+      if (!validFallback) {
+        throw new Error("ORDER_NOT_FOUND: Order ID not found in registration sheet.");
+      }
+      verifyPaymentWithRazorpayServer(cleanOrderId, cleanPaymentId, validFallback, isInternational);
+      const backName = (extraData && extraData.name) || "Learner";
+      const backEmail = (extraData && extraData.email) || "";
+      const backPhone = (extraData && extraData.phone) || "";
+      const backProf = (extraData && extraData.profession) || "General";
+      const backMode = (extraData && extraData.mode) || (validFallback >= 4000 ? "OFFLINE" : "ONLINE");
+      const nowBack = new Date();
+      const backRow = [
+        nowBack,
+        sanitizeCell(formatClaudeSheetName(backName, validFallback, nowBack)),
+        sanitizeCell(backEmail),
+        "'" + String(backPhone).replace(/[^\d+\-\s]/g, ""),
+        sanitizeCell(backProf),
+        getModeOfSessionDisplay(backMode, validFallback),
+        validFallback,
+        "INITIATED",
+        cleanOrderId,
+        "",
+        "PENDING",
+        "NO", "NO", "NO", "NO", "NO", "NO", "NO", "NO",
+        "AUTO_BACKFILLED_ON_PAYMENT | " + getRazorpayAccountTag(extraData || {})
+      ];
+      sheet.appendRow(backRow);
+      SpreadsheetApp.flush();
+      foundIndex = sheet.getLastRow() - 1;
+      rows.push(backRow);
+      if (typeof writeToLogs === "function") {
+        writeToLogs("ORDER_AUTO_BACKFILLED", "Backfilled missing Sheet1 row for verified paid order " + cleanOrderId);
+      }
     }
 
     const row = rows[foundIndex];
