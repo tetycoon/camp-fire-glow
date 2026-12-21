@@ -131,6 +131,18 @@ if (regDialog && regForm) {
     }
     regDialog.showModal();
     document.body.classList.add("modal-open");
+    if (window.TTMeta && payStep.hidden) {
+      const sel = selectedPkg();
+      const pkgObj = sel && CONFIG.packages[sel] ? CONFIG.packages[sel] : null;
+      window.TTMeta.trackInitiateCheckout({
+        contentId: "working_professionals",
+        contentName: pkgObj ? `Working Professional Session (${pkgObj.name})` : "Working Professional Session",
+        contentCategory: "AI Session Checkout",
+        value: pkgObj ? pkgObj.price : 99,
+        currency: "INR",
+        numItems: 1
+      });
+    }
     if (!payStep.hidden) return;
     if (!CONFIG.registrationEndpoint) showNotConnected();
     // focus on desktop only; on phones this would pop the keyboard over the summary
@@ -378,12 +390,24 @@ if (regDialog && regForm) {
       const registrationId = String(json.leadId || json.orderId || clientLeadId).trim();
       const leadKey = `lead_tracked_${registrationId}`;
       if (!sessionStorage.getItem(leadKey)) {
-        try { sessionStorage.setItem(leadKey, "true"); } catch (_) {}
-        if (typeof window.fbq === "function") {
+        if (window.TTMeta) {
+          window.TTMeta.trackLead({
+            eventId: registrationId,
+            contentId: "working_professionals",
+            contentName: "Working Professional Session",
+            contentCategory: "AI Session Registration Form",
+            value: finalAmount,
+            currency: "INR",
+            user: { name: data.name, email: data.email, phone: data.whatsapp }
+          });
+        } else if (typeof window.fbq === "function") {
+          try { sessionStorage.setItem(leadKey, "true"); } catch (_) {}
           try {
-            window.fbq("trackSingle", "1077721348415196", "Lead", {
+            window.fbq("track", "Lead", {
+              content_ids: ["working_professionals"],
               content_name: "Working Professional Session",
-              content_category: "AI Session",
+              content_category: "AI Session Registration Form",
+              content_type: "product",
               value: finalAmount,
               currency: "INR"
             }, { eventID: registrationId });
@@ -466,12 +490,25 @@ if (regDialog && regForm) {
               throw new Error(verifyData?.error || "Unable to verify payment signature.");
             }
 
-            try { sessionStorage.setItem(`purchase_tracked_${paymentId}`, "true"); } catch (_) {}
-            if (typeof window.fbq === "function") {
+            if (window.TTMeta) {
+              window.TTMeta.trackPurchase({
+                eventId: paymentId,
+                contentId: "working_professionals",
+                contentName: "Working Professional Session",
+                contentCategory: "AI Session Purchase",
+                value: Number(verifyData.amount) || finalAmount,
+                currency: "INR",
+                numItems: 1,
+                user: { name: data.name, email: data.email, phone: data.whatsapp }
+              });
+            } else if (typeof window.fbq === "function") {
+              try { sessionStorage.setItem(`purchase_tracked_${paymentId}`, "true"); } catch (_) {}
               try {
-                window.fbq("trackSingle", "1077721348415196", "Purchase", {
+                window.fbq("track", "Purchase", {
+                  content_ids: ["working_professionals"],
                   content_name: "Working Professional Session",
-                  content_category: "AI Session",
+                  content_category: "AI Session Purchase",
+                  content_type: "product",
                   currency: "INR",
                   value: Number(verifyData.amount) || finalAmount
                 }, { eventID: paymentId });

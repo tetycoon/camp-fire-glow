@@ -41,18 +41,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/claude_resources/assets/css/styles.css?v=20261130a">
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <!-- Meta Pixel Code -->
+  <!-- Meta Pixel Code (Single Source of Truth: 1077721348415196) -->
+  <script src="/shared/meta-tracking.js?v=20261221"></script>
   <script>
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s)}(window, document,'script',
-    'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '1077721348415196');
-    fbq('track', 'PageView');
+    if (window.TTMeta) {
+      window.TTMeta.trackViewContent({
+        contentId: "claude_resources",
+        contentName: "Ultimate Claude Resources",
+        contentCategory: "Claude Resources Landing Page",
+        value: 499,
+        currency: "INR"
+      });
+    }
   </script>
   <!-- End Meta Pixel Code -->
 </head>

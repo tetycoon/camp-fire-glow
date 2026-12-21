@@ -457,6 +457,18 @@ function openPaymentModal(plan = 999) {
     goToStep1();
     document.getElementById('payment-modal').classList.add('active');
     document.body.classList.add('modal-open');
+
+    // Stage 3: Meta Pixel InitiateCheckout (when registration modal opens)
+    if (window.TTMeta) {
+        window.TTMeta.trackInitiateCheckout({
+            contentId: "claude_masterclass",
+            contentName: plan === 999 ? "Claude AI Masterclass (Live + Recording Pass)" : "Claude AI Masterclass (Standard Live Pass)",
+            contentCategory: "Claude Masterclass Registration Modal",
+            value: Number(plan) || 499,
+            currency: "INR",
+            numItems: 1
+        });
+    }
 }
 
 function closePaymentModal() {
@@ -914,12 +926,24 @@ async function handleFormSubmit(e) {
             if (data && data.orderId) {
                 orderId = data.orderId;
 
-                // Fire Meta Pixel Lead Event on Register Now submission
-                if (typeof fbq === "function") {
+                // Stage 4: Meta Pixel Lead Event (strictly on valid form submission + eventID dedupe + Advanced Matching)
+                if (window.TTMeta) {
+                    window.TTMeta.trackLead({
+                        eventId: orderId,
+                        contentId: "claude_masterclass",
+                        contentName: "Claude AI Masterclass Registration",
+                        contentCategory: "Claude Masterclass Registration Form",
+                        value: finalPrice,
+                        currency: "INR",
+                        user: { name: name, email: email, phone: phone }
+                    });
+                } else if (typeof fbq === "function") {
                     try {
                         fbq("track", "Lead", {
-                            content_name: "Claude 3.5 AI Masterclass Registration",
-                            content_category: "Register Now Form",
+                            content_ids: ["claude_masterclass"],
+                            content_name: "Claude AI Masterclass Registration",
+                            content_category: "Claude Masterclass Registration Form",
+                            content_type: "product",
                             value: finalPrice,
                             currency: "INR"
                         }, { eventID: orderId });

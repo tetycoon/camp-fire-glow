@@ -826,9 +826,27 @@
       lastFailure = '';
 
       // Save the lead first-hand (never blocks the payment)
-      api('/register', body).then(function () {
+      api('/register', body).then(function (regRes) {
         try {
-          if (typeof window.fbq === 'function') window.fbq('track', 'Lead');
+          var leadId = String((regRes && (regRes.leadId || regRes.orderId)) || ('teacher_' + Date.now()));
+          if (window.TTMeta) {
+            window.TTMeta.trackLead({
+              eventId: leadId,
+              contentId: 'ai_teacher',
+              contentName: 'AI Teacher Session',
+              contentCategory: 'AI Teacher Registration Form',
+              value: CONFIG.packages[pkg].price,
+              currency: 'INR',
+              user: { name: body.full_name, email: body.email, phone: '+91' + body.mobile }
+            });
+          } else if (typeof window.fbq === 'function') {
+            window.fbq('track', 'Lead', {
+              content_ids: ['ai_teacher'],
+              content_name: 'AI Teacher Session',
+              value: CONFIG.packages[pkg].price,
+              currency: 'INR'
+            }, { eventID: leadId });
+          }
           window.dataLayer = window.dataLayer || [];
           window.dataLayer.push({ event: 'generate_lead', form: 'registration', package: pkg, value: CONFIG.packages[pkg].price });
         } catch (err) {}
@@ -892,7 +910,20 @@
       }).then(function (result) {
         if (!result || result.verified !== true) throw new Error('not verified');
         try {
-          if (typeof window.fbq === 'function') window.fbq('track', 'Purchase', { value: result.amount, currency: 'INR' });
+          if (window.TTMeta && resp.razorpay_payment_id) {
+            window.TTMeta.trackPurchase({
+              eventId: resp.razorpay_payment_id,
+              contentId: 'ai_teacher',
+              contentName: 'AI Teacher Session',
+              contentCategory: 'AI Teacher Purchase',
+              value: Number(result.amount) || 299,
+              currency: 'INR',
+              numItems: 1,
+              user: { name: fields.full_name.value.trim(), email: fields.email.value.trim(), phone: '+91' + normaliseMobile(fields.mobile.value) }
+            });
+          } else if (typeof window.fbq === 'function') {
+            window.fbq('track', 'Purchase', { content_ids: ['ai_teacher'], content_name: 'AI Teacher Session', value: result.amount, currency: 'INR' }, { eventID: resp.razorpay_payment_id });
+          }
           window.dataLayer = window.dataLayer || [];
           window.dataLayer.push({ event: 'purchase', value: result.amount, currency: 'INR', package: result.package });
         } catch (err) {}

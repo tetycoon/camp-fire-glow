@@ -540,26 +540,23 @@
       gtag('config', 'G-HZW7DZSQH9');
     </script>
 
-    <!-- Meta Pixel Code -->
+    <!-- Meta Pixel Code (Single Source of Truth: 1077721348415196) -->
+    <script src="/shared/meta-tracking.js?v=20261221"></script>
     <script>
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s)}(window, document,'script',
-    'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '2155724311994078');
-    fbq('init', '1077721348415196');
-    fbq('track', 'PageView');
+      if (window.TTMeta) {
+        window.TTMeta.trackViewContent({
+          contentId: "claude_masterclass",
+          contentName: "Claude AI Live Masterclass",
+          contentCategory: "Claude Masterclass Landing Page",
+          value: 499,
+          currency: "INR"
+        });
+      }
     </script>
     <!-- End Meta Pixel Code -->
 </head>
 <body class="claude-theme">
     <noscript>
-      <img height="1" width="1" style="display:none"
-        src="https://www.facebook.com/tr?id=2155724311994078&ev=PageView&noscript=1" />
       <img height="1" width="1" style="display:none"
         src="https://www.facebook.com/tr?id=1077721348415196&ev=PageView&noscript=1" />
     </noscript>
@@ -1359,6 +1356,6 @@
         </div>
     </div>
 
-    <script src="/claude_masterclass/app.js?v=20261221_v11"></script>
+    <script src="/claude_masterclass/app.js?v=20261221_v12"></script>
 </body>
 </html>

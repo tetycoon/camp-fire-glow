@@ -16,20 +16,8 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Meta Pixel Code -->
-    <script>
-        !function(f,b,e,v,n,t,s)
-        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)}(window, document,'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', '2155724311994078');
-        fbq('init', '1077721348415196');
-        fbq('track', 'PageView');
-    </script>
+    <!-- Meta Pixel Code (Single Source of Truth: 1077721348415196) -->
+    <script src="/shared/meta-tracking.js?v=20261221"></script>
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-N106M3V2D7"></script>
@@ -453,9 +441,22 @@
             if (paymentId && !sessionStorage.getItem(storageKey)) {
                 try {
                     sessionStorage.setItem(storageKey, 'true');
-                    if (typeof fbq === 'function') {
+                    if (window.TTMeta) {
+                        window.TTMeta.trackPurchase({
+                            eventId: paymentId,
+                            contentId: 'claude_masterclass',
+                            contentName: 'Claude AI Masterclass',
+                            contentCategory: 'Claude Masterclass Purchase',
+                            value: Number(amount) || 499,
+                            currency: 'INR',
+                            numItems: 1,
+                            user: { name: name, email: email, phone: phone }
+                        });
+                    } else if (typeof fbq === 'function') {
                         fbq('track', 'Purchase', {
-                            content_name: 'Claude 3.5 AI Masterclass',
+                            content_ids: ['claude_masterclass'],
+                            content_name: 'Claude AI Masterclass',
+                            content_type: 'product',
                             currency: 'INR',
                             value: Number(amount) || 499
                         }, { eventID: paymentId });
