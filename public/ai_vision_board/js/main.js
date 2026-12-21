@@ -92,6 +92,8 @@
     el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
   });
 
+  var stepsBoxEl = document.getElementById('steps');
+
   /* ---------- stagger index for reveals (like the reference) ---------- */
   document.querySelectorAll('.rv').forEach(function (el) {
     var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) { return c.classList.contains('rv'); });
@@ -137,7 +139,7 @@
       animateVar(shift, '--p', 0, 1, 1800);
       animateVar(shift, '--flip', 0, 1, 700, 600);
     }
-    if (el.id === 'board' && !desktop.matches) {
+    if (el.id === 'board' && (!stepsBoxEl || !desktop.matches)) {
       el.querySelectorAll('.tile').forEach(function (t) { t.classList.add('lit'); });
     }
   }
@@ -153,18 +155,102 @@
     }, delay || 0);
   }
 
-  /* ---------- hero intro — the reference's GSAP timeline, same values ----------
-     lines rise from a mask (0.9s power4.out, 0.08s stagger), then sub/points/CTAs
-     fade up from 40px (0.8s power3.out, 0.08s stagger) starting at 0.15s. */
+  /* ---------- hero intro ----------
+     poster rises in, then ₹99 + REGISTER NOW flash; the headline lines rise
+     out of a mask with a blur→sharp fade when they come into view. */
+  var poster = document.getElementById('vb-poster');
+  var posterImg = poster && poster.querySelector('.vb-img');
+  function setPosterSrc() {
+    if (posterImg && posterImg.currentSrc) poster.style.setProperty('--poster', 'url("' + posterImg.currentSrc + '")');
+  }
+  if (posterImg) {
+    if (posterImg.complete) setPosterSrc();
+    posterImg.addEventListener('load', setPosterSrc);
+  }
+
   function heroIntro() {
-    if (!window.gsap || reduce) return;
+    if (!window.gsap || reduce) { if (poster) poster.classList.add('is-in'); return; }
     doc.classList.add('anim');
-    var tl = gsap.timeline();
-    setTimeout(function () { if (tl.progress() < 1) tl.progress(1); }, 2500);
-    tl.to('.hero .line-inner', { y: 0, duration: 0.9, ease: 'power4.out', stagger: 0.08 })
-      .to('.hero-anim', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 0.15);
+    if (poster) {
+      gsap.to(poster, { opacity: 1, y: 0, scale: 1, duration: 1, ease: 'power3.out', delay: 0.05,
+        onComplete: function () { poster.classList.add('is-in'); } });
+    }
+    var tl = gsap.timeline({ paused: true });
+    tl.to('.hero .line-inner', { y: 0, opacity: 1, filter: 'blur(0px)', duration: 1, ease: 'power4.out', stagger: 0.1 })
+      .to('.hero-anim', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 0.2);
+    var copy = document.querySelector('.hero-copy');
+    if (copy && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { tl.play(); io.disconnect(); }
+      }, { threshold: 0.15 });
+      io.observe(copy);
+    } else { tl.play(); }
   }
   heroIntro();
+
+  /* ---------- hero: glowing particles + pause everything off-screen ---------- */
+  var heroEl = document.querySelector('.hero');
+  var heroBg = heroEl && heroEl.querySelector('.hero-bg');
+  var particlesOn = false, particlesStep = null;
+  if (heroBg && !reduce) {
+    var cv = document.createElement('canvas');
+    cv.className = 'hero-particles';
+    cv.setAttribute('aria-hidden', 'true');
+    heroBg.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    var sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 64;
+    var sx = sprite.getContext('2d');
+    var g = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.18, 'rgba(165,243,252,.95)');
+    g.addColorStop(0.45, 'rgba(139,92,246,.35)');
+    g.addColorStop(1, 'rgba(139,92,246,0)');
+    sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
+    var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5), pts = [];
+    function sizeCv() {
+      W = heroEl.clientWidth; H = heroEl.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(46, Math.max(18, W * H / 32000)));
+      pts = [];
+      for (var i = 0; i < n; i++) pts.push({
+        x: Math.random() * W, y: Math.random() * H, r: 6 + Math.random() * 16,
+        vy: 0.12 + Math.random() * 0.35, vx: (Math.random() - 0.5) * 0.18,
+        t: Math.random() * 6.28, ts: 0.008 + Math.random() * 0.02
+      });
+    }
+    sizeCv();
+    var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(sizeCv, 150); });
+    particlesStep = function () {
+      if (!particlesOn) return;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        p.y -= p.vy; p.x += p.vx; p.t += p.ts;
+        if (p.y < -p.r) { p.y = H + p.r; p.x = Math.random() * W; }
+        ctx.globalAlpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(p.t));
+        ctx.drawImage(sprite, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+      }
+      requestAnimationFrame(particlesStep);
+    };
+  }
+  if (heroEl && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      var vis = es[0].isIntersecting;
+      heroEl.classList.toggle('is-off', !vis);
+      if (particlesStep) {
+        var was = particlesOn; particlesOn = vis && !document.hidden;
+        if (particlesOn && !was) requestAnimationFrame(particlesStep);
+      }
+    }, { threshold: 0 }).observe(heroEl);
+    document.addEventListener('visibilitychange', function () {
+      if (!particlesStep) return;
+      var was = particlesOn;
+      particlesOn = !document.hidden && !heroEl.classList.contains('is-off');
+      if (particlesOn && !was) requestAnimationFrame(particlesStep);
+    });
+  }
 
   var yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -226,7 +312,7 @@
     }
 
     // stage 3b: steps progress drives board assembly
-    if (!reduce) {
+    if (!reduce && stepsBox) {
       var sr = stepsBox.getBoundingClientRect();
       var sp2 = clamp((vh * 0.62 - sr.top) / sr.height);
       stepsBox.style.setProperty('--sp2', sp2.toFixed(4));
@@ -247,7 +333,7 @@
     steps.forEach(function (s) { s.classList.add('on'); });
     tiles.forEach(function (t) { t.classList.add('lit'); });
     shift.style.setProperty('--p', 1); shift.style.setProperty('--flip', 1);
-    stepsBox.style.setProperty('--sp2', 1);
+    if (stepsBox) stepsBox.style.setProperty('--sp2', 1);
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
