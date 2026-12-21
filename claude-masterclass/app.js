@@ -1,13 +1,34 @@
 
-function getTrackingParams() {
+(function captureInitialTrackingParams() {
     try {
         const params = new URLSearchParams(window.location.search);
-        return {
-            utm_source: params.get("utm_source") || (document.referrer ? new URL(document.referrer).hostname : "direct"),
+        const captured = {
+            utm_source: params.get("utm_source") || "",
             utm_medium: params.get("utm_medium") || "",
             utm_campaign: params.get("utm_campaign") || "",
             gclid: params.get("gclid") || "",
             fbclid: params.get("fbclid") || ""
+        };
+        if (captured.utm_source || captured.utm_campaign || captured.fbclid || captured.gclid) {
+            sessionStorage.setItem("tt_claude_utm", JSON.stringify(captured));
+        }
+    } catch (_) {}
+})();
+
+function getTrackingParams() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        let stored = {};
+        try {
+            const raw = sessionStorage.getItem("tt_claude_utm");
+            if (raw) stored = JSON.parse(raw) || {};
+        } catch (_) {}
+        return {
+            utm_source: params.get("utm_source") || stored.utm_source || (document.referrer ? new URL(document.referrer).hostname : "direct"),
+            utm_medium: params.get("utm_medium") || stored.utm_medium || "",
+            utm_campaign: params.get("utm_campaign") || stored.utm_campaign || "",
+            gclid: params.get("gclid") || stored.gclid || "",
+            fbclid: params.get("fbclid") || stored.fbclid || ""
         };
     } catch (_) {
         return {};
@@ -463,7 +484,7 @@ function showPortalView() {
     const weekend = getUpcomingMasterclassWeekend();
     if (document.getElementById('portal-online-date')) document.getElementById('portal-online-date').innerText = weekend.dateRange;
     if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', window.location.pathname);
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -475,7 +496,7 @@ function openBatchPage(mode) {
     if (mainContent) mainContent.style.setProperty('display', 'block', 'important');
     switchMasterclassMode(mode);
     if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', '#' + mode);
+        window.history.replaceState(null, '', window.location.pathname + window.location.search + '#' + mode);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
