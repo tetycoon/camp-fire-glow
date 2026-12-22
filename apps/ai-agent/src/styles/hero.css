@@ -1,0 +1,120 @@
+.hero { position: relative; background: var(--sky); }
+.hero-pin { position: relative; overflow: clip; background: linear-gradient(168deg, #e1f1fe 0%, var(--sky) 46%, var(--white) 100%); }
+.hero-dark { position: absolute; inset: 0 0 -20vh; background: var(--sky); opacity: 0; pointer-events: none; }
+
+.hero h1 { font-size: clamp(2.3rem, 3.6vw, 4.1rem); line-height: 0.98; font-weight: 800; letter-spacing: -0.02em; }
+.hero-sub { margin-top: 16px; max-width: 42ch; line-height: 1.4; color: var(--ink-2); }
+
+/* Registration card */
+.register { padding: 22px; border-radius: 18px; background: var(--white); box-shadow: var(--card); }
+.register h2 { font-size: 1.55rem; letter-spacing: -0.035em; }
+.plans { display: grid; gap: 8px; margin-top: 16px; }
+.plan { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: box-shadow 0.2s, background-color 0.2s; }
+.plan:hover { background: var(--sky); }
+.plan:has(:checked) { background: var(--sky); box-shadow: inset 0 0 0 2px var(--blue); }
+.plan:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
+.plan input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--blue); outline: 0; cursor: inherit; }
+.plan-text { flex: 1; }
+.plan b { display: block; color: var(--ink); font-size: 16px; font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; }
+.plan small { display: block; margin-top: 2px; color: var(--ink-2); font-size: 13px; line-height: 1.3; }
+.plan strong { color: var(--ink); font-size: 1.55rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+.fields { display: grid; gap: 10px; margin-top: 14px; }
+.field label { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 500; line-height: 1.3; }
+.field input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid #7890ab; border-radius: 6px; background: var(--white); font-size: 16px; transition: border-color 0.2s; }
+.field input:focus { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); outline: 0; }
+.field input[aria-invalid='true'] { border-color: #b3261e; }
+.field-error { margin-top: 4px; color: #b3261e; font-size: 13px; line-height: 1.3; }
+.total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px; font-size: 15px; }
+.total strong { color: var(--ink); font-size: 1.3rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.register .btn { width: 100%; margin-top: 12px; }
+.register .btn[aria-disabled='true'] { background: var(--ink-2); cursor: progress; }
+.register fieldset:disabled { opacity: 0.55; }
+.register-note { margin-top: 10px; color: var(--ink-2); font-size: 13px; line-height: 1.35; text-align: center; overflow-wrap: anywhere; }
+.register-note.is-bad { color: #b3261e; }
+.registered { outline: 0; }
+.registered > .icon { width: 44px; height: 44px; margin-bottom: 20px; color: var(--blue); }
+.registered p { margin-top: 12px; }
+.registered small { display: block; margin-top: 8px; color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
+
+/* Photo shown as the robot's visor clears, before the next section */
+.hero-picture { padding: 32px var(--gutter) 0; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* Wide: copy left, robot centre, registration right. */
+@media (min-width: 1100px) {
+  .hero { --tall: 760px; --side: clamp(360px, 28vw, 460px); }
+  .hero-pin { height: max(100svh, var(--tall)); }
+  .hero-stage { position: absolute; inset: 0; }
+  .hero-word { inset: 40px calc(var(--gutter) + var(--side) + 12px) auto; height: 290px; }
+  .hero-copy { position: absolute; left: var(--gutter); width: var(--side); top: max(100px, calc((100svh - 420px) / 2 + 16px)); }
+  .hero h1 { font-size: clamp(2.9rem, 4.2vw, 4.25rem); }
+  .hero-sub { margin-top: 22px; font-size: 1.15rem; }
+  .register { position: absolute; right: var(--gutter); width: var(--side); top: max(70px, calc((100svh - 560px) / 2 + 16px)); }
+}
+/* Pin for the trip into the visor. */
+@media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+  .js .hero { height: calc(max(100svh, var(--tall)) + 220svh); }
+  .js .hero-pin { position: sticky; top: min(0px, calc(100svh - var(--tall))); }
+  /* Lies over the pinned hero and stays centred until the pin lets go. */
+  .js .hero-picture { position: sticky; top: 0; height: 100svh; margin-top: -100svh; padding-block: 0; display: grid; place-items: center; pointer-events: none; }
+}
+
+/* Narrower: everything in reading order, scrolling normally. */
+@media (max-width: 1099px) {
+  .hero-pin { display: grid; gap: 22px; padding: 62px var(--gutter) 40px; }
+  .hero-stage { position: relative; height: 190px; margin-inline: calc(var(--gutter) * -1); }
+  .hero-word { inset: 62px 0 auto; height: 190px; }
+  .hero h1 { font-size: clamp(2.2rem, 9.6vw, 3.4rem); }
+  .register { position: relative; }
+}
+@media (min-width: 720px) and (max-width: 1099px) {
+  .hero-pin { grid-template-columns: 1fr minmax(340px, 42%); grid-template-rows: auto 1fr; gap: 24px 32px; }
+  .hero-stage, .hero-copy { grid-column: 1; }
+  .hero-stage, .hero-word { height: 250px; }
+  .hero-word { right: calc(42% + 16px); }
+  .hero h1 { font-size: clamp(2.4rem, 5.4vw, 3.4rem); }
+  .register { grid-column: 2; grid-row: 1 / 3; align-self: start; margin-top: 12px; }
+}
+@media (max-width: 430px) { .register { padding: 18px 16px; } }
+
+/* Phones: the form opens from a button as a popup. Everywhere else the button
+   is absent and the wrapper leaves the form exactly where it is. */
+.register-popup { display: contents; }
+.register-open, .register-close { display: none; }
+.register-open { text-transform: uppercase; }
+@media (max-width: 719px) {
+  /* Always at hand at the bottom of the screen; under the menu and the popup. */
+  .js { --bar: calc(52px + max(12px, env(safe-area-inset-bottom))); }
+  .js .register-open {
+    position: fixed; z-index: 30; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; font-size: 1.1rem; box-shadow: 0 12px 24px -12px #1976d299;
+    left: max(var(--gutter), env(safe-area-inset-left)); right: max(var(--gutter), env(safe-area-inset-right));
+  }
+  .js .footer { padding-bottom: calc(40px + var(--bar)); } /* the end of the page scrolls clear of it */
+
+  .js .register-popup { display: none; }
+  .js .register-popup.is-open {
+    position: fixed; z-index: 70; inset: 0; height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
+    padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background: #172b4dad; outline: 0; animation: popup-in 0.25s ease-out;
+  }
+  .js .is-open .register-close { display: grid; place-items: center; flex: none; align-self: flex-end; width: 44px; height: 44px; border-radius: 50%; background: var(--white); color: var(--ink); }
+  .js .is-open .register-close:active { background: var(--sky-2); }
+  .js .is-open .register { flex: 0 1 auto; width: 100%; max-width: 480px; align-self: center; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 24px 60px -20px #172b4d99; animation: popup-up 0.4s var(--ease); }
+  .register-is-open, .register-is-open body { overflow: hidden; }
+}
+/* The robot goes to the Register Now button: robotTravel.js moves it out of the hero
+   and adds these classes, so without it nothing here applies. */
+.robot-free { position: fixed; z-index: 20; pointer-events: none; will-change: transform; }
+.robot-travels .footer { padding-bottom: calc(112px + var(--bar)); } /* the footer's own text ends above the robot and the button */
+/* Where the robot's hands touch the button */
+.tap { position: absolute; top: 0; left: calc(100% - var(--spot) + var(--hand) - 16px); width: 32px; height: 16px; opacity: 0; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; transform-origin: 50% 0; pointer-events: none; }
+.tap-left { --hand: -34px; } .tap-right { --hand: 34px; }
+.register-open { --spot: 56px; } /* the robot stands this far in from the button's right edge; SPOT in robotTravel.js */
+@media (min-width: 720px) {
+  .robot-travels { --bar: 76px; }
+  .robot-travels .register-open { position: fixed; z-index: 30; bottom: 24px; right: max(var(--gutter), env(safe-area-inset-right)); display: flex; width: 280px; font-size: 1.1rem; box-shadow: 0 12px 24px -12px #172b4d99; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s, background-color 0.25s, scale 0.2s; }
+  .robot-away .register-open { opacity: 1; visibility: visible; }
+}
+@keyframes popup-in { from { opacity: 0; } }
+@keyframes popup-up { from { transform: translateY(28px); } }
