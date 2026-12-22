@@ -543,6 +543,12 @@
   }
 
   function fit() {
+    if (innerWidth <= 480) {
+      root.setProperty("--k", 1);
+      root.setProperty("--s", 1);
+      root.removeProperty("--h");
+      return;
+    }
     // Don't squeeze the form when only the keyboard made the screen shorter.
     if (!(typing() && innerWidth === seenW && innerHeight < seenH)) {
       seenW = innerWidth;
