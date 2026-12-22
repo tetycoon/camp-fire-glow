@@ -579,7 +579,7 @@
 
   addEventListener("resize", fit);
   form.addEventListener("focusout", function () {
-    setTimeout(function () { if (!typing()) { scrollTo(0, 0); fit(); } }, 150);
+    setTimeout(function () { if (!typing()) { if (innerWidth > 480) scrollTo(0, 0); fit(); } }, 150);
   });
   new ResizeObserver(fit).observe(card); // fonts loading, messages, confirmation
 
