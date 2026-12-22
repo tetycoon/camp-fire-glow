@@ -184,11 +184,13 @@ input::placeholder { color: #94A3B8; opacity: 1; }
   display: flex; gap: 10px; margin-top: calc(8px + 4px * var(--k)); padding: calc(8px + 6px * var(--k)) 14px; cursor: pointer; -webkit-tap-highlight-color: transparent;
   border: 1px solid #E2E8F0; border-radius: 12px; background: var(--soft); transition: border-color .25s, background-color .25s, box-shadow .25s;
 }
-.kit:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
-.kit:hover { border-color: #93C5FD; }
-.kit:has(:checked) { border-color: var(--blue); background: #F1F7FF; box-shadow: 0 8px 18px -14px rgba(37, 99, 235, .7); }
+.kit:has(:focus-visible) { outline: 2px solid #059669; outline-offset: 2px; }
+.kit:hover { border-color: #6EE7B7; background: #F0FDF9; }
+.kit:has(:checked) { border-color: #059669; background: #ECFDF5; box-shadow: 0 8px 18px -14px rgba(5, 150, 105, .55); }
+.kit:has(:checked) .kit-head strong { color: #065F46; }
+.kit:has(:checked) .kit-price b { border-color: #A7F3D0; background: #D1FAE5; color: #047857; }
 input[type=checkbox] { accent-color: #0075FF; cursor: pointer; }
-.kit > input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; outline: 0; }
+.kit > input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; outline: 0; accent-color: #059669; }
 .kit-body { flex: 1; }
 .li { display: block; }
 .kit-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: calc(1px + 3.6px * var(--k)); }
