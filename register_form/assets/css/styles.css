@@ -16,7 +16,7 @@
   /* Photo size (3:2, always covers the screen) and position. The speaker's face is 28.5% across
      and 41% down the photo; it is kept in the space left of the form wherever there is room. */
   --w: max(100vw + 48px, 150vh + 72px);   /* 24px spare on every side for the blur */
-  --face: calc((100vw - 512px) / 4);      /* where the face should sit, from the left */
+  --face: calc((100vw - 456px) / 4);      /* where the face should sit, from the left */
   --x: clamp(100vw + 48px - var(--w), var(--face) + 24px - .285 * var(--w), 0px);
   --y: clamp(100vh + 48px - var(--w) / 1.5, 40vh + 24px - .273 * var(--w), 0px);
   --k: 1;          /* room on screen: 1 = full size, 0 = most compact. Set by main.js */
@@ -53,8 +53,8 @@ svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-line
 main {
   --pad: calc(6px + 18px * var(--k));
   height: var(--h, 100vh); overflow: hidden; overflow: clip;
-  display: grid; grid-template-columns: minmax(0, var(--width, 512px)); place-content: center; justify-items: center;
-  padding: max(var(--pad), env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(var(--pad), env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  display: grid; grid-template-columns: minmax(0, var(--width, 456px)); place-content: center; justify-items: center;
+  padding: max(var(--pad), env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(var(--pad), env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
 }
 
 .card {
