@@ -288,21 +288,22 @@ input[type=checkbox] { accent-color: #0075FF; cursor: pointer; }
 
 /* ===== Phones: larger touch targets, natural vertical scroll, and 16px inputs (stops iOS zooming) ===== */
 @media (max-width: 480px) {
-  :root { --photo: url("../images/speaker-mobile.webp"); --face: 50vw; --field: 42px; --text: 16px; --k: 1; --s: 1; }
-  html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; }
-  main { height: auto; min-height: 100dvh; overflow: visible; padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-  .card { width: 100%; scale: 1 !important; padding: 18px 16px; border-radius: 20px; }
-  .close { top: 12px; right: 12px; }
-  .sub { font-size: 12px; line-height: 1.4; }
+  :root { --photo: url("../images/speaker-mobile.webp"); --face: 50vw; --field: 38px; --text: 16px; --k: 0.4; --s: 1; }
+  html { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: auto; -webkit-overflow-scrolling: touch; }
+  body { height: auto; min-height: 100%; overflow: visible; overscroll-behavior-y: auto; }
+  main { display: block; height: auto; min-height: 100dvh; overflow: visible; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+  .card { width: 100%; max-width: 456px; margin: 0 auto; scale: 1 !important; padding: 14px 14px; border-radius: 20px; }
+  .close { top: 10px; right: 10px; }
+  .sub { font-size: 11.5px; line-height: 1.35; }
   .row { grid-template-columns: 1fr; gap: 0; }
-  .row input { padding: 0 12px; }
+  .row input { padding: 0 11px; }
   input::placeholder { font-size: 14px; }
   .row .is-bad > label { opacity: 1; }
   .row .err { right: 2px; left: auto; }
-  .code { width: 98px; height: var(--field); font-size: 14px; }
-  .bgm-badge { flex-wrap: wrap; padding: 8px 10px; font-size: 12px; }
-  .picks { grid-template-columns: 1fr; gap: 7px; }
-  .pick { height: 42px; gap: 8px; padding: 0 12px; font-size: 13px; }
+  .code { width: 96px; height: var(--field); font-size: 14px; }
+  .bgm-badge { flex-wrap: wrap; padding: 7px 10px; font-size: 12px; }
+  .picks { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pick { height: 38px; gap: 6px; padding: 0 8px; font-size: min(12.5px, 3.2vw); }
   /* the courses open underneath General instead of beside it */
   .menu { --row: 42px; }
   .menu button { font-size: 15px; }
@@ -311,15 +312,15 @@ input[type=checkbox] { accent-color: #0075FF; cursor: pointer; }
   .menu.open .has-sub svg { transform: rotate(180deg); }
   .courses-menu { position: static; width: auto; border: 0; transform: none; padding: 0 0 0 10px; height: 0; overflow: hidden; transition: height .25s var(--out), opacity .2s, visibility .2s; }
   .menu.open .courses-menu { height: calc(3 * var(--row)); }
-  .bill { padding: 8px 12px; grid-template-columns: 1fr; gap: 4px; font-size: 12.5px; }
+  .bill { padding: 7px 12px; grid-template-columns: 1fr; gap: 3px; font-size: 12px; }
   .bill .total { grid-column: auto; margin-top: 2px; padding-top: 4px; border-top: 1px solid #E2E8F0; }
   .bill div { gap: 8px; }
-  .kit { padding: 10px 12px; }
+  .kit { padding: 9px 11px; }
   .kit-head strong { padding-top: 0; font-size: 13px; line-height: 18px; }
   .list { margin-left: 0; justify-content: start; column-gap: 12px; }
   .li { font-size: 11px; white-space: normal; }
   .kit em { margin-left: 0; }
-  .pay { min-height: 46px; font-size: 15px; }
+  .pay { min-height: 44px; font-size: 15px; }
 }
 
 /* ===== Phones held sideways, very short windows: two columns ===== */
