@@ -25,6 +25,7 @@
   var ENDPOINT = "https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec";
   var PRICE = 99;          // rupees, incl. GST: registration for every profession except General
   var TOOLKIT_PRICE = 499; // added to the total when ticked
+  var FILMMAKING_TOOLKIT_PRICE = 400; // added when AI Filmmaking + its toolkit are ticked
                            // each course adds its data-price in index.html
   var TIMEOUT_MS = 25000;
 
@@ -38,7 +39,7 @@
   function $(id) { return document.getElementById(id); }
 
   var card = $("card"), form = $("regForm"), done = $("done"), alertBox = $("alert"), submitBtn = $("submit");
-  var code = $("code"), phone = $("phone"), toolkit = $("toolkit");
+  var code = $("code"), phone = $("phone"), toolkit = $("toolkit"), filmmakingToolkit = $("filmmakingToolkit");
   var busy = false;
 
   COUNTRIES.forEach(function (c) { code.add(new Option(c[0] + " (+" + c[1] + ")", c[2])); });
@@ -48,6 +49,12 @@
   var courses = Array.prototype.slice.call(form.querySelectorAll('[name="course"]'));
   function chosen() { return $("category").value ? courses.filter(function (c) { return c.checked; }) : []; }
   function isGeneral() { return $("category").value === "General"; }
+  function hasFilmmaking() { return chosen().some(function (c) { return c.value === "AI Filmmaking"; }); }
+  function syncToolkits() {
+    var showFm = hasFilmmaking();
+    $("filmmakingToolkitBox").hidden = !showFm;
+    if (!showFm && filmmakingToolkit.checked) filmmakingToolkit.checked = false;
+  }
   // Everything being paid for, as [name, rupees]. The total and the breakdown both come from this.
   function bill() {
     var rows = [], picks = chosen();
@@ -57,6 +64,7 @@
       picks.reduce(function (sum, c) { return sum + Number(c.dataset.price); }, 0)
     ]);
     if (toolkit.checked) rows.push(["Resource Toolkit", TOOLKIT_PRICE]);
+    if (hasFilmmaking() && filmmakingToolkit.checked) rows.push(["AI Filmmaking Toolkit", FILMMAKING_TOOLKIT_PRICE]);
     return rows;
   }
   function price() { return bill().reduce(function (sum, row) { return sum + row[1]; }, 0); }
@@ -163,7 +171,10 @@
   form.addEventListener("input", check);
   form.addEventListener("change", function (e) {
     if (e.target === code) showCode();
-    if (e.target === toolkit || e.target.name === "course") showPrice();
+    if (e.target === toolkit || e.target === filmmakingToolkit || e.target.name === "course") {
+      syncToolkits();
+      showPrice();
+    }
     if (e.target === phone) splitCountryCode();
     check();
   });
@@ -182,7 +193,10 @@
     var v = $("category").value;
     $("professionText").textContent = v || "Choose your profession";
     btn.classList.toggle("chosen", !!v);
+    $("bgmHighlight").hidden = !v || isGeneral();
+    if (v && !isGeneral()) $("bgmTrack").textContent = "(" + v + ")";
     $("courses").hidden = !v;
+    syncToolkits();
   }
 
   function choose(name) {
@@ -419,6 +433,7 @@
       category: $("category").value,
       courses: chosen().map(function (c) { return c.value; }),
       toolkit: toolkit.checked,
+      filmmakingToolkit: hasFilmmaking() && filmmakingToolkit.checked,
       whatsappConsent: $("agree").checked,
       amount: price(),
       currency: "INR",
