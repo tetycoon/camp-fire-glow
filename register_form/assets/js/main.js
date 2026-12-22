@@ -24,7 +24,7 @@
      ------------------------------------------------------------------ */
   var ENDPOINT = "https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec";
   var PRICE = 99;          // rupees, incl. GST: registration for every profession except General
-  var TOOLKIT_PRICE = 499; // added to the total when ticked
+  var TOOLKIT_PRICE = 400; // added to the total when ticked
   var FILMMAKING_TOOLKIT_PRICE = 400; // added when AI Filmmaking + its toolkit are ticked
                            // each course adds its data-price in index.html
   var TIMEOUT_MS = 25000;
@@ -206,6 +206,9 @@
       $("bgmTitle").textContent = info.title;
       $("bgmTrack").textContent = info.sub;
       $("bgmTrack").hidden = !info.sub;
+      $("kitTitleText").textContent = "I also want a resource toolkit worth of ₹ 10,000, for (" + info.title + ")";
+    } else {
+      $("kitTitleText").textContent = "I also want a resource toolkit worth of ₹ 10,000";
     }
     $("courses").hidden = !v;
     syncToolkits();
