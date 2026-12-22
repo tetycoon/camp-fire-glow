@@ -175,54 +175,208 @@
   const utm = {};
   new URLSearchParams(location.search).forEach((v, k) => { if (/^utm_(source|medium|campaign|term|content)$/.test(k)) utm[k] = v.slice(0, 120); });
 
-  async function save(record) {
+  let razorpayPromise = null;
+  function loadRazorpay() {
+    if (window.Razorpay) return Promise.resolve();
+    if (!razorpayPromise) {
+      razorpayPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        s.onload = () => resolve();
+        s.onerror = () => {
+          razorpayPromise = null;
+          reject(new Error('Could not load Razorpay checkout. Please check your connection.'));
+        };
+        document.head.append(s);
+      });
+    }
+    return razorpayPromise;
+  }
+
+  async function postJson(record, timeoutMs = 25000) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeoutMs);
+    try {
+      // text/plain avoids a CORS preflight, which Google Apps Script web apps do not answer.
+      const res = await fetch(S.formEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(record),
+        signal: ctl.signal
+      });
+      const out = await res.json();
+      if (!res.ok || (!out.success && !out.ok)) {
+        throw new Error(out.error || out.message || 'rejected');
+      }
+      return out;
+    } finally { clearTimeout(timer); }
+  }
+
+  function openRazorpayCheckout({ keyId, orderId, amountInr, name, email, phone, kitChecked }) {
+    return new Promise((resolve, reject) => {
+      if (!window.Razorpay) {
+        reject(new Error('Razorpay checkout failed to initialize.'));
+        return;
+      }
+      let settled = false;
+      const rzp = new window.Razorpay({
+        key: keyId,
+        amount: Math.round(amountInr * 100),
+        currency: 'INR',
+        name: 'Tech Tycoon Academy',
+        description: kitChecked
+          ? 'AI Cyber Security Masterclass + Resource Toolkit'
+          : 'AI Cyber Security Live Masterclass',
+        order_id: orderId,
+        prefill: {
+          name: name,
+          email: email || '',
+          contact: phone
+        },
+        theme: { color: '#1769e0' },
+        modal: {
+          backdropclose: false,
+          ondismiss: () => {
+            if (!settled) {
+              settled = true;
+              reject(new Error('cancelled'));
+            }
+          }
+        },
+        handler: response => {
+          if (!settled) {
+            settled = true;
+            resolve(response);
+          }
+        }
+      });
+      rzp.on('payment.failed', resp => {
+        if (!settled) {
+          settled = true;
+          const desc = resp && resp.error && resp.error.description;
+          reject(new Error(desc || 'Payment failed. Please try again.'));
+        }
+      });
+      rzp.open();
+    });
+  }
+
+  async function saveAndPay(payload) {
     if (!S.formEndpoint) {
       const local = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
       if (!local) throw new Error('not_connected');
       await new Promise(r => setTimeout(r, 600));
-      return 'preview';
+      return { mode: 'preview', orderId: '' };
     }
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+
+    const [orderRes] = await Promise.all([
+      postJson({ action: 'register', ...payload }),
+      loadRazorpay()
+    ]);
+
+    if (!orderRes.orderId || !orderRes.keyId) {
+      throw new Error('Could not initialize payment order.');
+    }
+
+    send.textContent = 'Opening payment…';
+    const paid = await openRazorpayCheckout({
+      keyId: orderRes.keyId,
+      orderId: orderRes.orderId,
+      amountInr: payload.amount,
+      name: payload.name,
+      email: payload.email,
+      phone: payload.phone,
+      kitChecked: payload.toolkit
+    });
+
+    send.textContent = 'Confirming registration…';
     try {
-      // Plain text body: Google Apps Script can't answer the browser's CORS check for JSON.
-      const res = await fetch(S.formEndpoint, { method: 'POST', body: JSON.stringify(record), signal: ctl.signal });
-      const out = await res.json();
-      if (!res.ok || !out.ok) throw new Error('rejected');
-      return 'saved';
-    } finally { clearTimeout(timer); }
+      await postJson({
+        ...payload,
+        action: 'payment_success',
+        paymentSuccess: true,
+        orderId: paid.razorpay_order_id || orderRes.orderId,
+        paymentId: paid.razorpay_payment_id,
+        signature: paid.razorpay_signature || '',
+        razorpay_order_id: paid.razorpay_order_id || orderRes.orderId,
+        razorpay_payment_id: paid.razorpay_payment_id,
+        razorpay_signature: paid.razorpay_signature || ''
+      });
+      return { mode: 'saved', orderId: paid.razorpay_order_id || orderRes.orderId, paymentId: paid.razorpay_payment_id };
+    } catch (verifyErr) {
+      return {
+        mode: 'unconfirmed',
+        orderId: paid.razorpay_order_id || orderRes.orderId,
+        paymentId: paid.razorpay_payment_id
+      };
+    }
   }
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (busy) return;
+    if ($('#company').value) return; // spam trap
     fail.textContent = '';
     const bad = Object.keys(F).filter(k => !test(k));
     if (bad.length) { track('form_error', { type: 'validation', fields: bad.join(',') }); F[bad[0]].focus(); return; }
 
     const name = F.name.value.trim().replace(/\s+/g, ' '), phone = fullPhone(F.phone.value);
+    const email = F.email.value.trim().toLowerCase();
+    const amount = kit.checked ? 499 : 99;
+    const countryCode = '+' + code.value;
+    const choices = `?toolkit=${kit.checked ? 'yes' : 'no'}&whatsapp_updates=${$('#updates').checked ? 'yes' : 'no'}`;
+
     busy = true;
     send.setAttribute('aria-disabled', 'true');
-    send.textContent = 'Registering…';
+    send.textContent = 'Preparing payment…';
     try {
-      // The Sheet has no columns for the two tick boxes, so both choices are kept in its page_url column.
-      const choices = `?toolkit=${kit.checked ? 'yes' : 'no'}&whatsapp_updates=${$('#updates').checked ? 'yes' : 'no'}`;
-      const how = await save({ name, phone, email: F.email.value.trim(), company: $('#company').value, page_url: location.origin + location.pathname + choices, ...utm });
-      if (how === 'saved') track('form_submit_success');
-      $('#done-h').textContent = `You’re registered, ${name.split(' ')[0]}`;
-      $('#done-p').textContent = `We’ll contact you on ${phone} with the next steps.`;
-      $('#preview').hidden = how !== 'preview';
+      const result = await saveAndPay({
+        name,
+        phone,
+        email,
+        countryCode,
+        amount,
+        hasPdfMaterial: kit.checked ? 'YES' : 'NO',
+        toolkit: kit.checked,
+        whatsappConsent: $('#updates').checked,
+        trackId: 'ai_cybersecurity',
+        course: 'AI Cyber Security',
+        userType: 'AI Cyber Security',
+        batch: 'AI Cyber Security (Live Online)',
+        pageUrl: location.origin + location.pathname + choices,
+        ...utm
+      });
+
+      if (result.mode === 'saved') track('form_submit_success', { value: amount, currency: 'INR' });
+      const communityHref = (result.mode !== 'preview' && S.formEndpoint && result.orderId)
+        ? `${S.formEndpoint}?action=whatsapp&track=ai_cybersecurity&orderId=${encodeURIComponent(result.orderId)}`
+        : (S.whatsappCommunityUrl || 'https://chat.whatsapp.com/F24zl5bKzSnJklHj8KDdAr');
+      const joinBtn = $('#join-community');
+      if (joinBtn) joinBtn.href = communityHref;
+
+      if (result.mode === 'unconfirmed') {
+        $('#done-h').textContent = 'Payment received';
+        $('#done-p').textContent = `We’re confirming your registration, so please don’t pay again. Payment ID: ${result.paymentId}`;
+      } else {
+        $('#done-h').textContent = `You’re registered, ${name.split(' ')[0]}`;
+        $('#done-p').textContent = `We’ll send the live session updates to ${phone}. Join the WhatsApp community below!`;
+      }
+      $('#preview').hidden = result.mode !== 'preview';
       form.hidden = $('#card-head').hidden = true;
       $('#done').hidden = false;
       $('#done-h').focus({ preventScroll: true });
       $('.card').scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
     } catch (err) {
-      track('form_error', { type: err.message === 'not_connected' ? 'not_connected' : 'submit' });
-      const a = document.createElement('a');
-      a.href = wa(`Hi, I’d like to register for the AI Cyber Security masterclass. My name is ${name}.`);
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.textContent = 'register on WhatsApp';
-      fail.append('We couldn’t confirm your registration. Your details are still here, so you can try again, or ', a, '.');
+      if (err && err.message === 'cancelled') {
+        fail.textContent = 'Payment was cancelled. Your details are still here — click Register Now whenever you are ready.';
+      } else {
+        track('form_error', { type: err.message === 'not_connected' ? 'not_connected' : 'submit' });
+        const a = document.createElement('a');
+        a.href = wa(`Hi, I’d like to register for the AI Cyber Security masterclass. My name is ${name}.`);
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = 'register on WhatsApp';
+        fail.append('We couldn’t complete your registration. Your details are still here, so you can try again, or ', a, '.');
+      }
     } finally {
       busy = false;
       send.removeAttribute('aria-disabled');
