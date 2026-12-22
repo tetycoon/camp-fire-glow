@@ -3,7 +3,7 @@
 
 export const nav = {
   left: [
-    { href: '#learn', label: 'What you’ll learn' },
+    { href: '#workflow', label: 'How it works' },
   ],
   right: [
     { href: '#top', label: 'Try the agent' },
@@ -14,15 +14,7 @@ export const hero = {
   badge: 'LIVE 3-HOUR MASTERCLASS',
   title: 'BUILD YOUR OWN AI AGENTS',
   lead: 'Go Beyond ChatGPT. Discover the Power of AI Automation.',
-  subtitle: 'Learn how to create AI Agents using modern AI tools and explore how they can help automate tasks in your business, career and everyday work.',
-  highlights: [
-    'REGISTRATION FEE: ₹99',
-    'ONLINE LIVE SESSION',
-    'SESSION DATE: TO BE ANNOUNCED',
-  ],
-  dateNote: 'Session date will be announced to registered participants via WhatsApp and email.',
   primaryCta: 'REGISTER NOW - ₹99',
-  secondaryCta: 'EXPLORE WHAT YOU WILL LEARN',
   picture: { src: './chat-ai.jpg', width: 626, height: 418, alt: 'Hands typing on a laptop while an AI assistant creates pictures and designs on its screen' },
   // What the assistant does on the laptop in the photo. art: a drawing in laptopArt.js, or none for the website.
   studio: {
@@ -192,6 +184,20 @@ export const learn = {
       title: 'Career and Productivity',
       text: 'Discover how AI Agents can support professionals, freelancers and students.',
     },
+  ],
+};
+
+// "How Does an AI Agent Work?": five steps, in order. One short line each.
+export const workflow = {
+  badge: 'HOW IT WORKS',
+  title: 'How Does an AI Agent Work?',
+  intro: 'From your instruction to the final result, in five simple steps.',
+  steps: [
+    { id: 'input', label: 'User Input', text: 'User gives a task or instruction.' },
+    { id: 'understand', label: 'Understand', text: 'AI Agent understands what the user wants.' },
+    { id: 'plan', label: 'Plan', text: 'AI Agent decides what steps are needed.' },
+    { id: 'action', label: 'Take Action', text: 'AI Agent uses the right tools and completes the task.' },
+    { id: 'result', label: 'Result', text: 'AI Agent delivers the final output.' },
   ],
 };
 
