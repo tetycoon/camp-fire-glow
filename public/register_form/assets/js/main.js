@@ -22,7 +22,7 @@
 
      While it is empty the form only runs in preview, on this computer.
      ------------------------------------------------------------------ */
-  var ENDPOINT = "";
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec";
   var PRICE = 99;          // rupees, incl. GST: registration for every profession except General
   var TOOLKIT_PRICE = 499; // added to the total when ticked
                            // each course adds its data-price in index.html
@@ -374,13 +374,17 @@
     setBusy(true, "Confirming payment…");
     // From here the money has been taken, so never invite a second payment.
     try {
-      await post(Object.assign({}, data, {
+      var confirmRes = await post(Object.assign({}, data, {
         action: "payment_success",
         razorpay_payment_id: paid.razorpay_payment_id,
         razorpay_order_id: paid.razorpay_order_id || order.orderId || "",
         razorpay_signature: paid.razorpay_signature || ""
       }));
-      return { state: "paid" };
+      return {
+        state: "paid",
+        orderId: paid.razorpay_order_id || order.orderId || "",
+        communities: (confirmRes && confirmRes.communities) || []
+      };
     } catch (_) {
       return { state: "unconfirmed", id: paid.razorpay_payment_id };
     }
@@ -432,6 +436,25 @@
     }
   });
 
+  var FALLBACK_COMMUNITIES = {
+    "Entrepreneur": { key: "ai_business", name: "AI for Business", link: "https://chat.whatsapp.com/EIxqrADitiiI9qkCGrBy4r" },
+    "Business Owner": { key: "ai_business", name: "AI for Business", link: "https://chat.whatsapp.com/EIxqrADitiiI9qkCGrBy4r" },
+    "Working Professional": { key: "ai_working_professional", name: "AI Working Professional", link: "https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N" },
+    "Student": { key: "ai_student", name: "AI Student", link: "https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k" },
+    "AI Filmmaking": { key: "ai_filmmaking", name: "AI Filmmaking", link: "https://chat.whatsapp.com/IAK1ChP77r94gLpKTv4LOG" },
+    "AI Agent": { key: "ai_agent", name: "AI Agent", link: "https://chat.whatsapp.com/G4HL4rpiKCgDvXgNn2gWXx" },
+    "AI Cyber Security": { key: "ai_cybersecurity", name: "AI Cyber Security", link: "https://chat.whatsapp.com/F24zl5bKzSnJklHj8KDdAr" }
+  };
+
+  function resolveFallbackCommunities(data) {
+    var list = [];
+    if (FALLBACK_COMMUNITIES[data.category]) list.push(FALLBACK_COMMUNITIES[data.category]);
+    (data.courses || []).forEach(function (c) {
+      if (FALLBACK_COMMUNITIES[c]) list.push(FALLBACK_COMMUNITIES[c]);
+    });
+    return list;
+  }
+
   /* ---------- confirmation ---------- */
   function finish(data, result) {
     if (result.state === "unconfirmed") {
@@ -440,9 +463,24 @@
     } else {
       $("doneTitle").textContent = "You're registered, " + data.name.split(" ")[0] + "!";
       $("doneText").textContent = data.whatsappConsent
-        ? "We'll send the joining link on WhatsApp to " + data.phone + "."
-        : "Your place in the live masterclass is booked.";
+        ? "Join your WhatsApp communities below — we'll also send updates to " + data.phone + "."
+        : "Your place in the live masterclass is booked. Join your WhatsApp communities below!";
     }
+    var box = $("communities");
+    var comms = (result.communities && result.communities.length) ? result.communities : resolveFallbackCommunities(data);
+    box.replaceChildren.apply(box, comms.map(function (c) {
+      var a = document.createElement("a");
+      a.className = "pay";
+      a.style.textDecoration = "none";
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.href = (ENDPOINT && result.orderId && c.key)
+        ? ENDPOINT + "?action=whatsapp&track=" + encodeURIComponent(c.key) + "&orderId=" + encodeURIComponent(result.orderId)
+        : c.link;
+      a.textContent = "Join " + c.name + " WhatsApp Community";
+      return a;
+    }));
+    box.hidden = !comms.length || result.state === "unconfirmed";
     $("preview").hidden = result.state !== "preview";
     form.hidden = true;
     done.hidden = false;
