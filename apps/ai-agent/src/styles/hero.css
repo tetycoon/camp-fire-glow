@@ -200,8 +200,9 @@
 .robot-free { position: fixed; z-index: 65; pointer-events: none; will-change: transform; }
 .robot-travels .footer { padding-bottom: calc(112px + var(--bar)); } /* the footer's own text ends above the robot and the button */
 /* Where the robot's hands touch the button */
-.tap { position: absolute; top: 0; left: calc(50% + var(--hand) - 16px); width: 32px; height: 16px; opacity: 0; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; transform-origin: 50% 0; pointer-events: none; }
+.tap { position: absolute; top: 0; left: calc(100% - var(--spot) + var(--hand) - 16px); width: 32px; height: 16px; opacity: 0; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; transform-origin: 50% 0; pointer-events: none; }
 .tap-left { --hand: -34px; } .tap-right { --hand: 34px; }
+.register-open { position: relative; --spot: 56px; } /* the robot stands this far in from the button's right edge; SPOT in robotTravel.js */
 @media (min-width: 720px) {
   .robot-travels { --bar: 76px; }
 }

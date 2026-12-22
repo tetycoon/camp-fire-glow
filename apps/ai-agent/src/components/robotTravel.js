@@ -1,6 +1,6 @@
-// The robot stands in the hero until the page scrolls. Then it goes straight
-// down to the Register Now button in one short move, small by the time it gets
-// there, and stays on it, pointing at it with both hands. Back at the top of
+// The robot stands in the hero until the page scrolls. Then it goes down and
+// across to the right end of the Register Now button in one short move, small
+// by the time it gets there, and stays on it, pointing at it with both hands. Back at the top of
 // the page it returns. It is upright throughout: only its height on the screen
 // and its size ever change. There is never a second robot.
 import { clamp, ramp, still } from '../lib/motion.js';
@@ -8,6 +8,7 @@ import { clamp, ramp, still } from '../lib/motion.js';
 const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2);
 const mix = (a, b, k) => a + (b - a) * k;
 const SMALL = 84; // px tall once it stands on the button
+const SPOT = 56; // px from the button's right edge to the robot's middle; the same as --spot in hero.css
 const TIME = 0.95; // seconds for the move
 const LEAVE = 24, RETURN = 8; // px scrolled; apart, so it never dithers between the two
 
@@ -38,8 +39,8 @@ export function mount({ root, stage, button, shot, actor, onPhase }) {
     const bar = button.closest('.sticky-cta-bar');
     const barHeight = bar ? bar.offsetHeight : 64;
     const barTop = window.innerHeight - barHeight;
-    const btnCenterX = btnRect.width ? (btnRect.left + btnRect.width / 2) : (isWide ? (window.innerWidth - 24 - 120) : (left + w * s.x));
-    const shiftX = isWide ? (btnCenterX - (left + w * s.x)) : 0;
+    const btnCenterX = btnRect.width ? (btnRect.right - SPOT) : (isWide ? (window.innerWidth - 24 - SPOT) : (left + w * s.x));
+    const shiftX = btnCenterX - (left + w * s.x);
     g = { small: SMALL / tall, drop: barTop - SMALL / 2 - 4 - (top + h * s.y), shiftX };
     page.style.setProperty('--robot-x', `${btnCenterX}px`);
     Object.assign(stage.style, {
