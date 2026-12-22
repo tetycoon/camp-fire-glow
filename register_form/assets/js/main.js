@@ -189,12 +189,24 @@
   /* ---------- profession menu ---------- */
   var btn = $("profession"), menu = $("menu"), sub, hideTimer, touch = false;
 
+  var PROFESSION_SESSIONS = {
+    "Entrepreneur": { title: "AI-BGM Live Session", sub: "(Entrepreneur)" },
+    "Business Owner": { title: "AI-BGM Live Session", sub: "(Business Owner)" },
+    "Working Professional": { title: "AI Live Session for Working Professionals", sub: "" },
+    "Student": { title: "AI Powered Career Growth Guidance", sub: "" }
+  };
+
   function showProfession() {
     var v = $("category").value;
     $("professionText").textContent = v || "Choose your profession";
     btn.classList.toggle("chosen", !!v);
     $("bgmHighlight").hidden = !v || isGeneral();
-    if (v && !isGeneral()) $("bgmTrack").textContent = "(" + v + ")";
+    if (v && !isGeneral()) {
+      var info = PROFESSION_SESSIONS[v] || { title: "AI-BGM Live Session", sub: "(" + v + ")" };
+      $("bgmTitle").textContent = info.title;
+      $("bgmTrack").textContent = info.sub;
+      $("bgmTrack").hidden = !info.sub;
+    }
     $("courses").hidden = !v;
     syncToolkits();
   }
