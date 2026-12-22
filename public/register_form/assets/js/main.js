@@ -24,8 +24,7 @@
      ------------------------------------------------------------------ */
   var ENDPOINT = "https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec";
   var PRICE = 99;          // rupees, incl. GST: registration for every profession except General
-  var TOOLKIT_PRICE = 400; // added to the total when ticked
-  var FILMMAKING_TOOLKIT_PRICE = 400; // added when AI Filmmaking + its toolkit are ticked
+  var TOOLKIT_PRICE = 400; // added to the total for each resource toolkit ticked
                            // each course adds its data-price in index.html
   var TIMEOUT_MS = 25000;
 
@@ -39,7 +38,7 @@
   function $(id) { return document.getElementById(id); }
 
   var card = $("card"), form = $("regForm"), done = $("done"), alertBox = $("alert"), submitBtn = $("submit");
-  var code = $("code"), phone = $("phone"), toolkit = $("toolkit"), filmmakingToolkit = $("filmmakingToolkit");
+  var code = $("code"), phone = $("phone"), toolkit = $("toolkit"), filmmakingToolkit = $("filmmakingToolkit"), agentToolkit = $("agentToolkit"), cyberToolkit = $("cyberToolkit");
   var busy = false;
 
   COUNTRIES.forEach(function (c) { code.add(new Option(c[0] + " (+" + c[1] + ")", c[2])); });
@@ -49,11 +48,22 @@
   var courses = Array.prototype.slice.call(form.querySelectorAll('[name="course"]'));
   function chosen() { return $("category").value ? courses.filter(function (c) { return c.checked; }) : []; }
   function isGeneral() { return $("category").value === "General"; }
-  function hasFilmmaking() { return chosen().some(function (c) { return c.value === "AI Filmmaking"; }); }
+  function hasCourse(name) { return chosen().some(function (c) { return c.value === name; }); }
   function syncToolkits() {
-    var showFm = hasFilmmaking();
-    $("filmmakingToolkitBox").hidden = !showFm;
-    if (!showFm && filmmakingToolkit.checked) filmmakingToolkit.checked = false;
+    var showMain = Boolean($("category").value) && !isGeneral();
+    $("toolkitBox").hidden = !showMain;
+    if (!showMain && toolkit.checked) toolkit.checked = false;
+
+    var courseKits = [
+      { name: "AI Filmmaking", box: "filmmakingToolkitBox", input: filmmakingToolkit },
+      { name: "AI Agent", box: "agentToolkitBox", input: agentToolkit },
+      { name: "AI Cyber Security", box: "cyberToolkitBox", input: cyberToolkit }
+    ];
+    courseKits.forEach(function (k) {
+      var on = hasCourse(k.name);
+      $(k.box).hidden = !on;
+      if (!on && k.input.checked) k.input.checked = false;
+    });
   }
   // Everything being paid for, as [name, rupees]. The total and the breakdown both come from this.
   function bill() {
@@ -63,8 +73,10 @@
       picks.length === 1 ? picks[0].value : picks.length + " courses",
       picks.reduce(function (sum, c) { return sum + Number(c.dataset.price); }, 0)
     ]);
-    if (toolkit.checked) rows.push(["Resource Toolkit", TOOLKIT_PRICE]);
-    if (hasFilmmaking() && filmmakingToolkit.checked) rows.push(["AI Filmmaking Toolkit", FILMMAKING_TOOLKIT_PRICE]);
+    if ($("category").value && !isGeneral() && toolkit.checked) rows.push(["Resource Toolkit", TOOLKIT_PRICE]);
+    if (hasCourse("AI Filmmaking") && filmmakingToolkit.checked) rows.push(["AI Filmmaking Toolkit", TOOLKIT_PRICE]);
+    if (hasCourse("AI Agent") && agentToolkit.checked) rows.push(["AI Agent Toolkit", TOOLKIT_PRICE]);
+    if (hasCourse("AI Cyber Security") && cyberToolkit.checked) rows.push(["AI Cyber Security Toolkit", TOOLKIT_PRICE]);
     return rows;
   }
   function price() { return bill().reduce(function (sum, row) { return sum + row[1]; }, 0); }
@@ -171,7 +183,7 @@
   form.addEventListener("input", check);
   form.addEventListener("change", function (e) {
     if (e.target === code) showCode();
-    if (e.target === toolkit || e.target === filmmakingToolkit || e.target.name === "course") {
+    if (e.target === toolkit || e.target === filmmakingToolkit || e.target === agentToolkit || e.target === cyberToolkit || e.target.name === "course") {
       syncToolkits();
       showPrice();
     }
@@ -206,9 +218,9 @@
       $("bgmTitle").textContent = info.title;
       $("bgmTrack").textContent = info.sub;
       $("bgmTrack").hidden = !info.sub;
-      $("kitTitleText").textContent = "I also want a resource toolkit worth of ₹ 10,000, for (" + info.title + ")";
+      $("kitTitleText").textContent = "I also want a resource toolkit for (" + info.title + ")";
     } else {
-      $("kitTitleText").textContent = "I also want a resource toolkit worth of ₹ 10,000";
+      $("kitTitleText").textContent = "I also want a resource toolkit";
     }
     $("courses").hidden = !v;
     $("coursesTitle").textContent = isGeneral()
@@ -451,8 +463,10 @@
       phone: "+" + dial() + phoneDigits(),
       category: $("category").value,
       courses: chosen().map(function (c) { return c.value; }),
-      toolkit: toolkit.checked,
-      filmmakingToolkit: hasFilmmaking() && filmmakingToolkit.checked,
+      toolkit: Boolean($("category").value) && !isGeneral() && toolkit.checked,
+      filmmakingToolkit: hasCourse("AI Filmmaking") && filmmakingToolkit.checked,
+      agentToolkit: hasCourse("AI Agent") && agentToolkit.checked,
+      cyberToolkit: hasCourse("AI Cyber Security") && cyberToolkit.checked,
       whatsappConsent: $("agree").checked,
       amount: price(),
       currency: "INR",
