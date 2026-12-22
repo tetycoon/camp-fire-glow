@@ -146,7 +146,7 @@
         : dial() === "91" ? "Enter a valid 10-digit mobile number." : "Enter a valid mobile number.";
     } },
     Category: { input: $("profession"), test: function () {
-      if (isGeneral() && !chosen().length) return "Choose a course.";
+      if (isGeneral() && !chosen().length) return "Choose at least 1 course.";
       return $("category").value ? "" : "Choose your profession."; } }
   };
   var KEYS = Object.keys(RULES);
@@ -211,6 +211,10 @@
       $("kitTitleText").textContent = "I also want a resource toolkit worth of ₹ 10,000";
     }
     $("courses").hidden = !v;
+    $("coursesTitle").textContent = isGeneral()
+      ? "Select at least 1 live course (required):"
+      : "Want more general live courses?";
+    if (isGeneral() && !chosen().length) show("Category", "Choose at least 1 course.");
     syncToolkits();
   }
 
