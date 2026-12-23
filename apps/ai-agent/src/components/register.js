@@ -78,9 +78,12 @@ export function mount(root) {
       const paid = await verify(unconfirmed);
       form.hidden = true;
       q('registered').hidden = false;
-      q('registered-text').textContent = `${paid.plan_name}, ₹${paid.amount} paid.`;
+      q('registered-text').textContent = `${paid.plan_name}, ₹${paid.amount} paid. Please join the AI-Agent Batch-101 WhatsApp community for session date & timing.`;
       q('registered-id').textContent = `Payment ID: ${paid.payment_id}`;
       q('registered').focus();
+      if (paid.thank_you_url) {
+        setTimeout(() => { window.location.href = paid.thank_you_url; }, 600);
+      }
     } catch (error) {
       console.error(error);
       say(`${register.unconfirmed} Payment ID: ${unconfirmed.razorpay_payment_id}`, true);
