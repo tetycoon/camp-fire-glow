@@ -1,9 +1,119 @@
-.hero { position: relative; background: var(--sky); }
-.hero-pin { position: relative; overflow: clip; background: linear-gradient(168deg, #e1f1fe 0%, var(--sky) 46%, var(--white) 100%); }
-.hero-dark { position: absolute; inset: 0 0 -20vh; background: var(--sky); opacity: 0; pointer-events: none; }
+/* Hero: copy and Register on the left, the picture on the right; stacked on narrow screens. */
+.hero { position: relative; background: var(--white); }
+.hero-main { position: relative; overflow: clip; padding: clamp(92px, 12vh, 124px) var(--gutter) clamp(48px, 7vh, 80px); background: linear-gradient(165deg, #e3f2fe 0%, var(--sky) 45%, var(--white) 100%); }
+.hero-inner { position: relative; z-index: 1; display: grid; align-items: center; gap: clamp(40px, 5vw, 80px); max-width: 1320px; margin-inline: auto; }
 
-.hero h1 { font-size: clamp(2.3rem, 3.6vw, 4.1rem); line-height: 0.98; font-weight: 800; letter-spacing: -0.02em; }
-.hero-sub { margin-top: 16px; max-width: 42ch; line-height: 1.4; color: var(--ink-2); }
+/* Moving light behind everything: three soft blobs drifting, and a faint dotted grid. */
+.hero-bg { position: absolute; z-index: 0; inset: 0; pointer-events: none; }
+.hero-blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.55; will-change: transform; }
+.b1 { width: 46vmax; height: 46vmax; top: -18vmax; right: -12vmax; background: #90caf9; animation: drift 18s ease-in-out infinite alternate; }
+.b2 { width: 34vmax; height: 34vmax; bottom: -16vmax; left: -10vmax; background: #bbdefb; animation: drift 22s ease-in-out -6s infinite alternate-reverse; }
+.b3 { width: 22vmax; height: 22vmax; top: 30%; left: 38%; background: #e1f5fe; opacity: 0.9; animation: drift 16s ease-in-out -3s infinite alternate; }
+.hero-grid { position: absolute; inset: 0; background: radial-gradient(#1976d22e 1px, transparent 1.4px) 0 0 / 26px 26px; mask-image: radial-gradient(ellipse 70% 60% at 70% 45%, #000 20%, transparent 75%); }
+@keyframes drift { to { transform: translate3d(-6vmax, 5vmax, 0) scale(1.12); } }
+
+/* Bubbles rising from the bottom to the top, behind the content. Each <i> rises
+   at a steady speed; its ::before is the bubble, swaying gently from side to side. */
+.hero-bubbles { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.hero-bubbles i { position: absolute; bottom: calc(var(--s) * -1); left: var(--x); width: var(--s); height: var(--s); opacity: 0; will-change: transform, opacity; animation: bubble-rise var(--t) linear var(--d) infinite; }
+.hero-bubbles i::before { content: ''; position: absolute; inset: 0; border-radius: 50%; animation: bubble-sway calc(var(--t) / 3) ease-in-out var(--d) infinite alternate;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0 7%, #ffffffb0 14%, #e3f2fd66 38%, #90caf94d 66%, #64b5f680 92%, #64b5f600 100%);
+  box-shadow: inset 0 0 0 1px #ffffffaa, inset -3px -4px 8px #64b5f633, 0 4px 14px -6px #1976d233; }
+.hero-bubbles i:nth-child(3n)::before { background: radial-gradient(circle at 32% 28%, #ffffff 0 8%, #ffffffcc 18%, #ffffff40 55%, #bbdefb80 90%, #bbdefb00 100%); }
+.hero-bubbles .soft::before { filter: blur(2px); }
+@keyframes bubble-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  10% { opacity: 0.9; }
+  80% { opacity: 0.7; }
+  100% { transform: translate3d(0, calc(-100cqh - 60px), 0); opacity: 0; }
+}
+@keyframes bubble-sway { from { transform: translateX(calc(var(--w) * -0.5)); } to { transform: translateX(calc(var(--w) * 0.5)); } }
+@media (max-width: 719px) { .hero-bubbles i:nth-child(n + 13) { display: none; } } /* fewer on phones */
+@media (prefers-reduced-motion: reduce) { .hero-bubbles { display: none; } }
+
+/* Copy */
+.hero-tag { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 12px; border-radius: 999px; background: #ffffffcc; box-shadow: 0 0 0 1px var(--line), 0 6px 16px -10px #1976d266; color: var(--blue-2); font-size: 14px; font-weight: 500; line-height: 1.3; }
+.hero-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex: none; }
+.hero-dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--blue); animation: ping 2s ease-out infinite; }
+@keyframes ping { to { transform: scale(3); opacity: 0; } }
+
+.hero h1 { margin-top: 22px; font-family: var(--display); font-size: clamp(2.6rem, 5.4vw, 5rem); font-weight: 800; font-stretch: 105%; line-height: 1.02; letter-spacing: -0.035em; }
+.hero-accent { display: inline-block; padding-bottom: 0.06em; background: linear-gradient(100deg, var(--blue) 0%, #42a5f5 45%, var(--blue-2) 100%) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 6s ease-in-out infinite alternate; }
+@keyframes sheen { to { background-position: 100% 0; } }
+.hero-sub { margin-top: 20px; max-width: 46ch; font-size: clamp(1.05rem, 1.3vw, 1.22rem); line-height: 1.5; color: var(--ink-2); }
+
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.hero-ctas .btn { min-height: 56px; padding-inline: 28px; border-radius: 12px; font-size: 1.06rem; font-weight: 600; transition: background-color 0.25s, color 0.25s, box-shadow 0.3s var(--ease), translate 0.3s var(--ease), scale 0.2s; }
+.hero-cta { position: relative; overflow: hidden; background: linear-gradient(120deg, var(--blue), #1e88e5); box-shadow: 0 14px 28px -14px #1976d2cc; }
+.hero-cta::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, #ffffff59 50%, transparent 65%); transform: translateX(-100%); transition: transform 0.7s var(--ease); pointer-events: none; }
+.hero-cta-alt { background: var(--white); color: var(--blue-2); box-shadow: inset 0 0 0 1.5px #1976d266, 0 8px 20px -14px #172b4d55; }
+@media (hover: hover) {
+  .hero-cta:hover { translate: 0 -2px; box-shadow: 0 20px 34px -14px #1976d2; }
+  .hero-cta:hover::after { transform: translateX(100%); }
+  .hero-cta-alt:hover { translate: 0 -2px; background: var(--sky); box-shadow: inset 0 0 0 1.5px var(--blue), 0 14px 26px -14px #172b4d55; }
+}
+
+.hero-models { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 30px; font-size: 14px; line-height: 1.35; }
+.hero-logos { display: flex; }
+.hero-logos li { display: grid; place-items: center; width: 34px; height: 34px; margin-left: -8px; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 2px var(--sky), 0 4px 10px -6px #172b4d66; }
+.hero-logos li:first-child { margin-left: 0; }
+.hero-logos img { width: 18px; height: 18px; }
+
+/* Picture: the whole image, never cropped, floating gently in a soft frame. */
+.hero-visual { position: relative; width: min(100%, 520px, (100svh - 150px) * 0.8); justify-self: center; } /* the picture is 4:5 */
+.hero-visual::before { content: ''; position: absolute; z-index: -1; inset: 4% 2% -4%; border-radius: 40px; background: radial-gradient(closest-side, #64b5f680, #64b5f626 65%, transparent); filter: blur(10px); }
+.hero-frame { padding: 10px; border-radius: 28px; background: linear-gradient(150deg, #ffffffee, #ffffff99); box-shadow: 0 0 0 1px #64b5f655, 0 30px 60px -28px #1259a780, 0 12px 24px -16px #172b4d40; backdrop-filter: blur(6px); }
+.hero-frame img { width: 100%; height: auto; border-radius: 20px; object-fit: contain; background: var(--sky); }
+.hero-float { animation: float 6s ease-in-out infinite; will-change: transform; }
+@keyframes float { 50% { transform: translateY(-14px); } }
+
+.hero-chip { position: absolute; display: flex; align-items: center; gap: 9px; padding: 9px 14px 9px 9px; border-radius: 14px; background: #ffffffeb; box-shadow: 0 0 0 1px #64b5f644, 0 14px 28px -14px #172b4d66; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; backdrop-filter: blur(6px); animation: bob 5s ease-in-out infinite; }
+.hero-chip > span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--sky-2); color: var(--blue); }
+.hero-chip .icon { width: 18px; height: 18px; }
+.chip-1 { top: 5%; right: -10%; } /* over the sky, clear of the person and the robots */
+.chip-2 { top: 33.5%; left: -14%; animation-delay: -1.7s; }
+.chip-2 > span { background: #e3f6ec; color: #1b8a52; }
+.chip-3 { bottom: -3%; left: 6%; animation-delay: -3.2s; }
+@keyframes bob { 50% { transform: translateY(-8px); } }
+
+.hero-spark { position: absolute; width: 22px; fill: var(--accent); animation: twinkle 3.6s ease-in-out infinite; pointer-events: none; }
+.s1 { top: -4%; right: 12%; } .s2 { top: 44%; left: -9%; width: 14px; animation-delay: -1.2s; } .s3 { bottom: 4%; right: -7%; width: 16px; fill: var(--blue); animation-delay: -2.4s; }
+@keyframes twinkle { 50% { transform: scale(0.55) rotate(45deg); opacity: 0.45; } }
+.hero-node { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 3px #64b5f6aa, 0 0 14px #64b5f6; animation: bob 4.4s ease-in-out infinite; pointer-events: none; }
+.n1 { top: 2%; left: 18%; } .n2 { top: 30%; right: -3%; animation-delay: -2s; } .n3 { bottom: 28%; left: -3%; width: 7px; height: 7px; animation-delay: -1s; }
+
+/* Entrance: each line rises in turn. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero-in { animation: rise 0.9s var(--ease) both; animation-delay: calc(0.12s + var(--d) * 0.11s); }
+  .js .hero-visual { animation: appear 1.2s var(--ease) 0.25s both; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes appear { from { opacity: 0; transform: translateY(28px) scale(0.96); } }
+
+/* Desktop: two columns. */
+@media (min-width: 960px) {
+  .hero-main { min-height: max(100svh, 700px); display: grid; align-items: center; }
+  .hero-inner { grid-template-columns: 1.1fr 0.9fr; width: 100%; }
+}
+/* Tablet and phone: stacked, copy first. */
+@media (max-width: 959px) {
+  .hero-inner { justify-items: center; text-align: center; }
+  .hero-sub { margin-inline: auto; }
+  .hero-ctas, .hero-models { justify-content: center; }
+  .hero-visual { width: min(100%, 460px); }
+}
+@media (max-width: 719px) {
+  .hero h1 { font-size: clamp(2.3rem, 11vw, 3.2rem); }
+  .hero-ctas { flex-direction: column; align-items: stretch; width: 100%; max-width: 380px; margin-inline: auto; }
+  .hero-ctas .btn { width: 100%; }
+  .hero-visual { padding-inline: 4px; }
+  .hero-chip { font-size: 12.5px; padding: 6px 11px 6px 6px; gap: 7px; }
+  .hero-chip > span { width: 24px; height: 24px; }
+  .hero-chip .icon { width: 15px; height: 15px; }
+  .chip-1 { right: -1%; top: 3%; } .chip-2 { left: -1%; top: 33%; } .chip-3 { left: 4%; bottom: -4%; }
+  .s2, .n3 { left: 0; } .s3, .n2 { right: 0; }
+}
+@media (max-width: 380px) { .chip-3 { display: none; } }
 
 /* Registration card */
 .register { padding: 22px; border-radius: 18px; background: var(--white); box-shadow: var(--card); }
@@ -36,85 +146,75 @@
 .registered p { margin-top: 12px; }
 .registered small { display: block; margin-top: 8px; color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
 
-/* Photo shown as the robot's visor clears, before the next section */
-.hero-picture { padding: 32px var(--gutter) 0; }
 
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
-
-/* Wide: copy left, robot centre, registration right. */
-@media (min-width: 1100px) {
-  .hero { --tall: 760px; --side: clamp(360px, 28vw, 460px); }
-  .hero-pin { height: max(100svh, var(--tall)); }
-  .hero-stage { position: absolute; inset: 0; }
-  .hero-word { inset: 40px calc(var(--gutter) + var(--side) + 12px) auto; height: 290px; }
-  .hero-copy { position: absolute; left: var(--gutter); width: var(--side); top: max(100px, calc((100svh - 420px) / 2 + 16px)); }
-  .hero h1 { font-size: clamp(2.9rem, 4.2vw, 4.25rem); }
-  .hero-sub { margin-top: 22px; font-size: 1.15rem; }
-  .register { position: absolute; right: var(--gutter); width: var(--side); top: max(70px, calc((100svh - 560px) / 2 + 16px)); }
-}
-/* Pin for the trip into the visor. */
-@media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
-  .js .hero { height: calc(max(100svh, var(--tall)) + 220svh); }
-  .js .hero-pin { position: sticky; top: min(0px, calc(100svh - var(--tall))); }
-  /* Lies over the pinned hero and stays centred until the pin lets go. */
-  .js .hero-picture { position: sticky; top: 0; height: 100svh; margin-top: -100svh; padding-block: 0; display: grid; place-items: center; pointer-events: none; }
-}
-
-/* Narrower: everything in reading order, scrolling normally. */
-@media (max-width: 1099px) {
-  .hero-pin { display: grid; gap: 22px; padding: 62px var(--gutter) 40px; }
-  .hero-stage { position: relative; height: 190px; margin-inline: calc(var(--gutter) * -1); }
-  .hero-word { inset: 62px 0 auto; height: 190px; }
-  .hero h1 { font-size: clamp(2.2rem, 9.6vw, 3.4rem); }
-  .register { position: relative; }
-}
-@media (min-width: 720px) and (max-width: 1099px) {
-  .hero-pin { grid-template-columns: 1fr minmax(340px, 42%); grid-template-rows: auto 1fr; gap: 24px 32px; }
-  .hero-stage, .hero-copy { grid-column: 1; }
-  .hero-stage, .hero-word { height: 250px; }
-  .hero-word { right: calc(42% + 16px); }
-  .hero h1 { font-size: clamp(2.4rem, 5.4vw, 3.4rem); }
-  .register { grid-column: 2; grid-row: 1 / 3; align-self: start; margin-top: 12px; }
-}
 @media (max-width: 430px) { .register { padding: 18px 16px; } }
 
-/* Phones: the form opens from a button as a popup. Everywhere else the button
-   is absent and the wrapper leaves the form exactly where it is. */
+/* The laptop photo with its live screen, after the hero's first screen */
+.hero-picture { padding: clamp(40px, 6vw, 72px) var(--gutter) 0; }
+
+/* The form opens as a popup at every size, from the Register Now buttons.
+   Without JavaScript the wrapper does nothing and the form sits in the page. */
 .register-popup { display: contents; }
 .register-open, .register-close { display: none; }
 .register-open { text-transform: uppercase; }
+html:not(.js) .register { max-width: 480px; margin: 32px auto 0; }
+.js .register-popup { display: none; }
+.js .register-popup.is-open {
+  position: fixed; z-index: 70; inset: 0; height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px;
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  background: #172b4dad; outline: 0; animation: popup-in 0.25s ease-out;
+}
+.js .is-open .register-close { display: grid; place-items: center; flex: none; align-self: center; position: relative; left: calc(min(480px, 100vw - 28px) / 2 - 22px); width: 44px; height: 44px; border-radius: 50%; background: var(--white); color: var(--ink); }
+.js .is-open .register-close:hover, .js .is-open .register-close:active { background: var(--sky-2); }
+.js .is-open .register { flex: 0 1 auto; width: 100%; max-width: 480px; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 24px 60px -20px #172b4d99; animation: popup-up 0.4s var(--ease); }
+.register-is-open, .register-is-open body { overflow: hidden; }
 @media (max-width: 719px) {
+  .js .register-popup.is-open { justify-content: flex-end; }
+  .js .is-open .register-close { align-self: flex-end; left: 0; }
   /* Always at hand at the bottom of the screen; under the menu and the popup. */
   .js { --bar: calc(52px + max(12px, env(safe-area-inset-bottom))); }
   .js .register-open {
     position: fixed; z-index: 30; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; font-size: 1.1rem; box-shadow: 0 12px 24px -12px #1976d299;
     left: max(var(--gutter), env(safe-area-inset-left)); right: max(var(--gutter), env(safe-area-inset-right));
   }
-  .js .footer { padding-bottom: calc(40px + var(--bar)); } /* the end of the page scrolls clear of it */
-
-  .js .register-popup { display: none; }
-  .js .register-popup.is-open {
-    position: fixed; z-index: 70; inset: 0; height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
-    padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-    background: #172b4dad; outline: 0; animation: popup-in 0.25s ease-out;
-  }
-  .js .is-open .register-close { display: grid; place-items: center; flex: none; align-self: flex-end; width: 44px; height: 44px; border-radius: 50%; background: var(--white); color: var(--ink); }
-  .js .is-open .register-close:active { background: var(--sky-2); }
-  .js .is-open .register { flex: 0 1 auto; width: 100%; max-width: 480px; align-self: center; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 24px 60px -20px #172b4d99; animation: popup-up 0.4s var(--ease); }
-  .register-is-open, .register-is-open body { overflow: hidden; }
+  .js .hero-main { padding-bottom: calc(48px + var(--bar)); }
 }
-/* The robot goes to the Register Now button: robotTravel.js moves it out of the hero
-   and adds these classes, so without it nothing here applies. */
-.robot-free { position: fixed; z-index: 20; pointer-events: none; will-change: transform; }
-.robot-travels .footer { padding-bottom: calc(112px + var(--bar)); } /* the footer's own text ends above the robot and the button */
-/* Where the robot's hands touch the button */
-.tap { position: absolute; top: 0; left: calc(100% - var(--spot) + var(--hand) - 16px); width: 32px; height: 16px; opacity: 0; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; transform-origin: 50% 0; pointer-events: none; }
-.tap-left { --hand: -34px; } .tap-right { --hand: 34px; }
-.register-open { --spot: 56px; } /* the robot stands this far in from the button's right edge; SPOT in robotTravel.js */
 @media (min-width: 720px) {
-  .robot-travels { --bar: 76px; }
-  .robot-travels .register-open { position: fixed; z-index: 30; bottom: 24px; right: max(var(--gutter), env(safe-area-inset-right)); display: flex; width: 280px; font-size: 1.1rem; box-shadow: 0 12px 24px -12px #172b4d99; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s, background-color 0.25s, scale 0.2s; }
-  .robot-away .register-open { opacity: 1; visibility: visible; }
+  /* Always at the bottom right, with the Register Bot standing on it. */
+  .js { --bar: 80px; }
+  .js .register-open { position: fixed; z-index: 30; bottom: 24px; right: max(var(--gutter), env(safe-area-inset-right)); display: flex; width: 360px; font-size: 1.1rem; box-shadow: 0 12px 24px -12px #172b4d99; }
 }
+@media (min-width: 960px) {
+  /* Room under the hero's content for the bot and its button, so they never cover the picture. */
+  .js .hero-main { padding-bottom: calc(var(--bot, 128px) + 80px); }
+  .js .hero-visual { width: min(100%, 520px, (100svh - 330px) * 0.8); }
+}
+/* Text on the left; the bot stands on the right end. */
+.js .register-open { justify-content: flex-start; padding-left: 26px; animation: reg-glow 2.6s ease-out infinite; }
+@keyframes reg-glow { 0% { box-shadow: 0 12px 24px -12px #172b4d99, 0 0 0 0 #1976d266; } 70%, 100% { box-shadow: 0 12px 24px -12px #172b4d99, 0 0 0 12px #1976d200; } }
+
+/* The Register Bot: robotDock.js sizes and places it on the floating button (--size: its height,
+   --below: how far its box reaches down over the button) and adds is-on. */
+.robot-dock { position: fixed; z-index: 31; isolation: isolate; pointer-events: none; opacity: 0; transform: translateY(30px) scale(0.6); transform-origin: 50% 85%; transition: opacity 0.35s, transform 0.6s var(--ease); }
+.robot-dock.is-on { opacity: 1; transform: none; }
+.register-is-open .robot-dock { visibility: hidden; }
+.robot-dock .flat-robot { inset: auto 0 var(--below); height: var(--size); }
+/* A blue halo behind it, so the white robot stands out on any background, with a ring pulsing out of it. */
+.dock-halo, .dock-hit { position: absolute; left: 50%; width: calc(var(--size) * 1.08); aspect-ratio: 1; bottom: calc(var(--below) + var(--size) * -0.04); translate: -50% 0; border-radius: 50%; }
+.dock-halo { z-index: -1; background: radial-gradient(circle at 50% 40%, #42a5f5, var(--blue) 60%, var(--blue-2)); box-shadow: 0 0 0 4px #ffffff, 0 14px 30px -10px #1259a7aa; transition: scale 0.3s var(--ease); }
+.dock-halo::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 3px #64b5f6; animation: halo-ring 2.6s ease-out infinite; }
+@keyframes halo-ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.45); opacity: 0; } }
+.dock-hit { z-index: 2; pointer-events: auto; cursor: pointer; }
+.robot-dock:has(.dock-hit:hover) .dock-halo { scale: 1.06; }
+/* Its speech bubble, to the left of its head */
+.dock-say { position: absolute; z-index: 2; top: calc(var(--size) * 0.5); right: calc(50% + var(--size) * 0.5); padding: 9px 14px; border-radius: 16px 16px 4px 16px; background: var(--white); color: var(--blue-2); font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; box-shadow: 0 0 0 1.5px #1976d244, 0 12px 24px -10px #172b4d66; pointer-events: auto; cursor: pointer; animation: bob 3.2s ease-in-out infinite; }
+.dock-say::after { content: ''; position: absolute; right: -6px; bottom: 6px; width: 12px; height: 12px; background: inherit; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.dock-say:hover { background: var(--sky); }
+@media (max-width: 719px) { .dock-say { font-size: 13px; padding: 8px 12px; } }
+@media (max-width: 360px) { .dock-say { display: none; } }
+.js .footer { padding-bottom: calc(var(--bot, 104px) + 60px + var(--bar)); } /* the footer's own text ends above the bot and the button */
+/* Where the robot's hands touch the button: --spot and --reach are set by robotDock.js */
+.tap { position: absolute; top: 0; left: calc(100% - var(--spot, 64px) + var(--hand) - 16px); width: 32px; height: 16px; opacity: 0; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; transform-origin: 50% 0; pointer-events: none; }
+.tap-left { --hand: calc(var(--reach, 40px) * -1); } .tap-right { --hand: var(--reach, 40px); }
 @keyframes popup-in { from { opacity: 0; } }
 @keyframes popup-up { from { transform: translateY(28px); } }

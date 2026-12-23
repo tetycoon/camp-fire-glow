@@ -1,7 +1,8 @@
-// Phones only: the registration form waits behind a button fixed
-// to the bottom of the screen and opens as a popup. It is the very same form, not a copy; on wider
-// screens this wrapper has no effect (see the end of hero.css): there the button
-// shows once the page scrolls and leads back up to the form.
+// The registration form waits behind the Register Now buttons and opens as a
+// popup at every screen size. It is the very same form, not a copy. The
+// floating button, with the Register Bot on it, is always at the bottom of the screen.
+// Without JavaScript the
+// wrapper has no effect and the form sits in the page.
 import { register } from '../content.js';
 import { icon } from './html.js';
 
@@ -26,8 +27,9 @@ export const wrap = (form) => `
 
 export function mount(root) {
   const q = (s) => root.querySelector(`[data-${s}]`);
-  const popup = q('popup'), opener = q('open'), phone = matchMedia('(max-width: 719px)');
+  const popup = q('popup');
   const isOpen = () => popup.classList.contains('is-open');
+  let opener = root.querySelector('.register-open'); // focus returns here on close
 
   // Everything but the popup. Only these are blocked, so Razorpay's own window,
   // which it adds to the page later, stays usable above the popup.
@@ -38,8 +40,9 @@ export function mount(root) {
   };
   let blocked = [];
 
-  const open = () => {
-    if (isOpen() || !phone.matches) return;
+  const open = (from) => {
+    if (from) opener = from;
+    if (isOpen()) return;
     blocked = rest().filter((el) => !el.inert);
     popup.classList.add('is-open');
     popup.setAttribute('role', 'dialog'); popup.setAttribute('aria-modal', 'true'); popup.setAttribute('aria-labelledby', 'register-title');
@@ -53,17 +56,16 @@ export function mount(root) {
     popup.classList.remove('is-open');
     for (const a of ['role', 'aria-modal', 'aria-labelledby']) popup.removeAttribute(a);
     document.documentElement.classList.remove('register-is-open');
-    if (phone.matches) opener.focus({ preventScroll: true });
+    opener?.focus({ preventScroll: true });
   };
 
-  opener.addEventListener('click', () => {
-    if (phone.matches) { open(); return; }
-    scrollTo({ top: 0 });
-    const field = popup.querySelector('#reg-name');
-    // Focus once the form is visible again: it is hidden while the hero is scrolled past.
-    const until = Date.now() + 3000;
-    const ready = () => { if (Date.now() > until) return; if (scrollY > 4) requestAnimationFrame(ready); else setTimeout(() => field.focus({ preventScroll: true }), 80); };
-    ready();
+  // Every Register Now button, and any link to #register (the header's).
+  document.addEventListener('click', (e) => {
+    const from = e.target.closest('[data-open], a[href="#register"]');
+    if (!from) return;
+    e.preventDefault();
+    // The header link and the Register Bot hand focus back to the floating button.
+    open(from.matches('a, .robot-dock *') ? root.querySelector('.register-open') : from);
   });
   q('close').addEventListener('click', close);
   // A tap beside the card closes it too, if it also started there.
@@ -71,7 +73,6 @@ export function mount(root) {
   popup.addEventListener('pointerdown', (e) => { pressed = e.target; });
   popup.addEventListener('click', (e) => { if (e.target === popup && pressed === popup) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  phone.addEventListener('change', close);
 
   // If it was closed while a payment was being confirmed, the outcome must still be seen.
   new MutationObserver(() => {

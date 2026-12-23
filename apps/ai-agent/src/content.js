@@ -6,13 +6,29 @@ export const nav = {
     { href: '#agent', label: 'What it is' },
   ],
   right: [
-    { href: '#top', label: 'Try the agent' },
+    { href: '#register', label: 'Register' },
   ],
 };
 
 export const hero = {
-  title: 'BUILD YOUR OWN AI AGENTS',
-  subtitle: 'Learn practical AI Agent building using ChatGPT, Claude, DeepSeek and Gemini.',
+  tag: 'Live hands-on workshop · Beginner friendly',
+  title: ['Build Your Own', 'AI Agent'], // the second part is shown in the blue gradient
+  subtitle: 'Learn, step by step, how to create AI agents with ChatGPT, Claude, DeepSeek and Gemini, and let them take care of your everyday tasks: replying to messages, planning work and following up for you.',
+  cta: { label: 'Explore AI Agents', href: '#agent' },
+  register: 'Register Now',
+  // The main hero picture. Put the file in public/ and set its real size here (only its proportions matter).
+  image: { src: './hero-ai-agent.jpg', width: 1024, height: 1280, alt: 'Create your AI agent: a man relaxes, eyes closed, held up by six small robots marked with the logos of ChatGPT, Claude, Gemini, DeepSeek, Meta AI and Copilot' },
+  models: [
+    { name: 'ChatGPT', logo: 'chatgpt' }, { name: 'Claude', logo: 'claude' },
+    { name: 'Gemini', logo: 'gemini' }, { name: 'DeepSeek', logo: 'deepseek' },
+  ],
+  modelsNote: 'Hands-on with the AI tools you already know',
+  // Small cards floating around the picture. icon: a glyph in sections/hero.js
+  chips: [
+    { icon: 'bot', text: 'Agent is running' },
+    { icon: 'check', text: 'Task automated' },
+    { icon: 'live', text: '3-hour live session' },
+  ],
   picture: { src: './chat-ai.jpg', width: 626, height: 418, alt: 'Hands typing on a laptop while an AI assistant creates pictures and designs on its screen' },
   // What the assistant does on the laptop in the photo. art: a drawing in laptopArt.js, or none for the website.
   studio: {
@@ -36,7 +52,8 @@ export const hero = {
 
 // Registration card in the hero. Plans and prices are in registration.js.
 export const register = {
-  open: 'Register Now', // phones: the button that opens the form
+  open: 'Register Now', // the floating button the Register Bot stands on
+  botSay: 'Hi! Tap me to register', // the Register Bot's speech bubble
   close: 'Close registration form',
   title: 'Register for the workshop',
   planLegend: 'Choose your plan',

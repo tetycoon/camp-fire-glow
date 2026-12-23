@@ -33,8 +33,7 @@ export function mount() {
   matchMedia('(min-width: 860px)').addEventListener('change', () => setMenu(false));
 
   // Hide on the way down, return on the way up.
-  // The hero is pinned on tall screens; where it scrolls, the bar reacts at once.
-  const hero = document.querySelector('[data-pin]');
+  const hero = document.querySelector('.hero-main');
   let last = scrollY;
   addEventListener('scroll', () => {
     const y = scrollY;

@@ -1,102 +1,87 @@
 import { hero } from '../content.js';
-import { bigWord } from '../components/bigWord.js';
-import { flatRobot } from '../components/flatRobot.js';
+import { each, icon } from '../components/html.js';
 import * as register from '../components/register.js';
 import * as popup from '../components/registerPopup.js';
-import * as travel from '../components/robotTravel.js';
+import * as dock from '../components/robotDock.js';
 import * as laptop from '../components/laptop.js';
-import { clamp, onProgress, ramp, still } from '../lib/motion.js';
+import { onProgress, still } from '../lib/motion.js';
+
+// Bubbles rising behind the hero. Fixed values, so the page renders the same every time.
+// x: % from the left, s: size in px, t: seconds to rise, d: delay (negative: already on the way), w: sideways sway in px.
+const random = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const rnd = random(7);
+const bubbles = Array.from({ length: 24 }, (_, i) => ({
+  x: ((i * 41.3 + rnd() * 9) % 100).toFixed(1),
+  s: Math.round(8 + rnd() ** 2 * 46),
+  t: (11 + rnd() * 13).toFixed(1),
+  d: (-rnd() * 24).toFixed(1),
+  w: Math.round(12 + rnd() * 26) * (i % 2 ? 1 : -1),
+  soft: i % 5 === 0, // a few slightly blurred, as if further away
+}));
+
+// Small outline glyphs for the floating chips and sparkles.
+const glyph = (d) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const glyphs = {
+  bot: glyph('M12 4v3M7 7h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zM9.500 12.500v1M14.500 12.500v1M2 12v3M22 12v3'),
+  bolt: glyph('M13 2.500L4.500 13.500H12l-1 8 8.500-11H12z'),
+  check: glyph('M21 11v1a9 9 0 1 1-5.300-8.200M8.500 11.500l3 3L21 5'),
+  live: glyph('M4 6h16v10H4zM9 20h6M12 16v4'),
+};
+const sparkle = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500c.6 5.400 3.100 8 9 9-5.900 1-8.400 3.600-9 9-.6-5.400-3.100-8-9-9 5.900-1 8.400-3.600 9-9z"/></svg>';
 
 export const view = () => `
-<section class="hero" id="top" aria-label="Introduction">
-  <div class="hero-pin" data-pin>
-    <div class="word hero-word" data-word aria-hidden="true"></div>
-    <div class="hero-stage" data-stage>${flatRobot}</div>
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero-main">
+    <div class="hero-bg" aria-hidden="true"><i class="hero-blob b1"></i><i class="hero-blob b2"></i><i class="hero-blob b3"></i><i class="hero-grid"></i>
+      <span class="hero-bubbles">${each(bubbles, (b) => `<i${b.soft ? ' class="soft"' : ''} style="--x:${b.x}%;--s:${b.s}px;--t:${b.t}s;--d:${b.d}s;--w:${b.w}px"></i>`)}</span>
+    </div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="hero-tag hero-in" style="--d:0"><span class="hero-dot" aria-hidden="true"></span>${hero.tag}</p>
+        <h1 id="hero-title" class="hero-in" style="--d:1">${hero.title[0]} <span class="hero-accent">${hero.title[1]}</span></h1>
+        <p class="hero-sub hero-in" style="--d:2">${hero.subtitle}</p>
+        <div class="hero-ctas hero-in" style="--d:3">
+          <a class="btn btn-solid hero-cta" href="${hero.cta.href}"><span>${hero.cta.label}</span>${icon.arrow}</a>
+          <button class="btn hero-cta-alt" type="button" aria-haspopup="dialog" aria-controls="register-popup" data-open>${hero.register}</button>
+        </div>
+        <div class="hero-models hero-in" style="--d:4">
+          <ul class="hero-logos" role="list">${each(hero.models, (m) => `<li><img src="./logos/${m.logo}.svg" width="20" height="20" alt="${m.name}" loading="lazy" /></li>`)}</ul>
+          <span>${hero.modelsNote}</span>
+        </div>
+      </div>
 
-    <div class="hero-copy" data-fade>
-      <h1>${hero.title}</h1>
-      <p class="hero-sub">${hero.subtitle}</p>
+      <div class="hero-visual">
+        <div class="hero-float">
+          <div class="hero-frame">
+            <img src="${hero.image.src}" width="${hero.image.width}" height="${hero.image.height}" alt="${hero.image.alt}" fetchpriority="high" decoding="async" />
+          </div>
+        </div>
+        ${each(hero.chips, (c, i) => `<p class="hero-chip chip-${i + 1}" aria-hidden="true"><span>${glyphs[c.icon]}</span>${c.text}</p>`)}
+        <span class="hero-spark s1">${sparkle}</span><span class="hero-spark s2">${sparkle}</span><span class="hero-spark s3">${sparkle}</span>
+        <i class="hero-node n1" aria-hidden="true"></i><i class="hero-node n2" aria-hidden="true"></i><i class="hero-node n3" aria-hidden="true"></i>
+      </div>
     </div>
 
     ${popup.button()}
     ${popup.wrap(register.view())}
-
-    <div class="hero-dark" data-dark aria-hidden="true"></div>
   </div>
   <figure class="hero-picture" data-picture>${laptop.view()}</figure>
 </section>`;
 
-const wait = (ms) => new Promise((done) => setTimeout(done, still ? 0 : ms));
-
-// What the robot acts out for each sample enquiry: word, pose, how long.
-const start = ['READING', 'read', 2300];
-const reply = [start, ['DRAFTING', 'draft', 2600], ['APPROVE?', 'wait', 2400], ['LOGGED', 'done', 2600]];
-const acts = { clear: reply, missing: reply, optout: [start, ['STOPPED', 'calm', 2600]] };
-
 export function mount(root, robots) {
   const q = (s) => root.querySelector(`[data-${s}]`);
-  const dark = q('dark'), stageEl = q('stage');
-  const say = bigWord(q('word'), { width: 0.9, height: 0.27 });
-  // Wide screens pin the hero and the robot stands between the two columns.
-  // Elsewhere the hero scrolls normally and the stage is its own block.
-  const pin = q('pin'), wide = matchMedia('(min-width: 1100px)');
-  const shot = (w, h) => (wide.matches
-    ? { x: 0.5, y: 0.6, h: Math.min(0.64, (w * 0.4) / h) }
-    : { x: 0.5, y: 0.54, h: Math.min(0.86, w / h) });
-  const actor = robots.addHost(stageEl, { pose: 'idle', shot });
   register.mount(q('register'));
   popup.mount(root);
+
+  // The laptop photo makes its entrance as it scrolls into view.
   const photo = laptop.mount(q('picture'));
-  // Where the hero is not pinned, the photo makes its entrance as it scrolls into view.
-  new IntersectionObserver(([e]) => { if (e.isIntersecting && !wide.matches) photo.enter(); }, { threshold: 0.35 }).observe(q('picture'));
-  say('HELLO');
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) photo.enter(); }, { threshold: 0.35 }).observe(q('picture'));
 
-  let run = 0;
-  async function play(act) {
-    const id = ++run;
-    for (const [word, pose, ms] of still ? act.slice(-1) : act) {
-      say(word); actor.pose(pose);
-      await wait(ms);
-      if (id !== run) return;
-    }
-    if (!still) { say('HELLO'); actor.pose('idle'); }
-  }
-  // Once the page scrolls the act ends: the robot goes to the Register Now
-  // button and points at it.
-  const poses = { home: 'idle', travel: 'glide', land: 'point' };
-  const refresh = travel.mount({
-    root, stage: stageEl, button: q('open'), shot, actor,
-    onPhase(phase) { run++; say('HELLO'); actor.pose(poses[phase]); },
-  });
+  // The robot stands on the floating Register Now button and taps it.
+  dock.mount({ button: root.querySelector('.register-open'), robots });
+
+  // A light parallax: the picture drifts up a little slower than the page as the hero scrolls away.
+  const visual = root.querySelector('.hero-visual'), main = root.querySelector('.hero-main');
+  if (!still) onProgress(main, (r) => Math.max(0, -r.top), (y) => { visual.style.translate = `0 ${(y * 0.12).toFixed(1)}px`; });
   robots.onTap = () => popup.tapped(root);
-  robots.ready.then(() => refresh?.()); // 3D or flat robot: they stand differently
-  // "Try it on the robot" buttons further down the page
-  document.addEventListener('agent:try', (e) => {
-    root.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
-    setTimeout(() => play(acts[e.detail]), still ? 0 : 900);
-  });
-  root.addEventListener('click', (e) => {
-    const s = actor.shot; if (!s || e.target.closest('.register, button, a')) return;
-    const b = stageEl.getBoundingClientRect();
-    if (Math.hypot(e.clientX - b.left - b.width * s.x, e.clientY - b.top - b.height * s.y) < (b.height * s.h) / 2) actor.poke();
-  });
-
-  // Opening: one run plays by itself.
-  robots.ready.then(() => wait(2300)).then(() => { if (!run && !still && scrollY < innerHeight * 0.5) play(acts.clear); });
-
-  const fades = root.querySelectorAll('[data-fade]'), word = q('word');
-  // On short screens the hero scrolls to its end first, then pins.
-  const pinned = (r, vh) => {
-    if (!wide.matches) return 0;
-    const lead = Math.max(0, pin.offsetHeight - vh);
-    return clamp((-r.top - lead) / (vh * 1.3)); // the rest of the pin holds the photo still
-  };
-  onProgress(root, pinned, (p) => {
-    if (still) return;
-    const out = ramp(p, 0.04, 0.34);
-    fades.forEach((el) => { el.style.opacity = 1 - out; el.style.translate = `0 ${out * -50}px`; el.style.visibility = out === 1 ? 'hidden' : ''; });
-    word.style.scale = 1 + ramp(p, 0, 0.6) * 0.5; word.style.opacity = 1 - ramp(p, 0.25, 0.55);
-    dark.style.opacity = ramp(p, 0.2, 0.42);
-    if (wide.matches) { if (p >= 0.42) photo.enter(); else if (p < 0.36) photo.leave(); }
-  });
 }

@@ -11,7 +11,7 @@ const field = ({ name, label, ...attrs }) => `
   </div>`;
 
 export const view = () => `
-<div class="register" id="register" data-fade data-register>
+<div class="register" id="register" data-register>
   <form method="post" data-register-form aria-labelledby="register-title">
     <h2 id="register-title">${register.title}</h2>
     <fieldset class="plans" data-lock>

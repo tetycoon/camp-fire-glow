@@ -185,7 +185,7 @@
 .learn-card:hover { border-color: var(--accent); box-shadow: 0 18px 32px -18px #1976d24d; }
 .learn-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; background: var(--sky); color: var(--blue); }
 .learn-icon .icon { width: 22px; height: 22px; stroke-width: 1.7; }
-.learn-card h3 { margin-top: 22px; color: var(--ink); font-size: 1.2rem; }
+.learn-card h3 { margin-top: 22px; color: var(--ink); font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; }
 .learn-card p { margin-top: 10px; font-size: 15px; line-height: 1.55; }
 .js .learn-card[data-reveal] { transition: border-color 0.3s, box-shadow 0.3s, opacity 0.7s var(--ease) calc(var(--i) * 0.07s), translate 0.9s var(--ease) calc(var(--i) * 0.07s); }
 @media (min-width: 640px) { .learn-grid { grid-template-columns: repeat(2, 1fr); } }
