@@ -9,7 +9,10 @@
      While a link is empty, "Proceed to Payment" shows a notice instead
      of leaving the page.
   ------------------------------------------------------------------ */
-  var CONFIG = { payUrl: "", payUrlToolkit: "" };
+  var CONFIG = {
+    endpoint: "https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec",
+    whatsappCommunityUrl: "https://chat.whatsapp.com/C2D275o4Bkm0oyaccyR73J"
+  };
 
   var doc = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -47,10 +50,63 @@
     rgKit.addEventListener('change', function () { rgAmt.textContent = rgKit.checked ? '₹499' : '₹99'; });
     rgForm.elements.phone.addEventListener('input', function () { this.value = this.value.replace(/[^0-9]/g, '').slice(0, 15); });
     rgForm.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid')) e.target.removeAttribute('aria-invalid'); });
+    var rgPayBtn = document.getElementById('rg-pay');
+    var rgDone = document.getElementById('rg-done');
+    var rgDoneH = document.getElementById('rg-done-h');
+    var rgDoneP = document.getElementById('rg-done-p');
+    var rgJoinWa = document.getElementById('rg-join-wa');
+    var rgBusy = false;
+    var rzpPromise = null;
+
+    function loadRazorpay() {
+      if (window.Razorpay) return Promise.resolve();
+      if (!rzpPromise) {
+        rzpPromise = new Promise(function (resolve, reject) {
+          var s = document.createElement('script');
+          s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          s.onload = resolve;
+          s.onerror = function () {
+            rzpPromise = null;
+            reject(new Error('Could not load Razorpay checkout. Please check your connection.'));
+          };
+          document.head.appendChild(s);
+        });
+      }
+      return rzpPromise;
+    }
+
+    function postJson(payload, timeoutMs) {
+      var ctl = new AbortController();
+      var timer = setTimeout(function () { ctl.abort(); }, timeoutMs || 25000);
+      return fetch(CONFIG.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        signal: ctl.signal
+      }).then(function (res) {
+        return res.json().then(function (out) {
+          if (!res.ok || !out || out.success !== true) {
+            throw new Error((out && (out.error || out.message)) || 'Registration request failed.');
+          }
+          return out;
+        });
+      }).finally(function () { clearTimeout(timer); });
+    }
+
+    function setRgBusy(on, label) {
+      rgBusy = on;
+      if (rgPayBtn) {
+        rgPayBtn.disabled = on;
+        rgPayBtn.textContent = on ? label : ('Proceed to Payment — ' + (rgKit.checked ? '₹499' : '₹99') + ' (Incl. 18% GST)');
+      }
+    }
+
     rgForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (rgBusy) return;
+      rgErr.hidden = true;
       var f = rgForm.elements, bad = null, msg = '';
-      var name = f.name.value.trim(), email = f.email.value.trim(), phone = f.phone.value.trim();
+      var name = f.name.value.trim(), email = f.email.value.trim().toLowerCase(), phone = f.phone.value.trim();
       [f.name, f.email, f.phone].forEach(function (i) { i.removeAttribute('aria-invalid'); });
       if (name.length < 2) { bad = f.name; msg = 'Please enter your full name.'; }
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { bad = f.email; msg = 'Please enter a valid email address.'; }
@@ -60,12 +116,107 @@
         if (bad !== f.agree) bad.setAttribute('aria-invalid', 'true');
         rgErr.textContent = msg; rgErr.hidden = false; bad.focus(); return;
       }
-      var url = rgKit.checked ? CONFIG.payUrlToolkit : CONFIG.payUrl;
-      if (!url) {
-        rgErr.textContent = 'Payment is not connected yet. Please check back soon.';
-        rgErr.hidden = false; return;
-      }
-      window.location.href = url;
+
+      var fullPhone = f.cc.value + phone;
+      var amount = rgKit.checked ? 499 : 99;
+      var utm = {};
+      new URLSearchParams(location.search).forEach(function (v, k) {
+        if (/^(utm_source|utm_medium|utm_campaign|gclid|fbclid)$/.test(k)) utm[k] = v;
+      });
+      var payload = Object.assign({
+        name: name,
+        email: email,
+        phone: fullPhone,
+        countryCode: f.cc.value,
+        amount: amount,
+        hasPdfMaterial: rgKit.checked ? 'YES' : 'NO',
+        toolkit: rgKit.checked,
+        whatsappConsent: f.agree.checked,
+        trackId: 'ai_vision_board',
+        course: 'AI Vision Board 2027',
+        userType: 'AI Vision Board 2027',
+        batch: 'AI Vision Board 2027 (Live Online)',
+        pageUrl: location.origin + location.pathname
+      }, utm);
+
+      setRgBusy(true, 'Opening payment…');
+      Promise.all([
+        postJson(Object.assign({ action: 'register' }, payload)),
+        loadRazorpay()
+      ]).then(function (results) {
+        var orderRes = results[0];
+        if (!orderRes.orderId || !orderRes.keyId) {
+          throw new Error('Could not initialize payment order.');
+        }
+        return new Promise(function (resolve, reject) {
+          var settled = false;
+          var rzp = new window.Razorpay({
+            key: orderRes.keyId,
+            amount: amount * 100,
+            currency: 'INR',
+            name: 'Tech Tycoon Academy',
+            description: rgKit.checked ? 'AI Vision Board 2027 Masterclass + Resource Toolkit' : 'AI Vision Board 2027 Live Masterclass',
+            order_id: orderRes.orderId,
+            prefill: { name: name, email: email, contact: fullPhone },
+            theme: { color: '#2563EB' },
+            modal: {
+              backdropclose: false,
+              ondismiss: function () {
+                if (!settled) { settled = true; reject(new Error('cancelled')); }
+              }
+            },
+            handler: function (resp) {
+              if (!settled) { settled = true; resolve({ orderRes: orderRes, paid: resp }); }
+            }
+          });
+          rzp.on('payment.failed', function (resp) {
+            if (!settled) {
+              settled = true;
+              var desc = resp && resp.error && resp.error.description;
+              reject(new Error(desc || 'Payment failed. Please try again.'));
+            }
+          });
+          rzp.open();
+        });
+      }).then(function (res) {
+        setRgBusy(true, 'Confirming registration…');
+        var orderId = res.paid.razorpay_order_id || res.orderRes.orderId;
+        return postJson(Object.assign({}, payload, {
+          action: 'payment_success',
+          paymentSuccess: true,
+          orderId: orderId,
+          paymentId: res.paid.razorpay_payment_id,
+          signature: res.paid.razorpay_signature || '',
+          razorpay_order_id: orderId,
+          razorpay_payment_id: res.paid.razorpay_payment_id,
+          razorpay_signature: res.paid.razorpay_signature || ''
+        })).then(function () {
+          return { state: 'paid', orderId: orderId };
+        }).catch(function () {
+          return { state: 'unconfirmed', orderId: orderId, paymentId: res.paid.razorpay_payment_id };
+        });
+      }).then(function (doneInfo) {
+        rgForm.hidden = true;
+        rgDone.hidden = false;
+        if (doneInfo.state === 'unconfirmed') {
+          rgDoneH.textContent = 'Payment Received';
+          rgDoneP.textContent = 'We are confirming your registration, please do not pay again. Payment ID: ' + doneInfo.paymentId;
+        } else {
+          rgDoneH.innerHTML = 'You’re <span>Registered!</span>';
+          rgDoneP.textContent = 'Join our exclusive AI Vision Board 2027 WhatsApp Community below for the live session link & updates.';
+        }
+        rgJoinWa.href = CONFIG.endpoint + '?action=whatsapp&track=ai_vision_board&orderId=' + encodeURIComponent(doneInfo.orderId);
+        rgDoneH.focus();
+      }).catch(function (err) {
+        if (err && err.message === 'cancelled') {
+          rgErr.textContent = 'Payment was cancelled. Your details are still here — click Proceed to Payment whenever you are ready.';
+        } else {
+          rgErr.textContent = (err && err.message) || 'Could not start payment. Please try again.';
+        }
+        rgErr.hidden = false;
+      }).finally(function () {
+        setRgBusy(false);
+      });
     });
   }
 
