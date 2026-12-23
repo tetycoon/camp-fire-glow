@@ -336,10 +336,10 @@
 
             <!-- RECOMMENDED WHATSAPP STEP (Get Session Date) -->
             <div class="whatsapp-recommend-box">
-                <span class="badge" id="ty-session-badge"><i class="fa-regular fa-calendar"></i> January 2nd & 3rd, 2027 (5:30 PM – 8:30 PM IST)</span>
+                <span class="badge" id="ty-session-badge"><i class="fa-regular fa-calendar"></i> January 2nd & 3rd, 2027 (Tentative • 5:30 PM – 8:30 PM IST)</span>
                 <h2>Join WhatsApp for Your Live Zoom Link</h2>
                 <p id="ty-session-desc">
-                    Your 2-Day Live Online MasterClass is scheduled for <strong>January 2nd & 3rd, 2027 (Saturday & Sunday)</strong>. Please join our official WhatsApp group to receive your <strong>Live Zoom link and MCP code starter kit</strong>!
+                    Your 2-Day Live Online MasterClass is tentatively scheduled for <strong>January 2nd & 3rd, 2027 (Saturday & Sunday — Tentative)</strong>. Please join our official WhatsApp group to receive the <strong>final confirmed session date, Live Zoom link, and MCP code starter kit</strong>!
                 </p>
 
                 <a href="https://chat.whatsapp.com/HbPA8hjbhDHKd02NbVVMiZ" id="btn-join-wa" target="_blank" class="btn-whatsapp-primary">
@@ -525,9 +525,9 @@
 
             if (!isOfflineMode) {
                 const badgeEl = document.getElementById('ty-session-badge');
-                if (badgeEl) badgeEl.innerHTML = '<i class="fa-regular fa-calendar"></i> ' + activeBatch.dateRange + ' (5:30 PM – 8:30 PM IST)';
+                if (badgeEl) badgeEl.innerHTML = '<i class="fa-regular fa-calendar"></i> ' + activeBatch.dateRange + ' (Tentative • 5:30 PM – 8:30 PM IST)';
                 const descEl = document.getElementById('ty-session-desc');
-                if (descEl) descEl.innerHTML = 'Your 2-Day Live Online MasterClass is scheduled for <strong>' + activeBatch.dateRange + ' (Saturday & Sunday)</strong>. Please join our official WhatsApp group to receive your <strong>Live Zoom link and MCP code starter kit</strong>!';
+                if (descEl) descEl.innerHTML = 'Your 2-Day Live Online MasterClass is tentatively scheduled for <strong>' + activeBatch.dateRange + ' (Saturday & Sunday — Tentative)</strong>. Please join our official WhatsApp group to receive the <strong>final confirmed session date, Live Zoom link, and MCP code starter kit</strong>!';
                 const joinBtn = document.getElementById('btn-join-wa');
                 if (joinBtn) joinBtn.href = WA_COMMUNITY;
                 const joinLabel = document.getElementById('btn-join-wa-label');

@@ -94,8 +94,9 @@ export function getActiveClaudeOnlineBatch(nowDate?: Date): ClaudeOnlineWeekendI
   const isSameMonth = satMIdx === sunMIdx;
   const formattedRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}`;
   const shortRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}` : `${satShort} ${satOrd} & ${sunShort} ${sunOrd}`;
-  const dateRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}, ${satY}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}, ${satY}`;
-  const fullDisplay = `${dateRange} (Saturday & Sunday)`;
+  const rawDateRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}, ${satY}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}, ${satY}`;
+  const dateRange = `${rawDateRange} (Tentative)`;
+  const fullDisplay = `${rawDateRange} (Saturday & Sunday — Tentative)`;
 
   const matched =
     CLAUDE_ONLINE_BATCH_SCHEDULE.find((b) => b.satIso === satIso) ||
@@ -104,10 +105,10 @@ export function getActiveClaudeOnlineBatch(nowDate?: Date): ClaudeOnlineWeekendI
   return {
     targetTimestamp: nextSatIst.getTime() - IST_OFFSET_MS,
     satIso,
-    satDateText: `Day 1: Saturday, ${satM} ${satOrd}`,
-    sunDateText: `Day 2: Sunday, ${sunM} ${sunOrd}`,
+    satDateText: `Day 1: Saturday, ${satM} ${satOrd} (Tentative)`,
+    sunDateText: `Day 2: Sunday, ${sunM} ${sunOrd} (Tentative)`,
     rangeText: formattedRange,
-    shortRangeText: shortRange,
+    shortRangeText: `${shortRange} (Tentative)`,
     dateRange,
     year: satY,
     fullDisplay,

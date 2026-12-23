@@ -380,7 +380,7 @@ function getUpcomingMasterclassWeekend(nowDate) {
   const isSameMonth = satMIdx === sunMIdx;
   const shortRange = isSameMonth ? (satM + " " + satOrd + " & " + sunOrd) : (satMShort + " " + satOrd + " & " + sunMShort + " " + sunOrd);
   const dateRange = isSameMonth ? (satM + " " + satOrd + " & " + sunOrd + ", " + satY) : (satM + " " + satOrd + " & " + sunM + " " + sunOrd + ", " + satY);
-  const fullDisplay = dateRange + " (Saturday & Sunday)";
+  const fullDisplay = dateRange + " (Saturday & Sunday - Tentative)";
 
   return {
     targetTimestamp: nextSatIst.getTime() - IST_OFFSET_MS,
@@ -620,9 +620,9 @@ function handleWhatsAppIncoming(body) {
   } else {
     let welcomeMsg = "Welcome! \uD83C\uDF89 Your registration is confirmed for the Claude MasterClass (Online Live Session).\n\n";
     welcomeMsg += "\uD83C\uDF10 Platform: " + dates.venueText + "\n";
-    welcomeMsg += "\uD83D\uDCC5 Date: " + dates.dateText + "\n";
+    welcomeMsg += "\uD83D\uDCC5 Date (Tentative): " + dates.dateText + "\n";
     welcomeMsg += "\uD83D\uDD52 Time: " + dates.timeText + "\n\n";
-    welcomeMsg += "Please join our exclusive Online WhatsApp Community below to receive session links:\n" + WHATSAPP_CONFIG.WA_GROUP_LINK_CLAUDE_ONLINE + "\n\n";
+    welcomeMsg += "Please join our exclusive Online WhatsApp Community below to receive the final confirmed session date & live links:\n" + WHATSAPP_CONFIG.WA_GROUP_LINK_CLAUDE_ONLINE + "\n\n";
     welcomeMsg += "If you have any doubts, feel free to call or WhatsApp us at +91 63792 09689.";
     
     sendWhatsAppText(phone, welcomeMsg);
@@ -1225,6 +1225,7 @@ function sendMasterclassEmail(email, name, amount, mode, paymentId, orderId, pho
       ${perksText}
       <p>📍 <strong>${venueVal}</strong></p>
       <p>📅 <strong>${dateVal}</strong> | 🕒 <strong>${timeVal}</strong></p>
+      <p style="color:#f59e0b;font-size:12px;margin:6px 0 0;">Note: The session date above is tentative. The final confirmed date &amp; live Zoom link will be shared inside the WhatsApp Community.</p>
       <a href="${waGroupLink}" style="display:inline-block;background:#da7756;color:#fff;padding:14px 28px;border-radius:50px;text-decoration:none;font-weight:bold;margin-top:16px;">📱 Join In-Person WhatsApp Community</a>
       <p style="color:#94a3b8;font-size:11px;margin-top:24px;">© 2026 ${FUNNELSDONE_CONFIG.COMPANY_NAME} (GSTIN: ${FUNNELSDONE_CONFIG.COMPANY_GSTIN})<br/>No. 31, Ramalinga Nagar, Madipakkam, Chennai, Tamil Nadu - 600091</p>
     </div></body></html>`;
@@ -1293,6 +1294,7 @@ function sendMasterclassEmail(email, name, amount, mode, paymentId, orderId, pho
       ${recText}
       <p>📍 <strong>${venueVal}</strong></p>
       <p>📅 <strong>${dateVal}</strong> | 🕒 <strong>${timeVal}</strong></p>
+      <p style="color:#f59e0b;font-size:12px;margin:6px 0 0;">Note: The session date above is tentative. The final confirmed date &amp; live Zoom link will be shared inside the WhatsApp Community.</p>
       <a href="${waGroupLink}" style="display:inline-block;background:#da7756;color:#fff;padding:14px 28px;border-radius:50px;text-decoration:none;font-weight:bold;margin-top:16px;">📱 Join Online WhatsApp Community</a>
       <p style="color:#94a3b8;font-size:11px;margin-top:24px;">© 2026 ${FUNNELSDONE_CONFIG.COMPANY_NAME} (GSTIN: ${FUNNELSDONE_CONFIG.COMPANY_GSTIN})<br/>No. 31, Ramalinga Nagar, Madipakkam, Chennai, Tamil Nadu - 600091</p>
     </div></body></html>`;
@@ -2187,12 +2189,12 @@ function triggerWhatsAppCampaign(contactName, contactEmail, contactPhone, mode, 
     welcomeMsg += "📍 Venue: Vestin Park Hotel, Egmore, Chennai\n";
     welcomeMsg += "🕒 Time: 9:00 AM – 5:30 PM IST (Hotel Buffet Lunch & High Tea Included)\n\n";
   } else {
-    welcomeMsg += "📅 Dates: " + getUpcomingMasterclassDates(false).dateText + "\n";
+    welcomeMsg += "📅 Dates (Tentative): " + getUpcomingMasterclassDates(false).dateText + "\n";
     welcomeMsg += "🕒 Time: 5:30 PM – 8:30 PM IST (Zoom Live Virtual)\n\n";
   }
   welcomeMsg += "📚 Key Focus: Claude 3.5 Sonnet Prompting, Custom Model Context Protocols (MCP), AI Coding & Full-Stack Automation.\n\n";
   welcomeMsg += "📄 Note: Your official GST Tax Invoice has been sent to your registered email address.\n\n";
-  welcomeMsg += "👉 Please join our exclusive WhatsApp Community for live session links & code materials:\n" + groupLink + "\n\n";
+  welcomeMsg += "👉 Please join our exclusive WhatsApp Community for the final confirmed session date, live session links & code materials:\n" + groupLink + "\n\n";
   welcomeMsg += "If you have any doubts, feel free to call or WhatsApp us at +91 70103 40494.";
 
   try {

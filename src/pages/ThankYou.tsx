@@ -277,14 +277,14 @@ const ThankYou = () => {
                         Schedule:{" "}
                         <strong>
                             {isClaude
-                                ? "Every Saturday & Sunday (5:30 PM - 8:30 PM IST)"
+                                ? `${claudeActiveBatch.fullDisplay} (5:30 PM - 8:30 PM IST)`
                                 : (isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
                                 ? "Upcoming Batch — Date Announced in WhatsApp Community"
                                 : "Every Friday Evening (5:30 PM - 8:30 PM IST)"}
                         </strong><br />
                         <span className="text-emerald-800 font-semibold block mt-1">
                             {isClaude
-                                ? "👉 Join our official WhatsApp group below to receive your confirmed session date & Live Zoom link!"
+                                ? "👉 Date is tentative — join our official WhatsApp group below to receive the final confirmed session date & Live Zoom link!"
                                 : (isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
                                 ? "Please join the WhatsApp community — we will update the session date and timing in that group."
                                 : "Meeting link and session updates will be shared inside the community group."}
