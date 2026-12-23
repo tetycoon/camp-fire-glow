@@ -250,18 +250,58 @@ const ThankYou = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col items-center justify-center p-4 selection:bg-sky-500 selection:text-white">
-            <div className="bg-white border border-sky-200 rounded-3xl p-8 sm:p-10 max-w-lg w-full text-center shadow-2xl space-y-6 relative overflow-hidden">
+        <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col items-center justify-center p-3 sm:p-4 selection:bg-sky-500 selection:text-white">
+            <div className="bg-white border border-sky-200 rounded-3xl p-5 sm:p-8 max-w-lg w-full text-center shadow-2xl space-y-4 sm:space-y-5 relative overflow-hidden">
                 {/* Light Blue & Emerald Glow Effects */}
                 <div className="absolute -top-24 -left-24 w-48 h-48 bg-emerald-200/40 rounded-full blur-3xl pointer-events-none" />
                 <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-sky-200/50 rounded-full blur-3xl pointer-events-none" />
 
-                <CheckCircle className="w-16 h-16 sm:w-20 sm:h-20 text-emerald-500 mx-auto animate-bounce" />
-
-                <div className="space-y-2">
-                    <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900">Payment Successful! 🎉</h1>
-                    <p className="text-sm sm:text-base text-slate-600">
+                <div className="space-y-1.5">
+                    <CheckCircle className="w-12 h-12 sm:w-14 sm:h-14 text-emerald-500 mx-auto" />
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Payment Successful! 🎉</h1>
+                    <p className="text-xs sm:text-sm text-slate-600">
                         Thank you for registering for <strong className="text-sky-700">{course}</strong>.
+                    </p>
+                </div>
+
+                {/* Primary Highlighted WhatsApp Community Card (Above the Fold) */}
+                <div className="bg-gradient-to-b from-emerald-50 to-emerald-100/70 border-2 border-emerald-500 rounded-2xl p-4 sm:p-5 text-center space-y-3 shadow-lg shadow-emerald-500/15">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold uppercase tracking-wider">
+                        Important Next Step
+                    </span>
+                    <div className="flex items-center justify-center gap-2 text-emerald-950 font-extrabold text-base sm:text-lg">
+                        <MessageSquare className="w-5 h-5 text-emerald-600 shrink-0" />
+                        <span>Join Official WhatsApp Community</span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        Schedule:{" "}
+                        <strong>
+                            {isClaude
+                                ? "Every Saturday & Sunday (5:30 PM - 8:30 PM IST)"
+                                : (isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
+                                ? "Upcoming Batch — Date Announced in WhatsApp Community"
+                                : "Every Friday Evening (5:30 PM - 8:30 PM IST)"}
+                        </strong><br />
+                        <span className="text-emerald-800 font-semibold block mt-1">
+                            {isClaude
+                                ? "👉 Join our official WhatsApp group below to receive your confirmed session date & Live Zoom link!"
+                                : (isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
+                                ? "Please join the WhatsApp community — we will update the session date and timing in that group."
+                                : "Meeting link and session updates will be shared inside the community group."}
+                        </span>
+                    </p>
+                    <a
+                        href={WA_COMMUNITY_LINK}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-6 rounded-xl shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
+                    >
+                        <MessageSquare className="w-5 h-5" />
+                        <span>{isClaude ? "Join WhatsApp to Get Session Date →" : "Join WhatsApp Community Now →"}</span>
+                    </a>
+                    <p className="text-xs text-slate-600 font-medium flex items-center justify-center gap-1.5">
+                        <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                        <span>Redirecting in <strong className="text-emerald-700">{countdown}</strong> seconds...</span>
                     </p>
                 </div>
 
@@ -309,44 +349,6 @@ const ThankYou = () => {
                             <span className="font-mono text-sky-700 text-xs">{paymentId}</span>
                         </div>
                     )}
-                </div>
-
-                {/* Clean & Simple WhatsApp Community Card */}
-                <div className="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-5 text-center space-y-3">
-                    <div className="flex items-center justify-center gap-2 text-emerald-950 font-bold text-base">
-                        <MessageSquare className="w-5 h-5 text-emerald-600 shrink-0" />
-                        <span>Join Official WhatsApp Community</span>
-                    </div>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        Schedule:{" "}
-                        <strong>
-                            {isClaude
-                                ? "Every Saturday & Sunday (5:30 PM - 8:30 PM IST)"
-                                : (isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
-                                ? "Upcoming Batch — Date Announced in WhatsApp Community"
-                                : "Every Friday Evening (5:30 PM - 8:30 PM IST)"}
-                        </strong><br />
-                        <span className="text-emerald-700 font-semibold block mt-1">
-                            {isClaude
-                                ? "👉 Join our official WhatsApp group below to receive your confirmed session date & Live Zoom link!"
-                                : (isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
-                                ? "Please join the WhatsApp community — we will update the session date and timing in that group."
-                                : "Meeting link and session updates will be shared inside the community group."}
-                        </span>
-                    </p>
-                    <a
-                        href={WA_COMMUNITY_LINK}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl shadow-md shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
-                    >
-                        <MessageSquare className="w-5 h-5" />
-                        <span>{isClaude ? "Join WhatsApp to Get Session Date" : "Join WhatsApp Community"}</span>
-                    </a>
-                    <p className="text-xs text-slate-500 font-medium flex items-center justify-center gap-1.5 pt-1">
-                        <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                        <span>Redirecting in <strong className="text-emerald-700">{countdown}</strong> seconds...</span>
-                    </p>
                 </div>
 
                 <p className="text-xs text-slate-500 text-center">
