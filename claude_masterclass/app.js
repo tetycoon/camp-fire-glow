@@ -342,8 +342,9 @@ function getUpcomingMasterclassWeekend() {
 
     const isSameMonth = satMIdx === sunMIdx;
     const shortRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}` : `${satMShort} ${satOrd} & ${sunMShort} ${sunOrd}`;
-    const dateRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}, ${satY}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}, ${satY}`;
-    const fullDisplay = `${dateRange} (Saturday & Sunday)`;
+    const rawDateRange = isSameMonth ? `${satM} ${satOrd} & ${sunOrd}, ${satY}` : `${satM} ${satOrd} & ${sunM} ${sunOrd}, ${satY}`;
+    const dateRange = `${rawDateRange} (Tentative)`;
+    const fullDisplay = `${rawDateRange} (Saturday & Sunday — Tentative)`;
 
     const matchedBatch = CLAUDE_ONLINE_BATCH_SCHEDULE.find(b => b.satIso === satIso)
         || CLAUDE_ONLINE_BATCH_SCHEDULE[CLAUDE_ONLINE_BATCH_SCHEDULE.length - 1];
@@ -351,8 +352,8 @@ function getUpcomingMasterclassWeekend() {
     return {
         targetTimestamp: nextSatIst.getTime() - IST_OFFSET_MS,
         satIso: satIso,
-        satDateText: `Day 1: Saturday, ${satM} ${satOrd}`,
-        sunDateText: `Day 2: Sunday, ${sunM} ${sunOrd}`,
+        satDateText: `Day 1: Saturday, ${satM} ${satOrd} (Tentative)`,
+        sunDateText: `Day 2: Sunday, ${sunM} ${sunOrd} (Tentative)`,
         shortRange: shortRange,
         dateRange: dateRange,
         fullDisplay: fullDisplay,
@@ -704,7 +705,7 @@ function switchMasterclassMode(mode) {
         if (document.getElementById('pricing-title-el')) document.getElementById('pricing-title-el').innerText = 'Select your pass for the live batch';
         if (document.getElementById('pricing-desc-el')) document.getElementById('pricing-desc-el').innerText = 'Choose between the standard live interactive pass or the pass with recorded video access.';
 
-        if (document.getElementById('float-date-title')) document.getElementById('float-date-title').innerText = weekend.shortRange;
+        if (document.getElementById('float-date-title')) document.getElementById('float-date-title').innerText = `${weekend.shortRange} (Tentative)`;
         if (document.getElementById('float-date-sub')) document.getElementById('float-date-sub').innerText = 'Sat & Sun • 5:30 PM IST';
         if (document.getElementById('float-time-title')) document.getElementById('float-time-title').innerText = '5:30 PM – 8:30 PM';
         if (document.getElementById('float-time-sub')) document.getElementById('float-time-sub').innerText = 'IST';
@@ -713,12 +714,12 @@ function switchMasterclassMode(mode) {
 
         // Portal & Curriculum & Pricing & Footer dynamic updates
         if (document.getElementById('portal-online-date')) document.getElementById('portal-online-date').innerText = weekend.dateRange;
-        if (document.getElementById('curriculum-desc-el')) document.getElementById('curriculum-desc-el').innerText = `6 total hours of hands-on, live interactive training on ${weekend.shortRange} (Saturday & Sunday).`;
+        if (document.getElementById('curriculum-desc-el')) document.getElementById('curriculum-desc-el').innerText = `6 total hours of hands-on, live interactive training tentatively scheduled for ${weekend.shortRange} (Saturday & Sunday — Tentative).`;
         if (document.getElementById('curriculum-day1-title')) document.getElementById('curriculum-day1-title').innerText = `${weekend.satDateText} • 5:30 PM – 8:30 PM IST`;
         if (document.getElementById('curriculum-day2-title')) document.getElementById('curriculum-day2-title').innerText = `${weekend.sunDateText} • 5:30 PM – 8:30 PM IST`;
-        if (document.getElementById('pricing-online-date')) document.getElementById('pricing-online-date').innerText = `2-Day Live Online Session (${weekend.shortRange})`;
+        if (document.getElementById('pricing-online-date')) document.getElementById('pricing-online-date').innerText = `2-Day Live Online Session (${weekend.shortRange} — Tentative)`;
         if (document.getElementById('footer-date-text')) document.getElementById('footer-date-text').innerText = `Conducted by TECH TYCOON Digital Solution LLP • ${weekend.dateRange}`;
-        if (document.getElementById('terms-schedule-text')) document.getElementById('terms-schedule-text').innerText = `The Claude MasterClass is a 2-Day Live Virtual Session taking place on ${weekend.dateRange} (5:30 PM – 8:30 PM IST). Access details and session meeting links are provided via the official WhatsApp group upon registration.`;
+        if (document.getElementById('terms-schedule-text')) document.getElementById('terms-schedule-text').innerText = `The Claude MasterClass is a 2-Day Live Virtual Session tentatively scheduled for ${weekend.dateRange} (5:30 PM – 8:30 PM IST). Final confirmed dates and session meeting links are provided via the official WhatsApp group upon registration.`;
 
         selectedPlan = 999;
     }
@@ -832,7 +833,7 @@ function selectPass(plan) {
             modalPill.innerHTML = '<i class="fa-regular fa-calendar"></i> Next Batch: Coming Soon (Dates to be announced)';
         } else {
             const weekend = getUpcomingMasterclassWeekend();
-            modalPill.innerHTML = `<i class="fa-regular fa-calendar"></i> ${weekend.shortRange} • 5:30 PM IST`;
+            modalPill.innerHTML = `<i class="fa-regular fa-calendar"></i> ${weekend.shortRange} (Tentative) • 5:30 PM IST`;
         }
     }
 }
