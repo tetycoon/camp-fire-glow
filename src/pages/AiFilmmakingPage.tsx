@@ -40,7 +40,7 @@ import aiVideoSample from '../assets/ai_video_sample.jpg';
 import aiProductCommercial from '../assets/ai_product_commercial.jpg';
 import aiPixarCharacter from '../assets/ai_pixar_character.jpg';
 import aiBrandIdent from '../assets/ai_brand_ident.jpg';
-import heroAiFilmmakingStudio from '../assets/hero_ai_filmmaking_studio.jpg';
+import CinematicHero from '../components/ai_filmmaking/CinematicHero';
 import event1 from '../assets/event-1.jpg';
 import event2 from '../assets/event-2.jpg';
 import event3 from '../assets/event-3.jpg';
@@ -561,7 +561,7 @@ const AiFilmmakingPage: React.FC = () => {
     if (!document.querySelector('script[src*="/ai_filmmaking/fx/cinematic.js"]')) {
       const script = document.createElement('script');
       script.defer = true;
-      script.src = '/ai_filmmaking/fx/cinematic.js?v=3';
+      script.src = '/ai_filmmaking/fx/cinematic.js?v=4';
       document.head.appendChild(script);
     }
 
@@ -1189,98 +1189,13 @@ const AiFilmmakingPage: React.FC = () => {
       </header>
 
       {/* ====================================================================
-          CINEMATIC HERO SECTION WITH VIRTUAL PRODUCTION STUDIO BACKGROUND
+          CINEMATIC MOVIE-TRAILER HERO (dragon flight, embers, countdown)
       ==================================================================== */}
-      <section
-        data-cfx-keep="true"
-        className="relative min-h-[620px] sm:min-h-[720px] lg:min-h-[820px] flex items-center justify-center pt-12 pb-16 sm:pt-20 sm:pb-28 overflow-hidden bg-[#04060e] text-white"
-      >
-        {/* 100% FULLY VISIBLE AI Superhero & Multiverse Background Image */}
-        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-          <img
-            src={heroAiFilmmakingStudio}
-            alt="AI Video Generation & AI World Creation with Superhero"
-            className="w-full h-full object-cover object-center"
-          />
-        </div>
-
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10 text-center lg:text-left w-full">
-          <div className="max-w-2xl bg-slate-950/45 sm:bg-slate-950/40 p-6 sm:p-8 rounded-3xl backdrop-blur-md border border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
-            {/* Eyebrow Badge */}
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-blue-500/25 border border-blue-400/40 text-blue-200 text-[11px] sm:text-xs font-bold mb-4 sm:mb-6 shadow-[0_0_30px_rgba(37,99,235,0.3)]">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span>3-HOURS BASIC &amp; FOUNDATION LIVE WEBINAR</span>
-            </div>
-
-            {/* Main Headline */}
-            <h1 className="text-3xl sm:text-5xl xl:text-[3.5rem] font-black tracking-tight leading-[1.12] mb-4 sm:mb-6 text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
-              Master{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-300">
-                AI Filmmaking
-              </span>{' '}
-              &amp;{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-400">
-                AI Video Generation
-              </span>{' '}
-              in 3 Hours
-            </h1>
-
-            {/* Subtitle Copy */}
-            <p className="text-sm sm:text-base text-slate-200 leading-relaxed mb-6 max-w-xl mx-auto lg:mx-0 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-              Go from complete beginner to directing studio-quality{' '}
-              <strong className="text-cyan-300">3D AI Logo Animations</strong>, hyper-realistic{' '}
-              <strong className="text-blue-300">Talking AI Avatars</strong>, and breathtaking{' '}
-              <strong className="text-amber-300">Cinematic AI Videos</strong> — live in an interactive 3-hour masterclass without expensive cameras or complex 3D software.
-            </p>
-
-            {/* Confirmed Session Schedule Pill */}
-            <div className="mb-6 inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3 px-4 py-2.5 rounded-2xl bg-slate-900/80 border border-cyan-400/40 text-xs sm:text-sm font-bold text-white shadow-[0_0_24px_rgba(6,182,212,0.2)]">
-              <span className="inline-flex items-center gap-1.5 text-cyan-300">
-                <Calendar className="w-4 h-4 shrink-0" />
-                <span>{sessionInfo.formattedDate}</span>
-              </span>
-              <span className="text-slate-500">•</span>
-              <span className="inline-flex items-center gap-1.5 text-amber-300">
-                <Clock className="w-4 h-4 shrink-0" />
-                <span>Morning {sessionInfo.timeRange}</span>
-              </span>
-            </div>
-
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 justify-center lg:justify-start">
-              <button
-                onClick={() => openCheckout(false)}
-                className="w-full sm:w-auto group relative inline-flex items-center justify-center gap-2.5 px-7 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-black text-sm sm:text-base shadow-[0_0_35px_rgba(37,99,235,0.6)] transition-all cursor-pointer"
-              >
-                <span>Reserve Your Seat for ₹99</span>
-                <span className="line-through text-xs text-white/70 font-normal">₹1,999</span>
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </button>
-
-              <button
-                onClick={() => openCheckout(true)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 sm:py-4 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-xs sm:text-sm backdrop-blur-md transition-all cursor-pointer shadow-[0_0_20px_rgba(245,158,11,0.2)]"
-              >
-                <FileText className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>+ ₹400 Resource ToolKit Option</span>
-              </button>
-            </div>
-
-            {/* Trust Badges */}
-            <div className="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4 text-xs text-slate-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" /> GST Tax Invoice Included
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <Award className="w-4 h-4 text-blue-400" /> Beginner &amp; Foundation Friendly
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <Clock className="w-4 h-4 text-cyan-400" /> 3 Hours Live Practical Training
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <CinematicHero
+        formattedDate={sessionInfo.formattedDate}
+        timeRange={sessionInfo.timeRange}
+        targetDate={sessionInfo.targetDate}
+        onReserve={() => openCheckout(false)}      />
 
       {/* ====================================================================
           SECTION 2: THREE CORE PILLARS (WITH AUTO-PLAYING AI VIDEO HEADERS)
@@ -1835,6 +1750,26 @@ const AiFilmmakingPage: React.FC = () => {
           <p>No. 31, Ramalinga Nagar, Madipakkam, Chennai, Tamil Nadu - 600091</p>
           <p>
             Support: {SUPPORT_PHONE_DISPLAY} / +91 7558133039 • Email: support@techtycoon.in
+          </p>
+          <p className="pt-2 text-[11px] text-slate-600">
+            3D model: "Shadow Dragon" by vinish.dev (
+            <a
+              href="https://vinish.dev/free-3d-models/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-slate-400"
+            >
+              https://vinish.dev/free-3d-models/
+            </a>
+            ),{' '}
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-slate-400"
+            >
+              CC BY 4.0
+            </a>
           </p>
         </div>
       </footer>
