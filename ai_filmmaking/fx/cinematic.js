@@ -147,6 +147,8 @@
 
   function buildHero(hero) {
     if (hero.querySelector(":scope > .cfx-hero-bg")) return null;
+    // the hero draws its own animated scene: skip the background video and particles
+    if (hero.hasAttribute("data-cfx-own-bg")) return null;
 
     var bg = document.createElement("div");
     bg.className = "cfx-hero-bg";
