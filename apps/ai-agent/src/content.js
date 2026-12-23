@@ -11,10 +11,7 @@ export const nav = {
 };
 
 export const hero = {
-  tag: 'Live hands-on workshop · Beginner friendly',
-  title: ['Build Your Own', 'AI Agent'], // the second part is shown in the blue gradient
-  subtitle: 'Learn, step by step, how to create AI agents with ChatGPT, Claude, DeepSeek and Gemini, and let them take care of your everyday tasks: replying to messages, planning work and following up for you.',
-  cta: { label: 'Explore AI Agents', href: '#agent' },
+  title: 'Create Your AI Agent', // read by screen readers and search engines only: the picture carries the headline
   register: 'Register Now',
   // The main hero picture. Put the file in public/ and set its real size here (only its proportions matter).
   image: { src: './hero-ai-agent.jpg', width: 1024, height: 1280, alt: 'Create your AI agent: a man relaxes, eyes closed, held up by six small robots marked with the logos of ChatGPT, Claude, Gemini, DeepSeek, Meta AI and Copilot' },

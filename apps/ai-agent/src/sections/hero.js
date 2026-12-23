@@ -1,5 +1,5 @@
 import { hero } from '../content.js';
-import { each, icon } from '../components/html.js';
+import { each } from '../components/html.js';
 import * as register from '../components/register.js';
 import * as popup from '../components/registerPopup.js';
 import * as dock from '../components/robotDock.js';
@@ -36,20 +36,7 @@ export const view = () => `
       <span class="hero-bubbles">${each(bubbles, (b) => `<i${b.soft ? ' class="soft"' : ''} style="--x:${b.x}%;--s:${b.s}px;--t:${b.t}s;--d:${b.d}s;--w:${b.w}px"></i>`)}</span>
     </div>
     <div class="hero-inner">
-      <div class="hero-copy">
-        <p class="hero-tag hero-in" style="--d:0"><span class="hero-dot" aria-hidden="true"></span>${hero.tag}</p>
-        <h1 id="hero-title" class="hero-in" style="--d:1">${hero.title[0]} <span class="hero-accent">${hero.title[1]}</span></h1>
-        <p class="hero-sub hero-in" style="--d:2">${hero.subtitle}</p>
-        <div class="hero-ctas hero-in" style="--d:3">
-          <a class="btn btn-solid hero-cta" href="${hero.cta.href}"><span>${hero.cta.label}</span>${icon.arrow}</a>
-          <button class="btn hero-cta-alt" type="button" aria-haspopup="dialog" aria-controls="register-popup" data-open>${hero.register}</button>
-        </div>
-        <div class="hero-models hero-in" style="--d:4">
-          <ul class="hero-logos" role="list">${each(hero.models, (m) => `<li><img src="./logos/${m.logo}.svg" width="20" height="20" alt="${m.name}" loading="lazy" /></li>`)}</ul>
-          <span>${hero.modelsNote}</span>
-        </div>
-      </div>
-
+      <h1 id="hero-title" class="sr">${hero.title}</h1>
       <div class="hero-visual">
         <div class="hero-float">
           <div class="hero-frame">
@@ -59,6 +46,14 @@ export const view = () => `
         ${each(hero.chips, (c, i) => `<p class="hero-chip chip-${i + 1}" aria-hidden="true"><span>${glyphs[c.icon]}</span>${c.text}</p>`)}
         <span class="hero-spark s1">${sparkle}</span><span class="hero-spark s2">${sparkle}</span><span class="hero-spark s3">${sparkle}</span>
         <i class="hero-node n1" aria-hidden="true"></i><i class="hero-node n2" aria-hidden="true"></i><i class="hero-node n3" aria-hidden="true"></i>
+      </div>
+
+      <div class="hero-below hero-in" style="--d:3">
+        <button class="btn hero-cta-alt" type="button" aria-haspopup="dialog" aria-controls="register-popup" data-open>${hero.register}</button>
+        <div class="hero-models">
+          <ul class="hero-logos" role="list">${each(hero.models, (m) => `<li><img src="./logos/${m.logo}.svg" width="20" height="20" alt="${m.name}" loading="lazy" /></li>`)}</ul>
+          <span>${hero.modelsNote}</span>
+        </div>
       </div>
     </div>
 

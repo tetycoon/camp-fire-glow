@@ -1,7 +1,7 @@
-/* Hero: copy and Register on the left, the picture on the right; stacked on narrow screens. */
+/* Hero: the picture is the focus, centred, with the Register button and the AI tools beneath it. */
 .hero { position: relative; background: var(--white); }
-.hero-main { position: relative; overflow: clip; padding: clamp(92px, 12vh, 124px) var(--gutter) clamp(48px, 7vh, 80px); background: linear-gradient(165deg, #e3f2fe 0%, var(--sky) 45%, var(--white) 100%); }
-.hero-inner { position: relative; z-index: 1; display: grid; align-items: center; gap: clamp(40px, 5vw, 80px); max-width: 1320px; margin-inline: auto; }
+.hero-main { position: relative; overflow: clip; padding: clamp(84px, 11vh, 112px) var(--gutter) clamp(40px, 6vh, 64px); background: linear-gradient(165deg, #e3f2fe 0%, var(--sky) 45%, var(--white) 100%); }
+.hero-inner { position: relative; z-index: 1; display: grid; justify-items: center; gap: 28px; max-width: 1320px; margin-inline: auto; }
 
 /* Moving light behind everything: three soft blobs drifting, and a faint dotted grid. */
 .hero-bg { position: absolute; z-index: 0; inset: 0; pointer-events: none; }
@@ -31,36 +31,18 @@
 @media (max-width: 719px) { .hero-bubbles i:nth-child(n + 13) { display: none; } } /* fewer on phones */
 @media (prefers-reduced-motion: reduce) { .hero-bubbles { display: none; } }
 
-/* Copy */
-.hero-tag { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 12px; border-radius: 999px; background: #ffffffcc; box-shadow: 0 0 0 1px var(--line), 0 6px 16px -10px #1976d266; color: var(--blue-2); font-size: 14px; font-weight: 500; line-height: 1.3; }
-.hero-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex: none; }
-.hero-dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--blue); animation: ping 2s ease-out infinite; }
-@keyframes ping { to { transform: scale(3); opacity: 0; } }
-
-.hero h1 { margin-top: 22px; font-family: var(--display); font-size: clamp(2.6rem, 5.4vw, 5rem); font-weight: 800; font-stretch: 105%; line-height: 1.02; letter-spacing: -0.035em; }
-.hero-accent { display: inline-block; padding-bottom: 0.06em; background: linear-gradient(100deg, var(--blue) 0%, #42a5f5 45%, var(--blue-2) 100%) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 6s ease-in-out infinite alternate; }
-@keyframes sheen { to { background-position: 100% 0; } }
-.hero-sub { margin-top: 20px; max-width: 46ch; font-size: clamp(1.05rem, 1.3vw, 1.22rem); line-height: 1.5; color: var(--ink-2); }
-
-.hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.hero-ctas .btn { min-height: 56px; padding-inline: 28px; border-radius: 12px; font-size: 1.06rem; font-weight: 600; transition: background-color 0.25s, color 0.25s, box-shadow 0.3s var(--ease), translate 0.3s var(--ease), scale 0.2s; }
-.hero-cta { position: relative; overflow: hidden; background: linear-gradient(120deg, var(--blue), #1e88e5); box-shadow: 0 14px 28px -14px #1976d2cc; }
-.hero-cta::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, #ffffff59 50%, transparent 65%); transform: translateX(-100%); transition: transform 0.7s var(--ease); pointer-events: none; }
-.hero-cta-alt { background: var(--white); color: var(--blue-2); box-shadow: inset 0 0 0 1.5px #1976d266, 0 8px 20px -14px #172b4d55; }
-@media (hover: hover) {
-  .hero-cta:hover { translate: 0 -2px; box-shadow: 0 20px 34px -14px #1976d2; }
-  .hero-cta:hover::after { transform: translateX(100%); }
-  .hero-cta-alt:hover { translate: 0 -2px; background: var(--sky); box-shadow: inset 0 0 0 1.5px var(--blue), 0 14px 26px -14px #172b4d55; }
-}
-
-.hero-models { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 30px; font-size: 14px; line-height: 1.35; }
+/* Under the picture: the Register button and the AI tools */
+.hero-below { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; }
+.hero-cta-alt { min-height: 52px; padding-inline: 28px; border-radius: 12px; background: var(--white); color: var(--blue-2); font-size: 1.06rem; font-weight: 600; box-shadow: inset 0 0 0 1.5px #1976d266, 0 8px 20px -14px #172b4d55; transition: background-color 0.25s, box-shadow 0.3s var(--ease), translate 0.3s var(--ease), scale 0.2s; }
+@media (hover: hover) { .hero-cta-alt:hover { translate: 0 -2px; background: var(--sky); box-shadow: inset 0 0 0 1.5px var(--blue), 0 14px 26px -14px #172b4d55; } }
+.hero-models { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; font-size: 14px; line-height: 1.35; text-align: center; }
 .hero-logos { display: flex; }
 .hero-logos li { display: grid; place-items: center; width: 34px; height: 34px; margin-left: -8px; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 2px var(--sky), 0 4px 10px -6px #172b4d66; }
 .hero-logos li:first-child { margin-left: 0; }
 .hero-logos img { width: 18px; height: 18px; }
 
-/* Picture: the whole image, never cropped, floating gently in a soft frame. */
-.hero-visual { position: relative; width: min(100%, 520px, (100svh - 150px) * 0.8); justify-self: center; } /* the picture is 4:5 */
+/* Picture: the main focus. The whole image, never cropped, as large as the screen allows, floating gently in a soft frame. */
+.hero-visual { position: relative; width: min(100%, 600px, (100svh - 240px) * 0.8); } /* the picture is 4:5 */
 .hero-visual::before { content: ''; position: absolute; z-index: -1; inset: 4% 2% -4%; border-radius: 40px; background: radial-gradient(closest-side, #64b5f680, #64b5f626 65%, transparent); filter: blur(10px); }
 .hero-frame { padding: 10px; border-radius: 28px; background: linear-gradient(150deg, #ffffffee, #ffffff99); box-shadow: 0 0 0 1px #64b5f655, 0 30px 60px -28px #1259a780, 0 12px 24px -16px #172b4d40; backdrop-filter: blur(6px); }
 .hero-frame img { width: 100%; height: auto; border-radius: 20px; object-fit: contain; background: var(--sky); }
@@ -70,10 +52,10 @@
 .hero-chip { position: absolute; display: flex; align-items: center; gap: 9px; padding: 9px 14px 9px 9px; border-radius: 14px; background: #ffffffeb; box-shadow: 0 0 0 1px #64b5f644, 0 14px 28px -14px #172b4d66; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; backdrop-filter: blur(6px); animation: bob 5s ease-in-out infinite; }
 .hero-chip > span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--sky-2); color: var(--blue); }
 .hero-chip .icon { width: 18px; height: 18px; }
-.chip-1 { top: 5%; right: -10%; } /* over the sky, clear of the person and the robots */
-.chip-2 { top: 33.5%; left: -14%; animation-delay: -1.7s; }
+.chip-1 { top: 5%; right: -14%; } /* over the sky, clear of the person and the robots */
+.chip-2 { top: 33.5%; left: -18%; animation-delay: -1.7s; }
 .chip-2 > span { background: #e3f6ec; color: #1b8a52; }
-.chip-3 { bottom: -3%; left: 6%; animation-delay: -3.2s; }
+.chip-3 { bottom: 3%; right: -16%; animation-delay: -3.2s; }
 @keyframes bob { 50% { transform: translateY(-8px); } }
 
 .hero-spark { position: absolute; width: 22px; fill: var(--accent); animation: twinkle 3.6s ease-in-out infinite; pointer-events: none; }
@@ -82,36 +64,24 @@
 .hero-node { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 3px #64b5f6aa, 0 0 14px #64b5f6; animation: bob 4.4s ease-in-out infinite; pointer-events: none; }
 .n1 { top: 2%; left: 18%; } .n2 { top: 30%; right: -3%; animation-delay: -2s; } .n3 { bottom: 28%; left: -3%; width: 7px; height: 7px; animation-delay: -1s; }
 
-/* Entrance: each line rises in turn. */
+/* Entrance: the picture rises into place, then the row beneath it. */
 @media (prefers-reduced-motion: no-preference) {
   .js .hero-in { animation: rise 0.9s var(--ease) both; animation-delay: calc(0.12s + var(--d) * 0.11s); }
-  .js .hero-visual { animation: appear 1.2s var(--ease) 0.25s both; }
+  .js .hero-visual { animation: appear 1.2s var(--ease) 0.1s both; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
 @keyframes appear { from { opacity: 0; transform: translateY(28px) scale(0.96); } }
 
-/* Desktop: two columns. */
-@media (min-width: 960px) {
-  .hero-main { min-height: max(100svh, 700px); display: grid; align-items: center; }
-  .hero-inner { grid-template-columns: 1.1fr 0.9fr; width: 100%; }
-}
-/* Tablet and phone: stacked, copy first. */
-@media (max-width: 959px) {
-  .hero-inner { justify-items: center; text-align: center; }
-  .hero-sub { margin-inline: auto; }
-  .hero-ctas, .hero-models { justify-content: center; }
-  .hero-visual { width: min(100%, 460px); }
-}
+@media (min-width: 960px) { .hero-main { min-height: max(100svh, 700px); display: grid; align-items: center; } }
+@media (max-width: 959px) { .hero-visual { width: min(100%, 520px); } }
 @media (max-width: 719px) {
-  .hero h1 { font-size: clamp(2.3rem, 11vw, 3.2rem); }
-  .hero-ctas { flex-direction: column; align-items: stretch; width: 100%; max-width: 380px; margin-inline: auto; }
-  .hero-ctas .btn { width: 100%; }
   .hero-visual { padding-inline: 4px; }
   .hero-chip { font-size: 12.5px; padding: 6px 11px 6px 6px; gap: 7px; }
   .hero-chip > span { width: 24px; height: 24px; }
   .hero-chip .icon { width: 15px; height: 15px; }
-  .chip-1 { right: -1%; top: 3%; } .chip-2 { left: -1%; top: 33%; } .chip-3 { left: 4%; bottom: -4%; }
+  .chip-1 { right: -1%; top: 3%; } .chip-2 { left: -1%; top: 33%; } .chip-3 { right: 2%; bottom: -3%; }
   .s2, .n3 { left: 0; } .s3, .n2 { right: 0; }
+  .hero-cta-alt { width: 100%; max-width: 380px; }
 }
 @media (max-width: 380px) { .chip-3 { display: none; } }
 
@@ -177,20 +147,16 @@ html:not(.js) .register { max-width: 480px; margin: 32px auto 0; }
     position: fixed; z-index: 30; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; font-size: 1.1rem; box-shadow: 0 12px 24px -12px #1976d299;
     left: max(var(--gutter), env(safe-area-inset-left)); right: max(var(--gutter), env(safe-area-inset-right));
   }
-  .js .hero-main { padding-bottom: calc(48px + var(--bar)); }
+  .js .hero-main { padding-bottom: calc(40px + var(--bar) + var(--bot, 60px)); } /* the end of the hero scrolls clear of the button and the bot */
 }
 @media (min-width: 720px) {
   /* Always at the bottom right, with the Register Bot standing on it. */
   .js { --bar: 80px; }
-  .js .register-open { position: fixed; z-index: 30; bottom: 24px; right: max(var(--gutter), env(safe-area-inset-right)); display: flex; width: 360px; font-size: 1.1rem; box-shadow: 0 12px 24px -12px #172b4d99; }
+  .js .register-open { position: fixed; z-index: 30; bottom: 24px; right: max(var(--gutter), env(safe-area-inset-right)); display: flex; width: 300px; font-size: 1.1rem; box-shadow: 0 12px 24px -12px #172b4d99; }
 }
-@media (min-width: 960px) {
-  /* Room under the hero's content for the bot and its button, so they never cover the picture. */
-  .js .hero-main { padding-bottom: calc(var(--bot, 128px) + 80px); }
-  .js .hero-visual { width: min(100%, 520px, (100svh - 330px) * 0.8); }
-}
-/* Text on the left; the bot stands on the right end. */
-.js .register-open { justify-content: flex-start; padding-left: 26px; animation: reg-glow 2.6s ease-out infinite; }
+/* REGISTER NOW sits in the exact centre of the button. */
+.js .register-open { align-items: center; justify-content: center; min-height: 56px; padding: 0 24px; line-height: 1; letter-spacing: 0.04em; font-weight: 600; animation: reg-glow 2.6s ease-out infinite; }
+.register-open-text { display: block; padding-top: 0.08em; } /* evens out the font's taller space above capitals */
 @keyframes reg-glow { 0% { box-shadow: 0 12px 24px -12px #172b4d99, 0 0 0 0 #1976d266; } 70%, 100% { box-shadow: 0 12px 24px -12px #172b4d99, 0 0 0 12px #1976d200; } }
 
 /* The Register Bot: robotDock.js sizes and places it on the floating button (--size: its height,
@@ -203,15 +169,14 @@ html:not(.js) .register { max-width: 480px; margin: 32px auto 0; }
 .dock-halo, .dock-hit { position: absolute; left: 50%; width: calc(var(--size) * 1.08); aspect-ratio: 1; bottom: calc(var(--below) + var(--size) * -0.04); translate: -50% 0; border-radius: 50%; }
 .dock-halo { z-index: -1; background: radial-gradient(circle at 50% 40%, #42a5f5, var(--blue) 60%, var(--blue-2)); box-shadow: 0 0 0 4px #ffffff, 0 14px 30px -10px #1259a7aa; transition: scale 0.3s var(--ease); }
 .dock-halo::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 3px #64b5f6; animation: halo-ring 2.6s ease-out infinite; }
-@keyframes halo-ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.45); opacity: 0; } }
+@keyframes halo-ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.3); opacity: 0; } }
 .dock-hit { z-index: 2; pointer-events: auto; cursor: pointer; }
 .robot-dock:has(.dock-hit:hover) .dock-halo { scale: 1.06; }
 /* Its speech bubble, to the left of its head */
-.dock-say { position: absolute; z-index: 2; top: calc(var(--size) * 0.5); right: calc(50% + var(--size) * 0.5); padding: 9px 14px; border-radius: 16px 16px 4px 16px; background: var(--white); color: var(--blue-2); font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; box-shadow: 0 0 0 1.5px #1976d244, 0 12px 24px -10px #172b4d66; pointer-events: auto; cursor: pointer; animation: bob 3.2s ease-in-out infinite; }
+.dock-say { position: absolute; z-index: 2; top: calc(var(--size) * 0.12); right: calc(50% + var(--size) * 0.55); padding: 7px 12px; border-radius: 16px 16px 4px 16px; background: var(--white); color: var(--blue-2); font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; box-shadow: 0 0 0 1.5px #1976d244, 0 12px 24px -10px #172b4d66; pointer-events: auto; cursor: pointer; animation: bob 3.2s ease-in-out infinite; }
 .dock-say::after { content: ''; position: absolute; right: -6px; bottom: 6px; width: 12px; height: 12px; background: inherit; clip-path: polygon(0 0, 100% 100%, 0 100%); }
 .dock-say:hover { background: var(--sky); }
-@media (max-width: 719px) { .dock-say { font-size: 13px; padding: 8px 12px; } }
-@media (max-width: 360px) { .dock-say { display: none; } }
+@media (max-width: 719px) { .dock-say { display: none; } } /* phones: the bot stays compact and covers as little as it can */
 .js .footer { padding-bottom: calc(var(--bot, 104px) + 60px + var(--bar)); } /* the footer's own text ends above the bot and the button */
 /* Where the robot's hands touch the button: --spot and --reach are set by robotDock.js */
 .tap { position: absolute; top: 0; left: calc(100% - var(--spot, 64px) + var(--hand) - 16px); width: 32px; height: 16px; opacity: 0; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; transform-origin: 50% 0; pointer-events: none; }

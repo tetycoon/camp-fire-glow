@@ -8,7 +8,7 @@ import { icon } from './html.js';
 
 const taps = ['left', 'right'].map((side) => `<svg class="tap tap-${side}" viewBox="-16 0 32 16" aria-hidden="true" data-tap><path d="M-7.500 4.500L-12 7.500M0 6.500V12M7.500 4.500L12 7.500"/></svg>`).join('');
 
-export const button = () => `<button class="btn btn-solid register-open" type="button" aria-haspopup="dialog" aria-controls="register-popup" data-open>${register.open}${icon.arrow}${taps}</button>`;
+export const button = () => `<button class="btn btn-solid register-open" type="button" aria-haspopup="dialog" aria-controls="register-popup" data-open><span class="register-open-text">${register.open}</span>${taps}</button>`;
 
 // A quick flash of lines on the button where the robot's hands touch it.
 export function tapped(root) {
