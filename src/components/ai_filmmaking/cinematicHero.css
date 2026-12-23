@@ -1,0 +1,424 @@
+/* ==========================================================================
+   AI Filmmaking — cinematic hero
+   Layers (back to front): CSS sky (Ken Burns) → poster → real-time 3D dragon
+   scene (DragonScene.tsx) → readability shade → fog → content.
+   Mouse parallax is driven by --mx / --my (-0.5 … 0.5) set on .ch-hero.
+   ========================================================================== */
+
+.ch-hero {
+  --mx: 0;
+  --my: 0;
+  --ch-gold: 251, 191, 36;
+  --ch-cyan: 34, 211, 238;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #02040b;
+  color: #fff;
+}
+
+/* cinematic.js must not paint its own hero background over this scene */
+.ch-hero > .cfx-hero-bg { display: none !important; }
+
+.ch-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ch-display {
+  font-family: 'Cinzel', 'Trajan Pro', Georgia, 'Times New Roman', serif;
+}
+
+/* ---------- parallax wrappers ---------- */
+
+.ch-px-far  { transform: translate3d(calc(var(--mx) * -14px), calc(var(--my) * -8px), 0) scale(1.06); }
+.ch-px-mid  { transform: translate3d(calc(var(--mx) * -26px), calc(var(--my) * -14px), 0); }
+.ch-px-near { transform: translate3d(calc(var(--mx) * -44px), calc(var(--my) * -22px), 0); }
+.ch-px-text { transform: translate3d(calc(var(--mx) * 8px), calc(var(--my) * 5px), 0); }
+.ch-px-far, .ch-px-mid, .ch-px-near, .ch-px-text { will-change: transform; }
+
+/* ---------- Ken Burns ---------- */
+
+.ch-kenburns {
+  position: absolute;
+  inset: 0;
+  transform-origin: 62% 40%;
+  animation: ch-kenburns 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes ch-kenburns {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to   { transform: scale(1.14) translate3d(-1.5%, 1%, 0); }
+}
+
+/* ---------- sky ---------- */
+
+.ch-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 38% 30% at 78% 18%, rgba(125, 211, 252, 0.22), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 85% 95%, rgba(249, 115, 22, 0.16), transparent 70%),
+    linear-gradient(180deg, #01030a 0%, #050c22 38%, #0a1634 66%, #081026 100%);
+}
+
+.ch-moon {
+  position: absolute;
+  top: 9%;
+  right: 16%;
+  width: clamp(70px, 9vw, 130px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #f8fbff 0%, #cfe4ff 45%, #8fb3e6 100%);
+  box-shadow: 0 0 60px 18px rgba(147, 197, 253, 0.28), 0 0 160px 60px rgba(56, 189, 248, 0.12);
+  opacity: 0.85;
+}
+
+.ch-cloud {
+  position: absolute;
+  width: 200%;
+  height: 60%;
+  left: 0;
+  background-repeat: repeat-x;
+  will-change: transform;
+}
+.ch-cloud--a {
+  top: -6%;
+  background-image:
+    radial-gradient(ellipse 14% 40% at 10% 50%, rgba(30, 41, 70, 0.85), transparent 70%),
+    radial-gradient(ellipse 18% 46% at 30% 40%, rgba(22, 32, 58, 0.9), transparent 70%),
+    radial-gradient(ellipse 12% 34% at 52% 55%, rgba(36, 50, 86, 0.8), transparent 70%),
+    radial-gradient(ellipse 20% 44% at 74% 42%, rgba(20, 30, 54, 0.9), transparent 70%),
+    radial-gradient(ellipse 14% 38% at 92% 52%, rgba(30, 41, 70, 0.85), transparent 70%);
+  animation: ch-drift 90s linear infinite;
+}
+.ch-cloud--b {
+  top: 14%;
+  opacity: 0.7;
+  background-image:
+    radial-gradient(ellipse 16% 30% at 18% 50%, rgba(51, 65, 105, 0.55), transparent 70%),
+    radial-gradient(ellipse 12% 26% at 44% 46%, rgba(71, 85, 125, 0.45), transparent 70%),
+    radial-gradient(ellipse 18% 32% at 68% 54%, rgba(51, 65, 105, 0.5), transparent 70%),
+    radial-gradient(ellipse 12% 24% at 90% 48%, rgba(71, 85, 125, 0.45), transparent 70%);
+  animation: ch-drift 140s linear infinite reverse;
+}
+@keyframes ch-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+
+/* storm flashes: a few soft pulses per loop, never more than 3 a second */
+.ch-lightning {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 45% 35% at 66% 16%, rgba(191, 219, 254, 0.55), transparent 70%);
+  opacity: 0;
+  mix-blend-mode: screen;
+  animation: ch-flash 11s linear infinite;
+}
+@keyframes ch-flash {
+  0%, 61%, 100% { opacity: 0; }
+  62%   { opacity: 0.9; }
+  63.5% { opacity: 0.15; }
+  65%   { opacity: 0.6; }
+  68%   { opacity: 0; }
+}
+
+/* ---------- floating islands ---------- */
+
+.ch-islands {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ch-island {
+  animation: ch-bob 9s ease-in-out infinite alternate;
+  transform-box: fill-box;
+}
+.ch-island--2 { animation-duration: 12s; animation-delay: -3s; }
+.ch-island--3 { animation-duration: 7s;  animation-delay: -5s; }
+.ch-island--4 { animation-duration: 10s; animation-delay: -1s; }
+@keyframes ch-bob {
+  from { transform: translateY(-8px); }
+  to   { transform: translateY(10px); }
+}
+
+/* ---------- volumetric rays ---------- */
+
+.ch-rays {
+  position: absolute;
+  inset: -20% -10% 0 20%;
+  mix-blend-mode: screen;
+  background:
+    linear-gradient(112deg, transparent 38%, rgba(125, 211, 252, 0.10) 42%, transparent 47%),
+    linear-gradient(118deg, transparent 50%, rgba(125, 211, 252, 0.08) 53%, transparent 58%),
+    linear-gradient(106deg, transparent 58%, rgba(253, 186, 116, 0.07) 61%, transparent 66%),
+    linear-gradient(124deg, transparent 66%, rgba(125, 211, 252, 0.06) 69%, transparent 73%);
+  transform-origin: 85% 0%;
+  animation: ch-rays 14s ease-in-out infinite alternate;
+}
+@keyframes ch-rays {
+  from { opacity: 0.55; transform: rotate(-2deg); }
+  to   { opacity: 1;    transform: rotate(2.5deg); }
+}
+
+/* ---------- real-time 3D scene + its poster ---------- */
+
+/* still frame of the 3D scene: visible while it loads, and permanently for
+   reduced motion / no WebGL */
+.ch-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 45%;
+}
+.ch-scene {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.ch-canvas,
+.ch-canvas canvas {
+  pointer-events: none !important;
+}
+.ch-hero--3d .ch-scene { opacity: 1; }
+/* once the 3D scene is live, the CSS sky and the poster stop painting */
+.ch-hero--3d .ch-px-far,
+.ch-hero--3d .ch-rays,
+.ch-hero--3d .ch-poster {
+  animation: ch-hide 1.2s ease forwards;
+}
+@keyframes ch-hide {
+  to { opacity: 0; visibility: hidden; }
+}
+/* narrow screens: crop to the dragon (right of the wide still) and lift it into the top third */
+@media (max-width: 1023px) {
+  .ch-poster img {
+    object-position: 74% 50%;
+    transform: translateY(-24%) scale(1.15);
+  }
+}
+
+/* dark backing directly behind the copy, so the headline reads over the dragon */
+.ch-scrim { position: relative; }
+.ch-scrim::before {
+  content: "";
+  position: absolute;
+  inset: -6% -12%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 60% 55% at 42% 50%, rgba(2, 4, 11, 0.58), rgba(2, 4, 11, 0.3) 60%, transparent 80%);
+}
+
+/* ---------- fog ---------- */
+
+.ch-fog {
+  position: absolute;
+  left: 0;
+  bottom: -4%;
+  width: 200%;
+  height: 42%;
+  background-repeat: repeat-x;
+  will-change: transform;
+}
+.ch-fog--a {
+  background-image:
+    radial-gradient(ellipse 18% 60% at 12% 70%, rgba(148, 163, 184, 0.22), transparent 70%),
+    radial-gradient(ellipse 22% 55% at 38% 80%, rgba(148, 163, 184, 0.18), transparent 70%),
+    radial-gradient(ellipse 16% 60% at 62% 72%, rgba(148, 163, 184, 0.2), transparent 70%),
+    radial-gradient(ellipse 22% 55% at 88% 78%, rgba(148, 163, 184, 0.18), transparent 70%);
+  animation: ch-drift 48s linear infinite;
+}
+.ch-fog--b {
+  height: 30%;
+  opacity: 0.8;
+  background-image:
+    radial-gradient(ellipse 20% 70% at 24% 80%, rgba(56, 189, 248, 0.10), transparent 70%),
+    radial-gradient(ellipse 18% 70% at 54% 85%, rgba(203, 213, 225, 0.16), transparent 70%),
+    radial-gradient(ellipse 22% 70% at 82% 80%, rgba(56, 189, 248, 0.09), transparent 70%);
+  animation: ch-drift 70s linear infinite reverse;
+}
+
+/* ---------- readability shade ---------- */
+
+.ch-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(2, 4, 11, 0.8) 0%, rgba(2, 4, 11, 0.55) 30%, rgba(2, 4, 11, 0.12) 58%, transparent 75%),
+    linear-gradient(0deg, #02040b 0%, rgba(2, 4, 11, 0) 22%),
+    linear-gradient(180deg, rgba(2, 4, 11, 0.5) 0%, transparent 18%);
+}
+@media (max-width: 1023px) {
+  .ch-shade {
+    background:
+      linear-gradient(180deg, rgba(2, 4, 11, 0.12) 0%, rgba(2, 4, 11, 0.28) 24%, rgba(2, 4, 11, 0.58) 46%, rgba(2, 4, 11, 0.84) 70%, #02040b 100%);
+  }
+}
+
+/* letterbox bars sell the trailer look */
+.ch-letterbox::before,
+.ch-letterbox::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+  background: #000;
+  z-index: 5;
+  pointer-events: none;
+}
+.ch-letterbox::before { top: 0; }
+.ch-letterbox::after  { bottom: 0; }
+@media (max-width: 639px) {
+  .ch-letterbox::before, .ch-letterbox::after { height: 8px; }
+}
+
+/* ---------- headline: word-by-word blur-to-sharp + golden sweep ---------- */
+
+.ch-word {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(14px);
+  transform: translate3d(0, 0.35em, 0) scale(1.08);
+  animation: ch-word-in 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: calc(0.35s + var(--i) * 0.13s);
+}
+@keyframes ch-word-in {
+  60%  { opacity: 1; }
+  100% { opacity: 1; filter: blur(0); transform: none; }
+}
+
+.ch-sweep {
+  background-image:
+    linear-gradient(105deg, transparent 40%, rgba(255, 236, 179, 0.95) 50%, transparent 60%),
+    var(--ch-base, linear-gradient(#fff, #fff));
+  background-size: 300% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 150% 0, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: ch-sweep 7s ease-in-out 2.4s infinite;
+}
+@keyframes ch-sweep {
+  0%   { background-position: 150% 0, 0 0; }
+  28%  { background-position: -50% 0, 0 0; }
+  100% { background-position: -50% 0, 0 0; }
+}
+.ch-gold-text {
+  --ch-base: linear-gradient(100deg, #fde68a 0%, #fbbf24 45%, #f59e0b 100%);
+}
+.ch-cyan-text {
+  --ch-base: linear-gradient(100deg, #a5f3fc 0%, #22d3ee 50%, #38bdf8 100%);
+}
+
+.ch-h1 {
+  text-shadow: none;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 22px rgba(var(--ch-gold), 0.12));
+}
+
+/* ---------- content intro ---------- */
+
+.ch-rise {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  animation: ch-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes ch-rise {
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- glass date card ---------- */
+
+.ch-glass {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 40px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* ---------- CTA: glowing ring pulse + shine sweep every 3s ---------- */
+
+.ch-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(100deg, #f59e0b 0%, #fbbf24 38%, #22d3ee 100%);
+  color: #0b1020;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25) inset, 0 12px 40px rgba(var(--ch-gold), 0.35), 0 0 60px rgba(var(--ch-cyan), 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ch-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 16px 50px rgba(var(--ch-gold), 0.5), 0 0 80px rgba(var(--ch-cyan), 0.35);
+}
+.ch-cta:focus-visible {
+  outline: 3px solid #fde68a;
+  outline-offset: 3px;
+}
+.ch-cta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  transform: skewX(-20deg) translateX(0);
+  animation: ch-shine 3s ease-in-out infinite;
+  z-index: -1;
+}
+@keyframes ch-shine {
+  0%   { transform: skewX(-20deg) translateX(0); }
+  35%  { transform: skewX(-20deg) translateX(420%); }
+  100% { transform: skewX(-20deg) translateX(420%); }
+}
+.ch-cta-wrap {
+  position: relative;
+}
+.ch-cta-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  border: 2px solid rgba(var(--ch-gold), 0.8);
+  animation: ch-ring 3s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes ch-ring {
+  0%   { opacity: 0.9; transform: scale(1); }
+  45%  { opacity: 0;   transform: scale(1.12, 1.35); }
+  100% { opacity: 0;   transform: scale(1.12, 1.35); }
+}
+
+/* ---------- countdown ---------- */
+
+.ch-count-cell {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.85), rgba(2, 6, 23, 0.85));
+  border: 1px solid rgba(var(--ch-cyan), 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 18px rgba(var(--ch-cyan), 0.12);
+}
+
+/* ---------- accessibility + low-power ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-hero *,
+  .ch-hero *::before,
+  .ch-hero *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .ch-word, .ch-rise { opacity: 1; filter: none; transform: none; }
+  .ch-sweep { background-position: 150% 0, 0 0; }
+  .ch-px-far, .ch-px-mid, .ch-px-near, .ch-px-text { transform: none; }
+  /* still poster frame: dragon parked mid-flight */
+}
+
+@media (max-width: 639px) {
+  .ch-rays { opacity: 0.6; animation: none; }
+}
