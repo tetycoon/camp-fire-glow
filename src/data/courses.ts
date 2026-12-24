@@ -38,6 +38,8 @@ export interface Course {
    * page load so the browser gets the static page instead of a client-side SPA route.
    */
   isStatic: boolean;
+  /** Makes the whole card open `link`, not just its View Course button. */
+  cardClickable?: boolean;
   /** Hides the card from the homepage catalog. The course page and its link keep working. */
   hidden?: boolean;
   highlights: string[];
@@ -63,9 +65,10 @@ export const courses: Course[] = [
     feeNote: "₹499 option adds recording, prompts & learning materials",
     duration: "1 Live Session",
     format: "Online Live",
-    image: "/ai-agent/chat-ai.jpg",
-    link: "/ai-agent/",
+    image: "/ai_agent/chat-ai.jpg",
+    link: "/ai_agent/",
     isStatic: true,
+    cardClickable: true,
     highlights: [
       "How an AI agent understands, plans and acts",
       "Build one Marketing Assistant Agent live",

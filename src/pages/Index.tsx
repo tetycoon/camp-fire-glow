@@ -122,6 +122,7 @@ const faqs = [
  */
 const CourseCard: React.FC<{ course: Course; index?: number }> = ({ course, index = 0 }) => {
   const ctaClass =
+    (course.cardClickable ? "relative z-20 " : "") +
     "group/btn shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 text-[13px] font-semibold shadow-sm shadow-indigo-600/30 hover:shadow-md hover:shadow-indigo-600/40 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2";
   const ctaLabel = (
     <>
@@ -133,9 +134,18 @@ const CourseCard: React.FC<{ course: Course; index?: number }> = ({ course, inde
 
   return (
     <article
-      className="course-card-in group h-full flex flex-col bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-[0_6px_24px_-12px_rgba(15,23,42,0.18)] hover:shadow-[0_22px_44px_-18px_rgba(79,70,229,0.35)] hover:border-indigo-200 hover:-translate-y-1.5 transition-[transform,box-shadow,border-color] duration-500 ease-out"
+      className={`${course.cardClickable ? "relative " : ""}course-card-in group h-full flex flex-col bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-[0_6px_24px_-12px_rgba(15,23,42,0.18)] hover:shadow-[0_22px_44px_-18px_rgba(79,70,229,0.35)] hover:border-indigo-200 hover:-translate-y-1.5 transition-[transform,box-shadow,border-color] duration-500 ease-out`}
       style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}
     >
+      {/* Whole-card link, only for cards that opt in. The View Course button stays the
+          keyboard and screen-reader link, so this one is hidden from both. */}
+      {course.cardClickable &&
+        (course.isStatic ? (
+          <a href={course.link} className="absolute inset-0 z-10 rounded-2xl" aria-hidden="true" tabIndex={-1} />
+        ) : (
+          <Link to={course.link} className="absolute inset-0 z-10 rounded-2xl" aria-hidden="true" tabIndex={-1} />
+        ))}
+
       {/* Image — fixed 2:1 so every card lines up */}
       <div className="course-card-shine relative aspect-[2/1] overflow-hidden bg-slate-900">
         <img
