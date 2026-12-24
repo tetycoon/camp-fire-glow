@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AI Skills for Working Professionals | Tech Tycoon Academy</title>
-  <meta name="description" content="A 3-hour practical AI session for working professionals. Learn to create content, prepare reports, automate daily tasks and save hours every week. No coding needed." />
+  <meta name="description" content="A live, practical AI session for working professionals. Learn to use AI for emails, reports, meetings, presentations, research and daily office tasks. No coding needed. Register for ₹99." />
   <link rel="canonical" href="https://course.techtycoon.in/working-professionals/" />
-  <meta name="theme-color" content="#5271FF" />
+  <meta name="theme-color" content="#050B1F" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Upgrade Your Skills and Grow Your Career With AI" />
-  <meta property="og:description" content="3-hour practical AI session by Tech Tycoon Academy. Learn by doing, no coding needed." />
+  <meta property="og:title" content="Work Smarter. Grow Your Career With AI." />
+  <meta property="og:description" content="Learn to use AI for emails, reports, meetings and presentations with Tech Tycoon Academy. No coding needed. Register for ₹99." />
   <meta property="og:url" content="https://course.techtycoon.in/working-professionals/" />
   <meta property="og:image" content="https://course.techtycoon.in/working-professionals/assets/hero-training-1280.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -18,38 +18,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" />
-  <link rel="stylesheet" href="/ai-training-for-teachers/css/styles.css" />
-  <link rel="stylesheet" href="/working-professionals/css/modal.css?v=2" />
-  <style>
-    .hero-bg { z-index: 0; }
-    .hero-grid { position: relative; z-index: 2; }
-    .hero-bg::before, .hero-bg::after { z-index: 1; }
-    /* Only the photo below is used; this stops the shared stylesheet loading its own hidden one */
-    .hero .hero-bg { background: var(--ice); }
-    .hero-media { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
-    .hero-media img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 30% center; display: block; }
-    /* Solid behind the text, gone before the trainer, so the photo itself stays clear */
-    .hero-media::after {
-      --text-end: calc(max(0px, (100vw - 1240px) / 2) + 620px);
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(90deg,
-        rgba(246, 251, 255, .97) 0, rgba(246, 251, 255, .95) calc(var(--text-end) - 220px),
-        rgba(246, 251, 255, .78) calc(var(--text-end) - 70px), rgba(246, 251, 255, .25) calc(var(--text-end) + 60px),
-        rgba(246, 251, 255, 0) calc(var(--text-end) + 170px));
-    }
-    /* Phones and tablets: text on a clean background, photo shown clearly underneath it */
-    @media (max-width: 900px) {
-      .hero { --photo-h: clamp(300px, 62vw, 480px); padding-bottom: calc(var(--photo-h) - 24px); }
-      .hero-media { top: auto; height: var(--photo-h); }
-      .hero-media img { object-position: 56% center; }
-      .hero-media::after { background: linear-gradient(180deg, var(--ice) 0, rgba(240, 248, 254, .6) 12%, rgba(240, 248, 254, 0) 30%); }
-    }
-  </style>
-
-  <link rel="stylesheet" href="/working-professionals/css/motion.css?v=3" />
-  <link rel="stylesheet" href="/working-professionals/css/cards.css?v=1" />
-  <link rel="stylesheet" href="/working-professionals/css/theme.css?v=2" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="/working-professionals/css/styles.css?v=4" />
   <script>document.documentElement.classList.add('js');</script>
   <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
   <!-- Meta Pixel Code (Single Source of Truth: 1077721348415196) -->
@@ -68,577 +38,560 @@
   <!-- End Meta Pixel Code -->
 </head>
 
-<body data-no-bridge="true">
+<body>
 <noscript>
-  <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1077721348415196&ev=PageView&noscript=1" />
+  <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1077721348415196&ev=PageView&noscript=1" alt="" />
 </noscript>
+<a class="skip" href="#main">Skip to content</a>
 
 <!-- Icon sprite -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-robot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16h5M2 12.5v3M22 12.5v3"/><circle cx="12" cy="3.5" r="1"/></symbol>
-    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6"/></symbol>
-    <symbol id="i-growth" viewBox="0 0 24 24"><path d="M4 20V14M9.5 20v-8M15 20v-5M20.5 20V9"/><path d="M3.5 10.5L9 6l4 3 7-5.5M16 3.5h4v4"/></symbol>
-    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14c2.7 0 4.5 1.9 4.5 4.8"/></symbol>
-    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z"/></symbol>
-    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M14 4c3-1.5 6-1 6-1s.5 3-1 6l-6 6-5-5 6-6z"/><path d="M8 10l-4 .5L2.5 13 7 14M14 16l-.5 4-2.5 1.5L10 17M15.5 8.5h.01M5 19c.5-2 1.5-3 3-3.5"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5-13-7.5z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></symbol>
+    <symbol id="i-meet" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 19c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5M14 14.2c.8-.4 1.6-.7 2.5-.7 2.6 0 4.5 1.9 4.5 4.8"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+    <symbol id="i-slides" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 12l3-3 2.5 2.5L17 7"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-live" viewBox="0 0 24 24"><rect x="2.5" y="5" width="14" height="14" rx="2.5"/><path d="M16.5 10l5-3v10l-5-3"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18"/></symbol>
+    <symbol id="i-lead" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/><path d="M12 13.5l-1.2 2.5L12 19l1.2-3-1.2-2.5z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M3.5 10v4h3l7 4V6l-7 4h-3z"/><path d="M17 9a4 4 0 0 1 0 6M6.5 14l1 5h2.5l-1-4.5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="10" rx="1.5"/><path d="M2.5 19h19l-2-4h-15l-2 4z"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
-    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></symbol>
-    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7.5 3v2.5c0 2.5 4.5 4 4.5 6.5S7.5 16 7.5 18.5V21M16.5 3v2.5c0 2.5-4.5 4-4.5 6.5s4.5 4 4.5 6.5V21"/></symbol>
-    <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 7l-4 5 4 5M15 7l4 5-4 5"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
-    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
-    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.7-6.4L3 8M3 3v5h5"/></symbol>
-    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M4 20l1.3-3.8A8.5 8.5 0 1 1 8.2 19z"/><path d="M9 8.5c0 3.5 2.8 6.5 6.5 6.5l1-1.6-2-1-1 .9c-1.2-.5-2.3-1.6-2.8-2.8l.9-1-1-2-1.6 1z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
   </defs>
 </svg>
 
 <header class="site-header" id="top">
   <div class="container header-inner">
-    <a class="brand" href="#top" aria-label="Tech Tycoon Digital Solution LLP, back to top">
-      <img src="/working-professionals/assets/logo-mark.png" alt="" width="40" height="40" class="brand-mark" />
-      <span class="brand-text">
-        <span class="brand-name">Tech Tycoon</span>
-        <span class="brand-sub">Digital Solution LLP</span>
-      </span>
+    <a class="brand" href="#top" aria-label="Tech Tycoon Academy, back to top">
+      <img src="/working-professionals/assets/logo-mark.png" alt="" width="36" height="36" />
+      <span class="brand-text"><b>Tech Tycoon</b><small>Academy</small></span>
     </a>
-    <nav class="main-nav" id="nav" aria-label="Main">
-      <a href="#problems">Work tasks</a>
-      <a href="#demo">Live demo</a>
-      <a href="#session">Agenda</a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="#assistants">How AI helps</a>
+      <a href="#demos">Examples</a>
+      <a href="#learn">What you learn</a>
       <a href="#faq">FAQ</a>
-      <a href="#pricing">Fee</a>
     </nav>
-    <a class="btn btn-primary btn-sm" href="#pricing" data-cta>Join the Session</a>
-    <button type="button" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span><i></i><i></i><i></i></span></button>
+    <a class="btn btn-primary btn-sm" href="#register" data-cta>Register &middot; ₹99</a>
   </div>
 </header>
 
 <main id="main">
-  <!-- 1. Hero -->
-  <section class="hero" id="hero" aria-labelledby="hero-title">
-    <div class="hero-bg" aria-hidden="true">
-      <div class="hero-media">
-        <img src="/working-professionals/assets/hero-professionals-1847.webp" srcset="/working-professionals/assets/hero-professionals-960.webp 960w, /working-professionals/assets/hero-professionals-1440.webp 1440w, /working-professionals/assets/hero-professionals-1847.webp 1847w, /working-professionals/assets/hero-professionals-2560.webp 2560w" sizes="(max-width: 900px) max(100vw, 800px), max(100vw, min(217vh, 2130px))" width="1847" height="852" fetchpriority="high" decoding="async" alt="" />
-      </div>
-      <span class="hero-glow"></span>
-    </div>
 
+  <!-- 1. HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="grid-lines"></span></div>
     <div class="container hero-grid">
       <div class="hero-copy">
-        <p class="hero-eyebrow hero-anim"><span class="hero-eyebrow-rule" aria-hidden="true"></span>Upcoming Batch • 3-Hour Live Session</p>
-
-        <h1 class="hero-title" id="hero-title">
-          <span class="line"><span class="line-inner"><span class="w" style="--i:0">Work</span> <span class="w hero-hl" style="--i:1">Smarter.</span></span></span>
-          <span class="line"><span class="line-inner"><span class="w" style="--i:2">Grow</span> <span class="w" style="--i:3">Your</span> <span class="w" style="--i:4">Career</span> <span class="w" style="--i:5">With</span> <span class="w hero-hl" style="--i:6">AI.</span></span></span>
-        </h1>
-
-        <p class="hero-sub hero-anim">Learn to create content, prepare reports, write Excel formulas, automate daily tasks, and save 10+ hours every week. No coding needed.</p>
-
-        <ul class="hero-points hero-anim">
-          <li><span class="hero-point-icon"><svg class="icon" aria-hidden="true"><use href="#i-robot"/></svg></span>Workplace AI<br />Copilot</li>
-          <li><span class="hero-point-icon"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg></span>Excel &amp; KPI<br />Reporting</li>
-          <li><span class="hero-point-icon"><svg class="icon" aria-hidden="true"><use href="#i-growth"/></svg></span>Boardroom<br />Slide Decks</li>
+        <h1 class="hero-title intro" id="hero-title" style="--d:0">Work Smarter.<br /><span class="grad">Grow Your Career With AI.</span></h1>
+        <p class="hero-sub intro" style="--d:2">Learn how to use AI for emails, reports, meetings, presentations, research and daily office tasks. No coding or technical knowledge required.</p>
+        <ul class="hero-chips intro" style="--d:3" aria-label="Session highlights">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-smile"/></svg>Beginner Friendly</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-briefcase"/></svg>Practical Examples</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>Everyday AI Skills</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-live"/></svg>Live Learning</li>
         </ul>
-
-        <div class="hero-ctas hero-anim">
-          <a class="btn btn-primary btn-lg" href="#pricing" data-cta data-package="session">
-            Join the Session — ₹99 <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+        <div class="hero-cta intro" style="--d:4">
+          <a class="btn btn-primary btn-lg btn-attn" href="#register" data-cta>
+            <span>REGISTER NOW - ₹99</span>
+            <svg class="icon btn-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
+          <p class="hero-cta-note">Start using AI in your everyday work.</p>
         </div>
+        <p class="hero-meta intro" style="--d:5">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>3-hour live online session</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>Date &amp; joining link shared on WhatsApp</span>
+        </p>
       </div>
 
-    </div>
-  </section>
+      <!-- Hero visual: an AI-powered workday -->
+      <div class="hv" id="hero-visual" role="img" aria-label="An AI assistant workspace that drafts an email, summarises a meeting, prepares a report, plans the day's tasks and outlines a presentation.">
+        <svg class="hv-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M50 48 C 35 40, 25 25, 18 14" />
+          <path d="M50 48 C 65 38, 75 28, 84 18" />
+          <path d="M50 48 C 70 50, 80 52, 90 54" />
+          <path d="M50 48 C 35 60, 22 70, 14 78" />
+          <path d="M50 48 C 62 66, 70 78, 78 90" />
+        </svg>
 
-  <!-- 2. Roles marquee -->
-  <section class="roles" aria-label="Who this session is for">
-    <div class="marquee">
-      <ul class="marquee-track">
-        <li>IT Professionals</li><li>Managers &amp; Team Leads</li><li>HR Executives</li><li>Digital Marketers</li><li>Sales Teams</li><li>Operations &amp; Finance</li><li>Freelancers</li>
-      </ul>
-      <ul class="marquee-track" aria-hidden="true">
-        <li>IT Professionals</li><li>Managers &amp; Team Leads</li><li>HR Executives</li><li>Digital Marketers</li><li>Sales Teams</li><li>Operations &amp; Finance</li><li>Freelancers</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 3. Pain -->
-  <section class="pain" aria-label="A smarter way to work">
-    <div class="container pain-answer-wrap">
-      <p class="pain-answer">Finish daily office work in <span class="text-gradient">half the time.</span></p>
-      <p class="pain-answer-sub" data-reveal>Let AI draft your emails, reports, spreadsheets and presentations — then you review and shine.</p>
-    </div>
-  </section>
-
-  <!-- 4. Interactive flip cards -->
-  <section class="problems" id="problems" aria-labelledby="problems-title">
-    <div class="problems-pin">
-      <div class="container problems-head">
-        <div>
-          <p class="eyebrow">6 practical exercises</p>
-          <h2 class="section-title" id="problems-title" data-title>Daily office tasks.<br /><span class="text-gradient">Automated with smart prompts.</span></h2>
-          <p class="problems-hint">Click or tap any card to copy a workplace prompt you can use immediately.</p>
+        <div class="hv-chat" data-depth="0.4">
+          <div class="hv-bar"><i></i><i></i><i></i><span><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>AI Assistant</span></div>
+          <div class="hv-body">
+            <p class="bubble bubble-user">Summarise today's client meeting and draft the follow-up email.</p>
+            <div class="bubble bubble-ai">
+              <span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>
+              <ul class="ai-out">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Meeting summary ready</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>3 action items with owners</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Follow-up email drafted</li>
+              </ul>
+            </div>
+          </div>
+          <div class="hv-input"><span>Ask AI anything about your work…</span><b><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></b></div>
         </div>
-        <div class="seen">
-          <p class="seen-num"><span id="seen-count">00</span><small>/08</small></p>
-          <p class="seen-label">ideas seen</p>
-          <div class="seen-bar" aria-hidden="true"><span id="seen-bar"></span></div>
+
+        <div class="hv-card c-email" data-depth="1" style="--d:0">
+          <p class="hc-head"><span class="hc-ic"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></span>AI Email Assistant</p>
+          <p class="hc-text">Reply drafted &middot; polite, clear tone</p>
+          <span class="skel"></span><span class="skel s2"></span>
         </div>
-      </div>
 
-      <div class="container">
-        <div class="tabs" role="tablist" aria-label="Workplace areas">
-          <button class="tab is-active" role="tab" aria-selected="true" aria-controls="ptrack" data-tab="office" id="tab-office">Emails &amp; Reports <span>4</span></button>
-          <button class="tab" role="tab" aria-selected="false" aria-controls="ptrack" data-tab="data" id="tab-data" tabindex="-1">Excel &amp; Decks <span>4</span></button>
+        <div class="hv-card c-meet" data-depth="1.3" style="--d:1">
+          <p class="hc-head"><span class="hc-ic"><svg class="icon" aria-hidden="true"><use href="#i-meet"/></svg></span>Meeting Summary</p>
+          <ul class="hc-list"><li><b>2</b> decisions</li><li><b>3</b> action items</li><li><b>1</b> follow-up</li></ul>
         </div>
-      </div>
 
-      <div class="ptrack-wrap">
-        <div class="ptrack" id="ptrack" role="tabpanel" aria-labelledby="tab-office">
-          <article class="pcard" data-tab="office" data-num="1">
-            <div class="pcard-inner">
-              <div class="pcard-face pcard-front">
-                <div class="pcard-top"><span class="pcard-num">01</span><span class="pcard-tag">Emails</span></div>
-                <h3 class="pcard-problem">Writing crisp stakeholder &amp; client emails</h3>
-                <div class="pcard-help"><p class="pcard-label">How AI helps</p><p>Turn messy bullet notes into executive-ready emails in seconds</p></div>
-                <button class="pcard-flip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> See prompt</button>
-              </div>
-              <div class="pcard-face pcard-back">
-                <p class="pcard-label">Prompt starter · Emails</p>
-                <p class="pcard-prompt">Turn these rough notes into a polite, concise update email to my VP with clear action items and owners.</p>
-                <div class="pcard-actions"><button class="btn-copy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> <span>Copy prompt</span></button><button class="pcard-unflip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> Back</button></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="pcard" data-tab="office" data-num="2">
-            <div class="pcard-inner">
-              <div class="pcard-face pcard-front">
-                <div class="pcard-top"><span class="pcard-num">02</span><span class="pcard-tag">Meetings</span></div>
-                <h3 class="pcard-problem">Summarizing long meetings &amp; PDFs</h3>
-                <div class="pcard-help"><p class="pcard-label">How AI helps</p><p>Extract decisions, risks and assigned tasks in 30 seconds</p></div>
-                <button class="pcard-flip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> See prompt</button>
-              </div>
-              <div class="pcard-face pcard-back">
-                <p class="pcard-label">Prompt starter · Meeting notes</p>
-                <p class="pcard-prompt">Summarize this transcript into: 1) Key decisions, 2) Open blockers, 3) Action table with owner and deadline.</p>
-                <div class="pcard-actions"><button class="btn-copy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> <span>Copy prompt</span></button><button class="pcard-unflip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> Back</button></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="pcard" data-tab="office" data-num="3">
-            <div class="pcard-inner">
-              <div class="pcard-face pcard-front">
-                <div class="pcard-top"><span class="pcard-num">03</span><span class="pcard-tag">Reports</span></div>
-                <h3 class="pcard-problem">Preparing weekly status &amp; project reports</h3>
-                <div class="pcard-help"><p class="pcard-label">How AI helps</p><p>Structure weekly achievements, metrics and next steps fast</p></div>
-                <button class="pcard-flip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> See prompt</button>
-              </div>
-              <div class="pcard-face pcard-back">
-                <p class="pcard-label">Prompt starter · Weekly report</p>
-                <p class="pcard-prompt">Format these task updates into a 1-page weekly status report with Wins, Risks and Next Week Plan.</p>
-                <div class="pcard-actions"><button class="btn-copy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> <span>Copy prompt</span></button><button class="pcard-unflip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> Back</button></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="pcard" data-tab="office" data-num="4">
-            <div class="pcard-inner">
-              <div class="pcard-face pcard-front">
-                <div class="pcard-top"><span class="pcard-num">04</span><span class="pcard-tag">Safety</span></div>
-                <h3 class="pcard-problem">Using AI safely with company data</h3>
-                <div class="pcard-help"><p class="pcard-label">How AI helps</p><p>Mask sensitive data and fact-check AI answers reliably</p></div>
-                <button class="pcard-flip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> See prompt</button>
-              </div>
-              <div class="pcard-face pcard-back">
-                <p class="pcard-label">Prompt starter · Safe check</p>
-                <p class="pcard-prompt">Review this anonymized draft. List any assumptions, missing numbers or claims I should verify manually.</p>
-                <div class="pcard-actions"><button class="btn-copy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> <span>Copy prompt</span></button><button class="pcard-unflip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> Back</button></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="pcard" data-tab="data" data-num="5">
-            <div class="pcard-inner">
-              <div class="pcard-face pcard-front">
-                <div class="pcard-top"><span class="pcard-num">05</span><span class="pcard-tag">Excel</span></div>
-                <h3 class="pcard-problem">Writing complex Excel &amp; Sheets formulas</h3>
-                <div class="pcard-help"><p class="pcard-label">How AI helps</p><p>Describe what you want in plain English and get the exact formula</p></div>
-                <button class="pcard-flip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> See prompt</button>
-              </div>
-              <div class="pcard-face pcard-back">
-                <p class="pcard-label">Prompt starter · Excel AI</p>
-                <p class="pcard-prompt">Write an Excel XLOOKUP / SUMIFS formula to match Col A with Sheet2 Col B and flag missing rows.</p>
-                <div class="pcard-actions"><button class="btn-copy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> <span>Copy prompt</span></button><button class="pcard-unflip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> Back</button></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="pcard" data-tab="data" data-num="6">
-            <div class="pcard-inner">
-              <div class="pcard-face pcard-front">
-                <div class="pcard-top"><span class="pcard-num">06</span><span class="pcard-tag">Decks</span></div>
-                <h3 class="pcard-problem">Creating management slide decks</h3>
-                <div class="pcard-help"><p class="pcard-label">How AI helps</p><p>Turn rough outlines into boardroom-ready slides in 10 minutes</p></div>
-                <button class="pcard-flip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> See prompt</button>
-              </div>
-              <div class="pcard-face pcard-back">
-                <p class="pcard-label">Prompt starter · Slides</p>
-                <p class="pcard-prompt">Create a 10-slide quarterly review deck outline from these KPIs with slide headlines and chart suggestions.</p>
-                <div class="pcard-actions"><button class="btn-copy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> <span>Copy prompt</span></button><button class="pcard-unflip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> Back</button></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="pcard" data-tab="data" data-num="7">
-            <div class="pcard-inner">
-              <div class="pcard-face pcard-front">
-                <div class="pcard-top"><span class="pcard-num">07</span><span class="pcard-tag">KPIs</span></div>
-                <h3 class="pcard-problem">Spotting trends in raw spreadsheets</h3>
-                <div class="pcard-help"><p class="pcard-label">How AI helps</p><p>Convert tables into crisp executive insights &amp; narratives</p></div>
-                <button class="pcard-flip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> See prompt</button>
-              </div>
-              <div class="pcard-face pcard-back">
-                <p class="pcard-label">Prompt starter · Insights</p>
-                <p class="pcard-prompt">Analyze this anonymized sales CSV. Give 3 key trends, 2 anomalies and 1 recommended action for Q2.</p>
-                <div class="pcard-actions"><button class="btn-copy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> <span>Copy prompt</span></button><button class="pcard-unflip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> Back</button></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="pcard" data-tab="data" data-num="8">
-            <div class="pcard-inner">
-              <div class="pcard-face pcard-front">
-                <div class="pcard-top"><span class="pcard-num">08</span><span class="pcard-tag">Career</span></div>
-                <h3 class="pcard-problem">Standing out as an AI-ready leader</h3>
-                <div class="pcard-help"><p class="pcard-label">How AI helps</p><p>Build reusable team workflows that fast-track promotions</p></div>
-                <button class="pcard-flip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> See prompt</button>
-              </div>
-              <div class="pcard-face pcard-back">
-                <p class="pcard-label">Prompt starter · Copilot</p>
-                <p class="pcard-prompt">Design a reusable prompt playbook for my [role] team to cut weekly reporting time by 50%.</p>
-                <div class="pcard-actions"><button class="btn-copy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> <span>Copy prompt</span></button><button class="pcard-unflip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg> Back</button></div>
-              </div>
-            </div>
-          </article>
+        <div class="hv-card c-tasks" data-depth="0.8" style="--d:2">
+          <p class="hc-head"><span class="hc-ic"><svg class="icon" aria-hidden="true"><use href="#i-tasks"/></svg></span>Today's Plan</p>
+          <ul class="hc-checks"><li class="done">Client follow-up</li><li class="done">Weekly report</li><li>Team review, 4 PM</li></ul>
         </div>
-      </div>
-    </div>
-    <p class="sr-only" aria-live="polite" id="copy-status"></p>
-  </section>
 
-  <!-- 5. Live Demo -->
-  <section class="demo section" id="demo" aria-labelledby="demo-title">
-    <div class="container demo-grid">
-      <div class="demo-copy">
-        <p class="eyebrow">Live prompt demo</p>
-        <h2 class="section-title" id="demo-title" data-title>One clear prompt. <span class="text-gradient">An executive report in seconds.</span></h2>
-        <p class="lead" data-reveal>In the session, you will build your personal workplace AI copilot, master Excel + AI, and design slide decks live.</p>
-        <ul class="ticks" data-reveal>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Works for IT, HR, Sales, Marketing &amp; Operations</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Safe-use checklist for workplace data</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Leave with your 7-day action plan</li>
-        </ul>
-      </div>
-      <div class="demo-window" data-reveal>
-        <div class="dw-bar" aria-hidden="true"><i></i><i></i><i></i><span>Workplace AI Copilot</span></div>
-        <div class="dw-prompt">
-          <p class="dw-label">Your prompt</p>
-          <p class="dw-typed mono"><span class="sr-only">Convert these 12 bullet points from our Monday standup into an executive KPI summary and 5-slide leadership deck outline.</span><span id="demo-typed" aria-hidden="true">Convert these 12 bullet points from our Monday standup into an executive KPI summary and 5-slide leadership deck outline.</span><span class="caret" aria-hidden="true"></span></p>
+        <div class="hv-card c-report" data-depth="1.2" style="--d:3">
+          <p class="hc-head"><span class="hc-ic"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span>Report Preview</p>
+          <div class="hc-bars" aria-hidden="true"><i style="--h:45%"></i><i style="--h:70%"></i><i style="--h:55%"></i><i style="--h:88%"></i><i style="--h:76%"></i></div>
         </div>
-        <div class="dw-result" id="demo-result">
-          <p class="dw-label"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg> Ready-to-present output</p>
-          <div class="dw-block"><p class="dw-h">Executive Summary</p><p>Sprint velocity up 18%, 2 client blockers flagged with mitigation owners.</p></div>
-          <div class="dw-block"><p class="dw-h">5-Slide Deck Outline</p><p>Slide 1: Highlights • Slide 2: KPIs • Slide 3: Risks • Slide 4: Roadmap • Slide 5: Asks.</p></div>
-          <div class="dw-block"><p class="dw-h">Action Tracker</p><p>Assigned owners, due dates, and follow-up reminders formatted for Slack/Email.</p></div>
-        </div>
-        <div class="dw-foot">
-          <p class="dw-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Use anonymized sample data for safe workplace AI.</p>
-          <button class="btn-replay" type="button" id="demo-replay"><svg class="icon" aria-hidden="true"><use href="#i-replay"/></svg> Replay</button>
+
+        <div class="hv-card c-slides" data-depth="0.9" style="--d:4">
+          <p class="hc-head"><span class="hc-ic"><svg class="icon" aria-hidden="true"><use href="#i-slides"/></svg></span>Presentation</p>
+          <div class="hc-thumbs" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 6. Before / After -->
-  <section class="compare section" aria-labelledby="compare-title">
+  <!-- 2. CHALLENGES -->
+  <section class="section challenges" id="challenges" aria-labelledby="ch-title">
     <div class="container">
-      <div class="section-head center">
-        <p class="eyebrow">With and without AI</p>
-        <h2 class="section-title" id="compare-title" data-title>Same workweek. <span class="text-gradient">10+ hours saved.</span></h2>
-        <p class="lead" data-reveal>Drag the handle to compare preparing a quarterly report &amp; presentation with vs. without AI.</p>
+      <div class="section-head center" data-reveal>
+        <p class="eyebrow">Sound familiar?</p>
+        <h2 class="section-title" id="ch-title">Everyday work takes up <span class="grad">most of your day.</span></h2>
+        <p class="lead">These everyday tasks eat up your time. AI can help with every one of them.</p>
       </div>
-      <div class="ba" id="ba" data-reveal style="--pos:50%">
-        <div class="ba-layer ba-after">
-          <div class="ba-content ba-right">
-            <p class="ba-tag ba-tag-after"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg> With AI</p>
-            <p class="ba-big">Minutes</p>
-            <ul>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Excel formulas &amp; KPI summaries generated fast</li>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Clean slide outline ready for Gamma or PowerPoint</li>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Leave work on time with higher output</li>
-            </ul>
+      <ul class="ch-grid">
+        <li class="ch-card" data-reveal style="--i:0"><span class="ch-ic"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></span><h3>Too many emails</h3><p>Hours spent reading, replying and rewriting messages so they sound right.</p></li>
+        <li class="ch-card" data-reveal style="--i:1"><span class="ch-ic"><svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg></span><h3>Long documents</h3><p>Pages of PDFs, policies and proposals to read before you can act.</p></li>
+        <li class="ch-card" data-reveal style="--i:2"><span class="ch-ic"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>Repetitive tasks</h3><p>The same formats, updates and messages, written again every week.</p></li>
+        <li class="ch-card" data-reveal style="--i:3"><span class="ch-ic"><svg class="icon" aria-hidden="true"><use href="#i-meet"/></svg></span><h3>Meeting follow-ups</h3><p>Notes to clean up, decisions to record and action items to send out.</p></li>
+        <li class="ch-card" data-reveal style="--i:4"><span class="ch-ic"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span><h3>Report preparation</h3><p>Turning scattered updates and numbers into a clear, presentable report.</p></li>
+        <li class="ch-card" data-reveal style="--i:5"><span class="ch-ic"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span><h3>Time-consuming research</h3><p>Searching, reading and comparing sources just to get a simple answer.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. HOW AI HELPS -->
+  <section class="section assistants" id="assistants" aria-labelledby="as-title">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <p class="eyebrow">How AI helps</p>
+        <h2 class="section-title" id="as-title">Six AI assistants for <span class="grad">your everyday work.</span></h2>
+        <p class="lead">You stay in charge. AI does the first draft, the summary or the outline, and you review it and make it yours.</p>
+      </div>
+      <div class="as-grid">
+        <article class="as-card" data-reveal style="--i:0">
+          <div class="as-top"><span class="as-ic"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></span><h3>AI Email Assistant</h3></div>
+          <p>Write, reply to and polish professional emails in the right tone, in a fraction of the time.</p>
+          <div class="as-demo" aria-hidden="true"><span class="pill">Rough notes</span><svg class="icon"><use href="#i-arrow"/></svg><span class="pill pill-on">Polished email</span></div>
+        </article>
+        <article class="as-card" data-reveal style="--i:1">
+          <div class="as-top"><span class="as-ic"><svg class="icon" aria-hidden="true"><use href="#i-meet"/></svg></span><h3>AI Meeting Assistant</h3></div>
+          <p>Turn meeting notes into a clean summary with decisions, owners and next steps.</p>
+          <div class="as-demo" aria-hidden="true"><span class="pill">Meeting notes</span><svg class="icon"><use href="#i-arrow"/></svg><span class="pill pill-on">Action items</span></div>
+        </article>
+        <article class="as-card" data-reveal style="--i:2">
+          <div class="as-top"><span class="as-ic"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span><h3>AI Report Assistant</h3></div>
+          <p>Organise updates and figures into a structured report that is easy to read.</p>
+          <div class="as-demo" aria-hidden="true"><span class="pill">Raw updates</span><svg class="icon"><use href="#i-arrow"/></svg><span class="pill pill-on">Weekly report</span></div>
+        </article>
+        <article class="as-card" data-reveal style="--i:3">
+          <div class="as-top"><span class="as-ic"><svg class="icon" aria-hidden="true"><use href="#i-slides"/></svg></span><h3>AI Presentation Assistant</h3></div>
+          <p>Get a slide-by-slide outline with headlines and talking points for your next presentation.</p>
+          <div class="as-demo" aria-hidden="true"><span class="pill">Topic</span><svg class="icon"><use href="#i-arrow"/></svg><span class="pill pill-on">Slide outline</span></div>
+        </article>
+        <article class="as-card" data-reveal style="--i:4">
+          <div class="as-top"><span class="as-ic"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span><h3>AI Research Assistant</h3></div>
+          <p>Summarise long documents, explain new topics simply and compare options quickly.</p>
+          <div class="as-demo" aria-hidden="true"><span class="pill">20-page PDF</span><svg class="icon"><use href="#i-arrow"/></svg><span class="pill pill-on">Key points</span></div>
+        </article>
+        <article class="as-card" data-reveal style="--i:5">
+          <div class="as-top"><span class="as-ic"><svg class="icon" aria-hidden="true"><use href="#i-tasks"/></svg></span><h3>AI Task Planner</h3></div>
+          <p>Turn a long to-do list into a prioritised plan for your day or week.</p>
+          <div class="as-demo" aria-hidden="true"><span class="pill">To-do list</span><svg class="icon"><use href="#i-arrow"/></svg><span class="pill pill-on">Daily plan</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PRACTICAL DEMONSTRATIONS -->
+  <section class="section demos dark" id="demos" aria-labelledby="dm-title">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <p class="eyebrow">Practical examples</p>
+        <h2 class="section-title" id="dm-title">See how a normal task <span class="grad">becomes easier.</span></h2>
+        <p class="lead">These are the kinds of tasks you will practise in the live session.</p>
+      </div>
+
+      <div class="dm" data-reveal>
+        <div class="dm-tabs" role="tablist" aria-label="Example tasks">
+          <button type="button" role="tab" id="dt-1" aria-controls="dp-1" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Email</button>
+          <button type="button" role="tab" id="dt-2" aria-controls="dp-2" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-meet"/></svg>Meeting notes</button>
+          <button type="button" role="tab" id="dt-3" aria-controls="dp-3" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Report</button>
+          <button type="button" role="tab" id="dt-4" aria-controls="dp-4" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-slides"/></svg>Presentation</button>
+        </div>
+
+        <div class="dm-panel" role="tabpanel" id="dp-1" aria-labelledby="dt-1">
+          <div class="dm-col dm-before">
+            <p class="dm-label">The usual way</p>
+            <ul><li>Stare at a blank screen</li><li>Write, delete, rewrite</li><li>Worry about the tone</li></ul>
+          </div>
+          <div class="dm-col dm-prompt">
+            <p class="dm-label">You ask AI</p>
+            <p class="dm-quote">"Write a polite email to a client explaining the delivery is delayed by 3 days, with a new date and an apology."</p>
+          </div>
+          <div class="dm-col dm-after">
+            <p class="dm-label"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>AI gives you</p>
+            <p class="dm-out"><b>Subject:</b> Update on your delivery date</p>
+            <p class="dm-out">A clear, apologetic email with the new date and next steps, ready for you to review and send.</p>
           </div>
         </div>
-        <div class="ba-layer ba-before">
-          <div class="ba-content ba-left">
-            <p class="ba-tag"><svg class="icon" aria-hidden="true"><use href="#i-hourglass"/></svg> Without AI</p>
-            <p class="ba-big">Late Nights</p>
-            <ul>
-              <li>Struggling with nested Excel formulas</li>
-              <li>Formatting slides from scratch</li>
-              <li>Writing repetitive status emails</li>
-            </ul>
+
+        <div class="dm-panel" role="tabpanel" id="dp-2" aria-labelledby="dt-2">
+          <div class="dm-col dm-before">
+            <p class="dm-label">The usual way</p>
+            <ul><li>Re-read pages of rough notes</li><li>Work out who does what</li><li>Type the summary by hand</li></ul>
+          </div>
+          <div class="dm-col dm-prompt">
+            <p class="dm-label">You ask AI</p>
+            <p class="dm-quote">"Summarise these meeting notes into key decisions, action items with owners, and deadlines."</p>
+          </div>
+          <div class="dm-col dm-after">
+            <p class="dm-label"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>AI gives you</p>
+            <p class="dm-out"><b>Decisions</b> &middot; <b>Action items</b> &middot; <b>Owners &amp; dates</b></p>
+            <p class="dm-out">A tidy summary you can share with your team straight away.</p>
           </div>
         </div>
-        <div class="ba-handle" id="ba-handle" role="slider" tabindex="0" aria-label="Compare without AI and with AI" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-          <span class="ba-knob"><svg class="icon" aria-hidden="true"><use href="#i-grip"/></svg></span>
+
+        <div class="dm-panel" role="tabpanel" id="dp-3" aria-labelledby="dt-3">
+          <div class="dm-col dm-before">
+            <p class="dm-label">The usual way</p>
+            <ul><li>Collect updates from everyone</li><li>Decide on a structure</li><li>Format it all by hand</li></ul>
+          </div>
+          <div class="dm-col dm-prompt">
+            <p class="dm-label">You ask AI</p>
+            <p class="dm-quote">"Turn these task updates into a one-page weekly status report with wins, challenges and next week's plan."</p>
+          </div>
+          <div class="dm-col dm-after">
+            <p class="dm-label"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>AI gives you</p>
+            <p class="dm-out"><b>Wins</b> &middot; <b>Challenges</b> &middot; <b>Next week</b></p>
+            <p class="dm-out">A structured report draft that only needs your final check.</p>
+          </div>
+        </div>
+
+        <div class="dm-panel" role="tabpanel" id="dp-4" aria-labelledby="dt-4">
+          <div class="dm-col dm-before">
+            <p class="dm-label">The usual way</p>
+            <ul><li>Wonder where to start</li><li>Build slides one by one</li><li>Rework the flow at the end</li></ul>
+          </div>
+          <div class="dm-col dm-prompt">
+            <p class="dm-label">You ask AI</p>
+            <p class="dm-quote">"Create a 6-slide outline for a quarterly review, with a headline and three talking points for each slide."</p>
+          </div>
+          <div class="dm-col dm-after">
+            <p class="dm-label"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>AI gives you</p>
+            <p class="dm-out"><b>6 slides</b> &middot; headlines &middot; talking points</p>
+            <p class="dm-out">A ready structure you can drop into PowerPoint or Google Slides.</p>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 7. Timeline -->
-  <section class="session section" id="session" aria-labelledby="session-title">
-    <div class="container session-grid">
-      <div class="session-head">
-        <p class="eyebrow">3-Hour Live Agenda</p>
-        <h2 class="section-title" id="session-title" data-title>Five practical steps. <span class="text-gradient">Ready for your job tomorrow.</span></h2>
-        <p class="lead" data-reveal>No theory overload. Practice on real workplace tasks live.</p>
-        <div class="session-cta">
-          <a class="btn btn-primary" href="#pricing" data-cta data-package="session" data-reveal>Join the Session — ₹99 <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-        </div>
+  <!-- 5. AI TOOLS -->
+  <section class="section tools" id="tools" aria-labelledby="tl-title">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <p class="eyebrow">AI tools</p>
+        <h2 class="section-title" id="tl-title">The AI tools <span class="grad">you will use.</span></h2>
+        <p class="lead">Simple, popular AI assistants that you can start with today. You can follow along with their free versions.</p>
       </div>
+      <div class="tl-grid">
+        <article class="tl-card" data-reveal style="--i:0">
+          <span class="tl-mark tl-a" aria-hidden="true">C</span>
+          <h3>ChatGPT</h3>
+          <p>An all-round assistant for writing, emails, ideas and everyday questions.</p>
+        </article>
+        <article class="tl-card" data-reveal style="--i:1">
+          <span class="tl-mark tl-b" aria-hidden="true">C</span>
+          <h3>Claude</h3>
+          <p>Great for long documents, careful writing and clear, structured summaries.</p>
+        </article>
+        <article class="tl-card" data-reveal style="--i:2">
+          <span class="tl-mark tl-c" aria-hidden="true">G</span>
+          <h3>Gemini</h3>
+          <p>Google's AI assistant, handy for research and working with Google tools.</p>
+        </article>
+      </div>
+      <p class="tl-note" data-reveal>You will learn the same simple way of asking that works across all of them, so you are never tied to one tool.</p>
+    </div>
+  </section>
 
-      <ol class="timeline" id="timeline">
-        <span class="tl-line" aria-hidden="true"><span class="tl-fill"></span></span>
-        <li class="tl-step"><span class="tl-dot">1</span><div><h3>Personal AI Copilot Setup</h3><p>Configure role-specific assistants for daily corporate communication.</p></div></li>
-        <li class="tl-step"><span class="tl-dot">2</span><div><h3>AI for Excel, Data &amp; KPI Reporting</h3><p>Write complex formulas and turn raw sheets into executive insights.</p></div></li>
-        <li class="tl-step"><span class="tl-dot">3</span><div><h3>Boardroom Slide Decks in 10 Minutes</h3><p>Convert rough notes into polished presentations using Gamma &amp; Canva AI.</p></div></li>
-        <li class="tl-step"><span class="tl-dot">4</span><div><h3>Safe-Use &amp; Fact-Check Rules</h3><p>Learn how to protect private company data and verify outputs.</p></div></li>
-        <li class="tl-step"><span class="tl-dot">5</span><div><h3>Your 7-Day Workplace Action Plan</h3><p>Walk away with ready-to-use prompts for your exact job role.</p></div></li>
+  <!-- 6. WHAT YOU WILL LEARN -->
+  <section class="section learn" id="learn" aria-labelledby="ln-title">
+    <div class="container learn-grid">
+      <div class="learn-head" data-reveal>
+        <p class="eyebrow">What you will learn</p>
+        <h2 class="section-title" id="ln-title">Practical AI skills you can use <span class="grad">at work tomorrow.</span></h2>
+        <p class="lead">No theory overload. You will practise every skill on real office tasks during the live session.</p>
+        <a class="btn btn-primary btn-attn" href="#register" data-cta><span>REGISTER NOW - ₹99</span><svg class="icon btn-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+      <ol class="ln-list">
+        <li data-reveal style="--i:0"><span class="ln-num">01</span><div><h3>Write professional emails in minutes</h3><p>Drafts, replies and follow-ups in the right tone.</p></div></li>
+        <li data-reveal style="--i:1"><span class="ln-num">02</span><div><h3>Summarise documents and meeting notes</h3><p>Get the key points from long PDFs and messy notes.</p></div></li>
+        <li data-reveal style="--i:2"><span class="ln-num">03</span><div><h3>Prepare reports and status updates</h3><p>Turn rough updates into clear, structured reports.</p></div></li>
+        <li data-reveal style="--i:3"><span class="ln-num">04</span><div><h3>Create presentation outlines</h3><p>Slide headlines, flow and talking points in one go.</p></div></li>
+        <li data-reveal style="--i:4"><span class="ln-num">05</span><div><h3>Research topics faster</h3><p>Ask better questions and check the answers you get.</p></div></li>
+        <li data-reveal style="--i:5"><span class="ln-num">06</span><div><h3>Plan your day and manage tasks</h3><p>Prioritise your to-do list and plan your week.</p></div></li>
+        <li data-reveal style="--i:6"><span class="ln-num">07</span><div><h3>Write prompts that get useful answers</h3><p>A simple way to ask AI so it understands what you need.</p></div></li>
+        <li data-reveal style="--i:7"><span class="ln-num">08</span><div><h3>Use AI safely at work</h3><p>Protect company information and review AI output carefully.</p></div></li>
       </ol>
     </div>
   </section>
 
-  <!-- 8. FAQ -->
-  <section class="faq section" id="faq" aria-labelledby="faq-title">
-    <div class="container faq-grid">
-      <div class="faq-head">
-        <p class="eyebrow">FAQ</p>
-        <h2 class="section-title" id="faq-title" data-title>Common questions.</h2>
-        <p class="lead" data-reveal>Confirmed batch date &amp; live link shared inside our Working Professionals WhatsApp Community.</p>
+  <!-- 7. WHO SHOULD ATTEND -->
+  <section class="section who" id="who" aria-labelledby="wh-title">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <p class="eyebrow">Who should attend?</p>
+        <h2 class="section-title" id="wh-title">Made for people who <span class="grad">work every day.</span></h2>
+        <p class="lead">If your job involves emails, documents, meetings or reports, this session is for you.</p>
       </div>
-      <div class="faq-list">
-        <div class="faq-item open" data-reveal>
-          <h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="faq-a1" id="faq-q1">Is this only for IT people?<span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></button></h3>
-          <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1"><div><p>No. Marketers, HR, sales, managers, finance, operations, and freelancers all gain practical workflows from it.</p></div></div>
-        </div>
-        <div class="faq-item" data-reveal>
-          <h3><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a2" id="faq-q2">How much is the session and how do I pay?<span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></button></h3>
-          <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2"><div><p>Choose Session Only for ₹99 or Session + Document for ₹499. Click Join the Session, fill in your details, and pay securely via Razorpay.</p></div></div>
-        </div>
+      <ul class="wh-grid">
+        <li data-reveal style="--i:0"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg>Office employees</li>
+        <li data-reveal style="--i:1"><svg class="icon" aria-hidden="true"><use href="#i-lead"/></svg>Managers and team leaders</li>
+        <li data-reveal style="--i:2"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>HR professionals</li>
+        <li data-reveal style="--i:3"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>Sales professionals</li>
+        <li data-reveal style="--i:4"><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>Marketing professionals</li>
+        <li data-reveal style="--i:5"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg>Business operations teams</li>
+        <li data-reveal style="--i:6"><svg class="icon" aria-hidden="true"><use href="#i-briefcase"/></svg>Freelancers and consultants</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8. WHY TECH TYCOON ACADEMY -->
+  <section class="section why dark" id="why" aria-labelledby="wy-title">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <p class="eyebrow">Why learn with us?</p>
+        <h2 class="section-title" id="wy-title">Why learn with <span class="grad">Tech Tycoon Academy?</span></h2>
+      </div>
+      <div class="wy-grid">
+        <article class="wy-card" data-reveal style="--i:0"><span class="wy-ic"><svg class="icon" aria-hidden="true"><use href="#i-briefcase"/></svg></span><h3>Practical learning</h3><p>You learn by doing. Every topic is practised on a real task, not explained in theory.</p></article>
+        <article class="wy-card" data-reveal style="--i:1"><span class="wy-ic"><svg class="icon" aria-hidden="true"><use href="#i-smile"/></svg></span><h3>Beginner-friendly teaching</h3><p>Plain language, step by step. No coding and no technical background needed.</p></article>
+        <article class="wy-card" data-reveal style="--i:2"><span class="wy-ic"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg></span><h3>Real workplace examples</h3><p>Emails, reports, meetings and presentations: the work you actually do every day.</p></article>
+        <article class="wy-card" data-reveal style="--i:3"><span class="wy-ic"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span><h3>Live Q&amp;A and community</h3><p>Ask your questions live, and stay connected through our Working Professionals WhatsApp community.</p></article>
       </div>
     </div>
   </section>
 
-  <!-- 9. Pricing -->
-  <section class="pricing section" id="pricing" aria-labelledby="pricing-title">
-    <div class="container">
-      <div class="section-head center">
-        <p class="eyebrow">Pricing</p>
-        <h2 class="section-title" id="pricing-title" data-title>Choose Your Learning Package</h2>
-        <p class="lead" data-reveal>3-Hour Live Interactive Session • Online Classroom</p>
+  <!-- 9. FAQ -->
+  <section class="section faq" id="faq" aria-labelledby="fq-title">
+    <div class="container faq-grid">
+      <div class="faq-head" data-reveal>
+        <p class="eyebrow">FAQ</p>
+        <h2 class="section-title" id="fq-title">Frequently asked questions</h2>
+        <p class="lead">Still unsure? <a href="https://wa.me/917558133039" data-wa target="_blank" rel="noopener">Message us on WhatsApp</a> and we will help.</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" data-reveal open>
+          <summary>Do I need coding or technical knowledge?<span class="faq-ic" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+          <div class="faq-a"><p>No. Everything is done in plain English, with simple AI chat tools. If you can write an email, you can follow this session.</p></div>
+        </details>
+        <details class="faq-item" data-reveal>
+          <summary>I have never used AI tools. Is this suitable for me?<span class="faq-ic" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+          <div class="faq-a"><p>Yes. The session is designed for beginners and starts from the basics, then moves step by step to practical workplace tasks.</p></div>
+        </details>
+        <details class="faq-item" data-reveal>
+          <summary>What are the session details?<span class="faq-ic" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+          <div class="faq-a"><p>It is a 3-hour live, online session with hands-on practice and live Q&amp;A. The confirmed date and joining link are shared on WhatsApp and in our Working Professionals WhatsApp community after you register.</p></div>
+        </details>
+        <details class="faq-item" data-reveal>
+          <summary>Which AI tools will we use?<span class="faq-ic" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+          <div class="faq-a"><p>Mainly ChatGPT, Claude and Gemini. You can follow along with their free versions. Keep a laptop or phone with internet ready.</p></div>
+        </details>
+        <details class="faq-item" data-reveal>
+          <summary>How do I register and pay?<span class="faq-ic" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+          <div class="faq-a"><p>Fill in your name, email and WhatsApp number in the form below, then pay ₹99 securely through Razorpay using UPI, card or net banking. You will see a confirmation page once your payment is verified.</p></div>
+        </details>
+        <details class="faq-item" data-reveal>
+          <summary>Is ₹99 the full fee?<span class="faq-ic" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+          <div class="faq-a"><p>Yes. ₹99 is a one-time fee for the live session, inclusive of GST. There are no hidden charges.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. FINAL CTA + REGISTRATION FORM -->
+  <section class="section final dark" id="register" aria-labelledby="fn-title">
+    <div class="hero-bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+    <div class="container final-grid">
+      <div class="final-copy" data-reveal>
+        <p class="eyebrow eyebrow-pill"><span class="live-dot" aria-hidden="true"></span>Live online session</p>
+        <h2 class="section-title" id="fn-title">Your Everyday Work Can Be Easier with AI. <span class="grad">Start Learning Today!</span></h2>
+        <ul class="final-list">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>3-hour live, practical AI session</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Real workplace examples and live Q&amp;A</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Ready-to-use prompts for everyday tasks</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Working Professionals WhatsApp community</li>
+        </ul>
       </div>
 
-      <div class="price-grid">
-        <article class="price-card" data-reveal>
-          <div class="price-top">
-            <span class="price-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></span>
-            <h3 class="price-name">Session Only</h3>
-          </div>
-          <p class="price"><span class="price-cur">₹</span>99</p>
-          <p class="price-note">One-time fee</p>
-          <ul class="price-list">
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> 3 hours of live, hands-on training</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Ready-to-use prompts for your role</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Live Q&amp;A + Working Professionals WhatsApp Community</li>
-          </ul>
-          <button type="button" class="btn btn-outline btn-lg btn-block" data-cta data-package="session"><span class="btn-label">Choose Session Only · ₹99</span></button>
-        </article>
-
-        <article class="price-card price-featured" data-reveal>
-          <span class="price-badge"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg> Complete package</span>
-          <div class="price-top">
-            <span class="price-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span>
-            <h3 class="price-name">Session + Document</h3>
-          </div>
-          <p class="price"><span class="price-cur">₹</span>499</p>
-          <p class="price-note">One price, ₹499 in total</p>
-          <ul class="price-list">
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Everything in Session Only</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Complete Session Document &amp; AI Tool Kit</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Workplace Prompt Templates for Future Reference</li>
-          </ul>
-          <button type="button" class="btn btn-primary btn-lg btn-block btn-on-dark" data-cta data-package="bundle"><span class="btn-label">Choose Session + Document · ₹499</span></button>
-        </article>
+      <div class="cta-card" data-reveal>
+        <p class="cta-card-label">Registration fee</p>
+        <div class="price-tag"><span class="price-amt">₹99</span><span class="price-sub">One-time fee<br />inclusive of GST</span></div>
+        <a class="btn btn-primary btn-lg btn-block btn-attn" href="#register" data-cta><span>REGISTER NOW - ₹99</span><svg class="icon btn-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <p class="form-fine"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Secure payment via Razorpay &middot; UPI, cards &amp; net banking</p>
       </div>
     </div>
   </section>
 </main>
 
 <footer class="site-footer">
-  <div class="container footer-grid">
-    <div class="footer-brand">
-      <a class="brand brand-light" href="#top">
-        <img src="/working-professionals/assets/mark.png" alt="" width="44" height="44" class="brand-mark" loading="lazy" />
-        <span><b>Tech Tycoon</b><small>Digital Solution LLP</small></span>
-      </a>
-      <p>Tech Tycoon Academy helps working professionals build practical AI skills they can use from day one.</p>
-    </div>
+  <div class="container footer-inner">
+    <a class="brand brand-light" href="#top">
+      <img src="/working-professionals/assets/mark.png" alt="" width="36" height="36" loading="lazy" />
+      <span class="brand-text"><b>Tech Tycoon</b><small>Digital Solution LLP</small></span>
+    </a>
+    <p class="footer-text">Tech Tycoon Academy helps working professionals build practical AI skills they can use from day one.</p>
     <nav class="footer-links" aria-label="Footer">
-      <p class="footer-h">Links</p>
       <a href="https://techtycoon.in" target="_blank" rel="noopener">techtycoon.in <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
-      <a href="/ai_masterclass/">All 4 Tracks <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a href="/ai_masterclass/">All AI tracks <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a href="/privacy.html">Privacy</a>
     </nav>
-    <div class="footer-cta">
-      <p class="footer-h">Ready to save time?</p>
-      <a class="btn btn-primary" href="#pricing" data-cta>Join the Session <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-    </div>
   </div>
-  <div class="container footer-bottom">
-    <p>&copy; <span id="year">2026</span> Tech Tycoon Digital Solution LLP. All rights reserved.</p>
-  </div>
+  <div class="container footer-bottom"><p>&copy; <span id="year">2026</span> Tech Tycoon Digital Solution LLP. All rights reserved.</p></div>
 </footer>
 
-<div class="sticky-cta" id="sticky-cta" aria-hidden="true">
-  <div class="sticky-cta-text"><strong>AI for Professionals</strong><span>Live Online • From ₹99</span></div>
-  <a class="btn btn-primary" href="#pricing" data-cta tabindex="-1">Join the Session</a>
+<div class="sticky-cta" id="sticky-cta">
+  <div class="sticky-text"><strong>AI for Working Professionals</strong><span>Live session &middot; ₹99</span></div>
+  <a class="btn btn-primary btn-sm" href="#register" data-cta>Register Now</a>
 </div>
 
-<!-- ================= REGISTRATION DIALOG (Razorpay + ai_working_professional) ================= -->
-<dialog class="reg" id="register" aria-labelledby="reg-title">
+<!-- ================= REGISTRATION POPUP ================= -->
+<dialog class="reg" id="reg-dialog" aria-labelledby="reg-title" aria-describedby="reg-sub">
   <div class="reg-inner">
-    <button type="button" class="reg-close" data-close aria-label="Close registration form">
-      <svg class="ic"><use href="#i-x"/></svg>
-    </button>
+    <button type="button" class="reg-close" data-close aria-label="Close registration form"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
 
-    <div class="reg-head">
-      <ol class="reg-steps" aria-label="Registration steps">
-        <li class="active" data-step-dot="1"><span>1</span>Your details</li>
-        <li data-step-dot="2"><span>2</span>Payment</li>
-      </ol>
-      <h2 id="reg-title">Reserve your seat</h2>
-      <div class="reg-summary">
-        <div>
-          <p class="reg-summary-title">AI-Powered Career Development Session</p>
-          <p class="reg-summary-meta" data-sum-pkg>3 hours · Live, hands-on · Choose a package below</p>
+    <div class="reg-view" id="reg-view">
+      <h2 class="reg-title" id="reg-title">Register <span>Now</span></h2>
+      <p class="reg-sub" id="reg-sub">3-Hour Live Interactive Masterclass &bull; Just ₹99 (Incl. 18% GST)</p>
+
+      <form class="reg-form" id="reg-form" novalidate>
+        <div class="reg-notice">
+          <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+          <div>
+            <p class="reg-notice-h">Live Session Schedule: Upcoming Batch (Date TBA) &bull; 3-Hour Live Session</p>
+            <p class="reg-notice-p">The exact session date and timing for the AI for Working Professionals batch will be announced inside our Official WhatsApp Community after registration.</p>
+          </div>
         </div>
-        <p class="reg-fee" data-sum-fee><span>from</span>₹99</p>
-      </div>
+
+        <div class="reg-row">
+          <div class="reg-field">
+            <label for="f-name">Full Name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Enter your name" />
+            <p class="field-error" id="f-name-err"></p>
+          </div>
+          <div class="reg-field">
+            <label for="f-email">Email Address</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120" placeholder="email@example.com" />
+            <p class="field-error" id="f-email-err"></p>
+          </div>
+        </div>
+
+        <div class="reg-field">
+          <label for="f-wa">WhatsApp Number</label>
+          <div class="reg-phone">
+            <div class="cc" id="cc">
+              <button type="button" class="cc-btn" id="cc-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Country code: India +91">
+                <span class="cc-flag" id="cc-flag">🇮🇳</span><span class="cc-code" id="cc-code">+91</span>
+                <svg class="icon cc-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+              </button>
+              <div class="cc-panel" id="cc-panel" hidden>
+                <div class="cc-search">
+                  <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                  <input type="text" id="cc-search" placeholder="Search country or code..." autocomplete="off" aria-label="Search country or code" />
+                </div>
+                <ul class="cc-list" id="cc-list" role="listbox" aria-label="Countries"></ul>
+              </div>
+            </div>
+            <input id="f-wa" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" required maxlength="15" placeholder="Mobile Number" />
+          </div>
+          <p class="field-error" id="f-wa-err"></p>
+        </div>
+
+        <label class="bump" id="bump">
+          <input type="checkbox" name="toolkit" id="f-toolkit" />
+          <span class="bump-body">
+            <span class="bump-top">
+              <span class="bump-title">📑 I want resource toolkit worth of ₹ 10,000</span>
+              <span class="bump-price"><b>Total ₹499</b><s>₹10,000</s></span>
+            </span>
+            <span class="bump-list">
+              <span>1. Session PDF Material</span>
+              <span>2. 10+ AI Tool Kit</span>
+              <span>3. Multiple AI Agent Link</span>
+              <span>4. 10+ Secret AI Website</span>
+            </span>
+            <span class="bump-note">Delivered directly to your registered email.</span>
+          </span>
+        </label>
+
+        <p class="reg-warn">⚠️ Note: We do not provide recorded sessions. Live attendance is required.</p>
+
+        <div class="reg-consent">
+          <input type="checkbox" id="f-consent" name="consent" checked required />
+          <label for="f-consent">I agree to receive workshop link, updates and reminders on WhatsApp.</label>
+        </div>
+        <p class="field-error" id="f-consent-err"></p>
+
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="form-alert" role="alert" hidden></div>
+
+        <button type="submit" class="reg-submit">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn-label">Proceed to Payment — ₹99 (Incl. 18% GST)</span>
+        </button>
+        <p class="reg-secure"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Secured by Razorpay &bull; 256-Bit SSL Encryption</p>
+      </form>
     </div>
 
-    <form class="reg-form" id="reg-form" novalidate data-step="1">
-      <fieldset class="pkg" id="f-pkg">
-        <legend>Choose Your Package</legend>
-        <div class="pkg-options">
-          <label class="pkg-opt">
-            <input type="radio" name="package" value="session" />
-            <span class="pkg-radio" aria-hidden="true"></span>
-            <span class="pkg-body"><span class="pkg-name">Session Only</span><span class="pkg-desc">3-hour live, hands-on session</span></span>
-            <span class="pkg-price">₹99</span>
-          </label>
-          <label class="pkg-opt">
-            <input type="radio" name="package" value="bundle" />
-            <span class="pkg-radio" aria-hidden="true"></span>
-            <span class="pkg-body"><span class="pkg-name">Session + Document</span><span class="pkg-desc">The live session plus the session document</span></span>
-            <span class="pkg-price">₹499</span>
-          </label>
-        </div>
-        <p class="field-error" id="f-pkg-err"></p>
-      </fieldset>
-
-      <p class="reg-section-title">Your details</p>
-      <div class="field">
-        <label for="f-name">Full name</label>
-        <input id="f-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="e.g. Ananya Sharma" />
-        <p class="field-error" id="f-name-err"></p>
-      </div>
-      <div class="field">
-        <label for="f-wa">WhatsApp number</label>
-        <div class="input-prefix">
-          <span>+91</span>
-          <input id="f-wa" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" required maxlength="14" placeholder="98765 43210" />
-        </div>
-        <p class="field-hint">Session link and updates will be sent here.</p>
-        <p class="field-error" id="f-wa-err"></p>
-      </div>
-      <div class="field">
-        <label for="f-email">Email address</label>
-        <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@company.com" />
-        <p class="field-error" id="f-email-err"></p>
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label for="f-role">Current job role</label>
-          <input id="f-role" name="role" type="text" list="role-list" autocomplete="organization-title" required maxlength="80" placeholder="e.g. HR Executive" />
-          <datalist id="role-list">
-            <option value="IT Professional"></option><option value="Digital Marketer"></option><option value="HR Executive"></option>
-            <option value="Sales Professional"></option><option value="Manager"></option><option value="Freelancer"></option>
-            <option value="Job Seeker"></option><option value="Student"></option><option value="Business Owner"></option>
-          </datalist>
-          <p class="field-error" id="f-role-err"></p>
-        </div>
-        <div class="field">
-          <label for="f-company">Company name <small>(optional)</small></label>
-          <input id="f-company" name="company" type="text" autocomplete="organization" maxlength="100" placeholder="e.g. Infosys" />
-          <p class="field-hint">Freelancer or job seeker? Leave blank.</p>
-        </div>
-      </div>
-      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-
-      <div class="reg-total" aria-live="polite">
-        <span>Total payable</span>
-        <strong data-total>Choose a package</strong>
-      </div>
-
-      <div class="form-alert" role="alert" hidden></div>
-
-      <button type="submit" class="btn btn-primary btn-lg btn-block reg-submit">
-        <span class="btn-label">Register Now</span>
-        <span class="spinner" aria-hidden="true"></span>
-      </button>
-      <p class="reg-fine">After registering, you'll pay securely via Razorpay to confirm your seat.</p>
-    </form>
-
-    <div class="reg-pay" data-step="2" hidden>
-      <div class="reg-pay-icon"><svg class="ic"><use href="#i-check"/></svg></div>
-      <h3>Your details are registered</h3>
-      <p>Registration ID: <strong class="reg-id"></strong></p>
-      <dl class="reg-order">
-        <div><dt>Package</dt><dd data-pay-pkg></dd></div>
-        <div class="reg-order-total"><dt>Final amount</dt><dd data-pay-amt></dd></div>
-      </dl>
-      <a href="#" class="btn btn-primary btn-lg btn-block reg-pay-btn" target="_blank" rel="noopener">
-        <svg class="ic"><use href="#i-lock"/></svg><span data-pay-label>Pay securely</span>
-      </a>
-      <button type="button" class="reg-restart" data-restart>Registering someone else? Start a new registration</button>
+    <div class="reg-done" id="reg-done" hidden tabindex="-1">
+      <span class="reg-done-ic"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <h3>Payment confirmed</h3>
+      <p>Thank you for registering. Taking you to your confirmation page…</p>
     </div>
   </div>
 </dialog>
 
-<script src="/ai-landing-shared/main.js" defer></script>
-<script src="/working-professionals/js/main.js?v=2" defer></script>
-<script src="/working-professionals/js/motion.js?v=2" defer></script>
+<script src="/working-professionals/js/motion.js?v=4" defer></script>
+<script src="/working-professionals/js/countries.js?v=1" defer></script>
+<script src="/working-professionals/js/main.js?v=4" defer></script>
 </body>
 </html>
