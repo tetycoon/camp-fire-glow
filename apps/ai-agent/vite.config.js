@@ -30,5 +30,8 @@ const prerender = () => {
 export default defineConfig({
   base: './', // works from any folder or domain
   plugins: [prerender()],
+  // This app has its own plain CSS. An inline config stops Vite from picking up
+  // the parent repo's postcss.config.js (Tailwind), which this app doesn't use.
+  css: { postcss: {} },
   build: { target: 'es2022', chunkSizeWarningLimit: 700 },
 });
