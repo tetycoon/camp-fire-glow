@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   'use strict';
   const S = window.SITE || {};
   const $ = (q, el = document) => el.querySelector(q);
@@ -131,7 +131,7 @@
   const form = $('#form'), fail = $('#fail'), send = $('#send');
   const F = { name: $('#name'), phone: $('#phone'), email: $('#email') };
   const code = $('#code'), kit = $('#toolkit');
-  const label = () => `Proceed to Payment — ${kit.checked ? ses.toolkit || '₹499' : ses.fee || '₹99'} (Incl. 18% GST)`;
+  const label = () => `Proceed to Payment — ${kit.checked ? ses.toolkit || '₹499' : ses.fee || '₹99'}`;
   const fullPhone = v => {
     let d = v.replace(/[\s().-]/g, '');
     if (code.value !== '91' && !d.startsWith('+')) d = '+' + code.value + d.replace(/^0+/, '');
