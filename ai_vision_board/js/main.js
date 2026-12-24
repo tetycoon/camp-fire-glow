@@ -176,6 +176,8 @@
               reject(new Error(desc || 'Payment failed. Please try again.'));
             }
           });
+          // Close the native <dialog> so Razorpay isn't trapped behind the browser top-layer
+          if (rg.open) rg.close();
           rzp.open();
         });
       }).then(function (res) {
@@ -206,8 +208,10 @@
           rgDoneP.textContent = 'Join our exclusive AI Vision Board 2027 WhatsApp Community below for the live session link & updates.';
         }
         rgJoinWa.href = CONFIG.endpoint + '?action=whatsapp&track=ai_vision_board&orderId=' + encodeURIComponent(doneInfo.orderId);
+        if (!rg.open) { doc.classList.add('rg-open'); rg.showModal(); }
         rgDoneH.focus();
       }).catch(function (err) {
+        if (!rg.open) { doc.classList.add('rg-open'); rg.showModal(); }
         if (err && err.message === 'cancelled') {
           rgErr.textContent = 'Payment was cancelled. Your details are still here — click Proceed to Payment whenever you are ready.';
         } else {
