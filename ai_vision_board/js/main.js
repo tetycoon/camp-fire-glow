@@ -198,7 +198,9 @@
           return { state: 'unconfirmed', orderId: orderId, paymentId: res.paid.razorpay_payment_id };
         });
       }).then(function (doneInfo) {
+        rgForm.style.display = 'none';
         rgForm.hidden = true;
+        rgDone.style.display = '';
         rgDone.hidden = false;
         if (doneInfo.state === 'unconfirmed') {
           rgDoneH.textContent = 'Payment Received';
