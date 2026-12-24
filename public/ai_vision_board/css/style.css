@@ -734,3 +734,6 @@ html.rg-open{overflow:hidden}
   .hx-blob,.hx-links path,.hx-node,.hx-stage,.hx-card,.hx-glass,.hx-bar i,.hx-star{animation:none !important}
   .hx-btn,.hx-btn::after{transition:none}
 }
+
+[hidden]{display:none!important}
+
