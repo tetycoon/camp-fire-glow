@@ -1,165 +1,166 @@
 /* =========================================================
    EDIT YOUR SESSION DETAILS HERE
-   Leave a value as "" to keep the placeholder text in the HTML.
    ========================================================= */
 const CONFIG = {
-  mode: "",           // e.g. "Live online on Zoom" or "In person, Pune"
-
   // WhatsApp enquiry (country code + number, digits only)
   whatsappNumber: "917558133039",
-  whatsappMessage: "Hi, I am interested in joining the AI-Powered Career Development Session. Please share the details.",
+  whatsappMessage: "Hi, I am interested in joining the AI for Working Professionals session. Please share the details.",
 
-  // Google Apps Script web app URL that saves registrations to your Google Sheet ("ai_working_professional").
+  // Google Apps Script web app that saves registrations to the Google Sheet ("ai_working_professional")
+  // and creates the Razorpay order. Keep the prices below in sync with it.
   registrationEndpoint: "https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec",
   razorpayFallbackKey: "rzp_live_T2CbVONQc6qrqj",
-  whatsappCommunity: "https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N",
 
-  // Packages shown in the form. Prices are display only here; the Google Apps Script
-  // sets the real amount from the package key, so keep both in sync.
+  // Prices include 18% GST for Indian numbers.
   packages: {
     session: { name: "Session Only", price: 99 },
-    bundle: { name: "Session + Document", price: 499 }
-  },
-
-  // One Razorpay Payment Page / Payment Link per package (fixed amount on each page).
-  paymentUrls: {
-    session: "",   // ₹99 page,  e.g. https://pages.razorpay.com/ai-session-99
-    bundle: ""     // ₹499 page, e.g. https://pages.razorpay.com/ai-session-499
+    bundle: { name: "Session + Resource Toolkit", price: 499 }
   }
 };
 const inr = (n) => "₹" + Number(n).toLocaleString("en-IN");
 
-document.documentElement.classList.add("js");
-
-/* ---------- Apply config ---------- */
+/* ---------- Small page bits ---------- */
 const waLink = (text = CONFIG.whatsappMessage) =>
   `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
-
 document.querySelectorAll("[data-wa]").forEach((a) => { a.href = waLink(); });
-
-document.querySelectorAll("[data-bind]").forEach((el) => {
-  const value = CONFIG[el.dataset.bind];
-  if (value) el.textContent = value;
-});
 
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
 
-/* ---------- Header: shadow on scroll + mobile menu ---------- */
-const header = document.querySelector(".site-header");
-const nav = document.getElementById("nav");
-const toggle = document.querySelector(".menu-toggle");
-
-const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 8);
-onScroll();
-window.addEventListener("scroll", onScroll, { passive: true });
-
-const setMenu = (open) => {
-  nav.classList.toggle("open", open);
-  toggle.setAttribute("aria-expanded", String(open));
-  toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-};
-// Guarded: a missing menu must never stop the registration code below from running.
-if (nav && toggle) {
-  toggle.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
-  nav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
-}
+/* ---------- Keep UTM / click ids for the whole visit ---------- */
+const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid"];
+(() => {
+  const params = new URLSearchParams(location.search);
+  UTM_KEYS.forEach((k) => {
+    const v = params.get(k);
+    if (v) { try { sessionStorage.setItem(k, v); } catch (_) {} }
+  });
+})();
 
 /* =========================================================
-   REGISTRATION FORM  →  Google Sheet  →  ₹99 Razorpay payment
-   Nothing here pretends to save or take payment: step 2 only
-   appears after the Google Sheet endpoint confirms the save.
+   REGISTRATION POPUP  →  Google Sheet + Razorpay order  →  checkout
+   → server-side signature verification  →  /thank-you
    ========================================================= */
-const regDialog = document.getElementById("register");
+const dialog = document.getElementById("reg-dialog");
 const regForm = document.getElementById("reg-form");
 
-if (regDialog && regForm) {
-  const payStep = regDialog.querySelector('[data-step="2"]');
+if (dialog && regForm) {
+  const canModal = typeof dialog.showModal === "function";
   const alertBox = regForm.querySelector(".form-alert");
   const submitBtn = regForm.querySelector(".reg-submit");
-  const title = document.getElementById("reg-title");
-  const dots = regDialog.querySelectorAll("[data-step-dot]");
-  const canModal = typeof regDialog.showModal === "function";
-  let lastTrigger = null;
+  const submitLabel = submitBtn.querySelector(".btn-label");
+  const regView = document.getElementById("reg-view");
+  const doneBox = document.getElementById("reg-done");
+  const toolkit = document.getElementById("f-toolkit");
+  const bump = document.getElementById("bump");
+  const consent = document.getElementById("f-consent");
   let attempted = false;
+  let lastTrigger = null;
+  let busy = false;
 
-  /* ---- package selection ---- */
-  const pkgFieldset = document.getElementById("f-pkg");
-  const pkgErr = document.getElementById("f-pkg-err");
-  const radios = [...regForm.querySelectorAll('input[name="package"]')];
-  const totalEl = regForm.querySelector("[data-total]");
-  const sumPkg = regDialog.querySelector("[data-sum-pkg]");
-  const sumFee = regDialog.querySelector("[data-sum-fee]");
-  const selectedPkg = () => radios.find((r) => r.checked)?.value || "";
+  /* ---- country code picker ---- */
+  const COUNTRIES = (window.TT_COUNTRIES || [["+91", "India", "IN", "🇮🇳"]]).map(([code, name, iso, flag]) => ({ code, name, iso, flag }));
+  let country = COUNTRIES.find((c) => c.code === "+91") || COUNTRIES[0];
+  const cc = document.getElementById("cc");
+  const ccBtn = document.getElementById("cc-btn");
+  const ccPanel = document.getElementById("cc-panel");
+  const ccSearch = document.getElementById("cc-search");
+  const ccList = document.getElementById("cc-list");
+  const ccFlag = document.getElementById("cc-flag");
+  const ccCode = document.getElementById("cc-code");
+  const isIndia = () => country.code === "+91";
 
-  const renderPackage = () => {
-    const key = selectedPkg();
-    const pkg = CONFIG.packages[key];
-    radios.forEach((r) => r.closest(".pkg-opt").classList.toggle("is-checked", r.checked));
-    if (pkg) {
-      totalEl.textContent = inr(pkg.price);
-      totalEl.classList.remove("empty");
-      sumPkg.textContent = `Package: ${pkg.name}`;
-      sumFee.textContent = inr(pkg.price);
-      pkgFieldset.removeAttribute("aria-invalid");
-      pkgErr.textContent = "";
-    } else {
-      totalEl.textContent = "Choose a package";
-      totalEl.classList.add("empty");
-    }
-  };
-  radios.forEach((r) => r.addEventListener("change", renderPackage));
-  renderPackage();
-
-  const checkPackage = () => {
-    if (selectedPkg()) return true;
-    pkgFieldset.setAttribute("aria-invalid", "true");
-    pkgFieldset.setAttribute("aria-describedby", "f-pkg-err");
-    pkgErr.textContent = "Please choose a package.";
-    return false;
-  };
-
-  /* ---- open / close ---- */
-  const openReg = (trigger) => {
-    if (!canModal) { document.getElementById("pricing")?.scrollIntoView(); return; }
-    lastTrigger = trigger;
-    const wanted = trigger?.dataset.package;
-    if (wanted && payStep.hidden) {
-      const r = radios.find((x) => x.value === wanted);
-      if (r) { r.checked = true; renderPackage(); }
-    }
-    regDialog.showModal();
-    document.body.classList.add("modal-open");
-    if (window.TTMeta && payStep.hidden) {
-      const sel = selectedPkg();
-      const pkgObj = sel && CONFIG.packages[sel] ? CONFIG.packages[sel] : null;
-      window.TTMeta.trackInitiateCheckout({
-        contentId: "working_professionals",
-        contentName: pkgObj ? `Working Professional Session (${pkgObj.name})` : "Working Professional Session",
-        contentCategory: "AI Session Checkout",
-        value: pkgObj ? pkgObj.price : 99,
-        currency: "INR",
-        numItems: 1
-      });
-    }
-    if (!payStep.hidden) return;
-    if (!CONFIG.registrationEndpoint) showNotConnected();
-    // focus on desktop only; on phones this would pop the keyboard over the summary
-    if (window.matchMedia("(min-width: 721px)").matches) {
-      (selectedPkg() ? regForm.elements.name : radios[0]).focus();
-    }
-  };
-
-  document.querySelectorAll("[data-cta]").forEach((a) => {
-    a.addEventListener("click", (e) => { e.preventDefault(); openReg(a); });
+  const items = COUNTRIES.map((c, i) => {
+    const li = document.createElement("li");
+    li.setAttribute("role", "option");
+    li.id = `cc-opt-${i}`;
+    li.dataset.i = i;
+    const f = document.createElement("span"); f.textContent = c.flag;
+    const n = document.createElement("span"); n.className = "n"; n.textContent = c.name;
+    const k = document.createElement("span"); k.className = "c"; k.textContent = c.code;
+    li.append(f, n, k);
+    ccList.appendChild(li);
+    return li;
   });
-  regDialog.querySelector("[data-close]").addEventListener("click", () => regDialog.close());
-  regDialog.addEventListener("click", (e) => { if (e.target === regDialog) regDialog.close(); }); // backdrop
-  regDialog.addEventListener("close", () => {
-    document.body.classList.remove("modal-open");
-    if (lastTrigger && lastTrigger.tabIndex !== -1) lastTrigger.focus();
+  const emptyLi = document.createElement("li");
+  emptyLi.className = "empty"; emptyLi.textContent = "No results found"; emptyLi.hidden = true;
+  ccList.appendChild(emptyLi);
+
+  const visibleItems = () => items.filter((li) => !li.hidden);
+  let activeIdx = -1;
+  const setActive = (li) => {
+    items.forEach((x) => x.classList.remove("is-active"));
+    if (li) { li.classList.add("is-active"); li.scrollIntoView({ block: "nearest" }); ccSearch.setAttribute("aria-activedescendant", li.id); }
+    activeIdx = li ? visibleItems().indexOf(li) : -1;
+  };
+  const filterCountries = () => {
+    const q = ccSearch.value.trim().toLowerCase();
+    items.forEach((li, i) => {
+      const c = COUNTRIES[i];
+      li.hidden = !!q && !(c.name.toLowerCase().includes(q) || c.code.includes(q) || c.iso.toLowerCase().includes(q));
+    });
+    emptyLi.hidden = visibleItems().length > 0;
+    setActive(null);
+  };
+  const openCc = () => {
+    ccPanel.hidden = false;
+    ccBtn.setAttribute("aria-expanded", "true");
+    ccSearch.value = "";
+    filterCountries();
+    items.forEach((li, i) => li.setAttribute("aria-selected", String(COUNTRIES[i] === country)));
+    const sel = items[COUNTRIES.indexOf(country)];
+    if (sel) sel.scrollIntoView({ block: "nearest" });
+    setTimeout(() => ccSearch.focus(), 30);
+  };
+  const closeCc = (focusBtn) => {
+    if (ccPanel.hidden) return;
+    ccPanel.hidden = true;
+    ccBtn.setAttribute("aria-expanded", "false");
+    if (focusBtn) ccBtn.focus();
+  };
+  const pickCountry = (c) => {
+    country = c;
+    ccFlag.textContent = c.flag;
+    ccCode.textContent = c.code;
+    ccBtn.setAttribute("aria-label", `Country code: ${c.name} ${c.code}`);
+    closeCc(false);
+    regForm.elements.whatsapp.focus();
+    if (regForm.elements.whatsapp.getAttribute("aria-invalid")) checkField("whatsapp");
+    renderPrice();
+  };
+  ccBtn.addEventListener("click", () => (ccPanel.hidden ? openCc() : closeCc(true)));
+  ccSearch.addEventListener("input", filterCountries);
+  ccSearch.addEventListener("keydown", (e) => {
+    const vis = visibleItems();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!vis.length) return;
+      const next = e.key === "ArrowDown" ? Math.min(vis.length - 1, activeIdx + 1) : Math.max(0, activeIdx - 1);
+      setActive(vis[next]);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const li = vis[activeIdx] || (vis.length === 1 ? vis[0] : null);
+      if (li) pickCountry(COUNTRIES[+li.dataset.i]);
+    }
   });
+  ccList.addEventListener("click", (e) => {
+    const li = e.target.closest("li[data-i]");
+    if (li) pickCountry(COUNTRIES[+li.dataset.i]);
+  });
+  dialog.addEventListener("click", (e) => { if (!cc.contains(e.target)) closeCc(false); });
+
+  /* ---- price / package ---- */
+  const pkgKey = () => (toolkit.checked ? "bundle" : "session");
+  const SUBMIT_TEXT = () => {
+    const price = CONFIG.packages[pkgKey()].price;
+    return `Proceed to Payment — ${inr(price)}${isIndia() ? " (Incl. 18% GST)" : ""}`;
+  };
+  const renderPrice = () => {
+    bump.classList.toggle("is-on", toolkit.checked);
+    if (!busy) submitLabel.textContent = SUBMIT_TEXT();
+  };
+  toolkit.addEventListener("change", renderPrice);
+  renderPrice();
 
   /* ---- alerts (built with DOM nodes, never innerHTML with user input) ---- */
   const showAlert = (text, { type = "warn", linkText, linkHref } = {}) => {
@@ -171,40 +172,82 @@ if (regDialog && regForm) {
       alertBox.append(" ", a);
     }
     alertBox.hidden = false;
+    alertBox.scrollIntoView({ block: "nearest" });
   };
   const hideAlert = () => { alertBox.hidden = true; };
 
-  const detailsMessage = (d, extra = "") => {
-    const pkg = CONFIG.packages[d.package];
-    return `Hi, I would like to register for the AI-Powered Career Development Session.\n\n` +
-      (pkg ? `Package: ${pkg.name} (${inr(pkg.price)})\n` : "") +
-      `Name: ${d.name}\nWhatsApp: ${d.whatsapp}\nEmail: ${d.email}\nJob role: ${d.role}` +
-      (d.company ? `\nCompany: ${d.company}` : "") + extra;
+  const setLoading = (on, label) => {
+    busy = on;
+    submitBtn.classList.toggle("loading", on);
+    submitBtn.disabled = on;
+    submitLabel.textContent = on ? label : SUBMIT_TEXT();
   };
 
-  function showNotConnected(data) {
-    showAlert("Online registration isn't connected yet.", {
-      linkText: data ? "Send these details on WhatsApp to register" : "Register on WhatsApp instead",
-      linkHref: data ? waLink(detailsMessage(data)) : waLink()
-    });
-  }
+  /* ---- open / close ---- */
+  const openReg = (trigger) => {
+    lastTrigger = trigger || null;
+    if (!canModal) { dialog.setAttribute("open", ""); dialog.scrollIntoView(); return; }
+    if (!dialog.open) dialog.showModal();
+    document.body.classList.add("modal-open");
+    if (window.TTMeta && doneBox.hidden) {
+      window.TTMeta.trackInitiateCheckout({
+        contentId: "working_professionals",
+        contentName: `Working Professional Session (${CONFIG.packages[pkgKey()].name})`,
+        contentCategory: "AI Session Checkout",
+        value: CONFIG.packages[pkgKey()].price,
+        currency: "INR",
+        numItems: 1
+      });
+    }
+    // Focus the first field on desktop only; on phones it would pop the keyboard over the form.
+    if (window.matchMedia("(min-width: 721px)").matches && doneBox.hidden) regForm.elements.name.focus();
+  };
+  const closeReg = () => { closeCc(false); if (dialog.open) dialog.close(); };
+
+  document.querySelectorAll("[data-cta]").forEach((a) => {
+    a.addEventListener("click", (e) => { e.preventDefault(); openReg(a); });
+  });
+  dialog.querySelector("[data-close]").addEventListener("click", closeReg);
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) closeReg(); }); // backdrop
+  dialog.addEventListener("cancel", (e) => {
+    // Escape closes the country list first, then the popup.
+    if (!ccPanel.hidden) { e.preventDefault(); closeCc(true); }
+  });
+  dialog.addEventListener("close", () => {
+    document.body.classList.remove("modal-open");
+    if (lastTrigger && lastTrigger.tabIndex !== -1 && !busy) lastTrigger.focus();
+  });
+
+  const reopen = () => {
+    if (canModal && !dialog.open) { dialog.showModal(); document.body.classList.add("modal-open"); }
+  };
+
+  const detailsMessage = (d, extra = "") =>
+    `Hi, I would like to register for the AI for Working Professionals session.\n\n` +
+    `Package: ${CONFIG.packages[d.package].name} (${inr(CONFIG.packages[d.package].price)})\n` +
+    `Name: ${d.name}\nWhatsApp: ${d.whatsapp}\nEmail: ${d.email}` + extra;
 
   /* ---- validation ---- */
-  const normalisePhone = (v) => {
+  const phoneDigits = (v) => {
     let d = v.replace(/\D/g, "");
-    if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
-    if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+    if (isIndia()) {
+      if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+      if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+    }
     return d;
   };
   const rules = {
     name: (v) => v.trim().length >= 2 || "Please enter your full name.",
-    whatsapp: (v) => /^[6-9]\d{9}$/.test(normalisePhone(v)) || "Enter a valid 10-digit Indian mobile number.",
     email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "Enter a valid email address.",
-    role: (v) => v.trim().length >= 2 || "Please enter your current job role."
+    whatsapp: (v) => {
+      const d = phoneDigits(v);
+      if (isIndia()) return /^[6-9]\d{9}$/.test(d) || "Enter a valid 10-digit Indian mobile number.";
+      return (d.length >= 7 && d.length <= 15) || "Enter a valid WhatsApp number.";
+    }
   };
-  const errorIds = { name: "f-name-err", whatsapp: "f-wa-err", email: "f-email-err", role: "f-role-err" };
+  const errorIds = { name: "f-name-err", email: "f-email-err", whatsapp: "f-wa-err" };
 
-  const checkField = (name) => {
+  function checkField(name) {
     const input = regForm.elements[name];
     const result = rules[name](input.value);
     const err = document.getElementById(errorIds[name]);
@@ -218,6 +261,11 @@ if (regDialog && regForm) {
     input.setAttribute("aria-describedby", errorIds[name]);
     err.textContent = result;
     return false;
+  }
+  const checkConsent = () => {
+    const err = document.getElementById("f-consent-err");
+    err.textContent = consent.checked ? "" : "Please agree to receive the session link on WhatsApp.";
+    return consent.checked;
   };
 
   Object.keys(rules).forEach((name) => {
@@ -225,128 +273,78 @@ if (regDialog && regForm) {
     input.addEventListener("blur", () => { if (attempted || input.value) checkField(name); });
     input.addEventListener("input", () => { if (input.getAttribute("aria-invalid")) checkField(name); });
   });
+  regForm.elements.whatsapp.addEventListener("input", (e) => {
+    const clean = e.target.value.replace(/[^\d\s]/g, "");
+    if (clean !== e.target.value) e.target.value = clean;
+  });
+  consent.addEventListener("change", () => { if (attempted) checkConsent(); });
 
-  /* ---- step 2: payment ---- */
-  const showPayStep = (id, data, amount) => {
-    const pkg = CONFIG.packages[data.package];
-    regForm.hidden = true;
-    payStep.hidden = false;
-    title.textContent = "Complete your payment";
-    dots[0].classList.replace("active", "done");
-    dots[1].classList.add("active");
-    payStep.querySelector(".reg-id").textContent = id;
-    payStep.querySelector("[data-pay-pkg]").textContent = pkg.name;
-    payStep.querySelector("[data-pay-amt]").textContent = inr(amount);
-    sumPkg.textContent = `Package: ${pkg.name}`;
-    sumFee.textContent = inr(amount);
-
-    const payBtn = payStep.querySelector(".reg-pay-btn");
-    const payLabel = payStep.querySelector("[data-pay-label]");
-    const url = CONFIG.paymentUrls[data.package];
-    if (url) {
-      payBtn.href = url;
-      payLabel.textContent = `Pay ${inr(amount)} securely`;
+  /* ---- Razorpay script (requested in <head>; wait for it, else add a fresh tag) ---- */
+  const loadRazorpayScript = () => new Promise((resolve) => {
+    if (window.Razorpay) { resolve(true); return; }
+    const inject = () => {
+      const s = document.createElement("script");
+      s.src = "https://checkout.razorpay.com/v1/checkout.js";
+      s.onload = () => resolve(Boolean(window.Razorpay));
+      s.onerror = () => resolve(false);
+      document.body.appendChild(s);
+    };
+    if (document.querySelector('script[src*="checkout.razorpay.com"]')) {
+      setTimeout(() => { if (window.Razorpay) resolve(true); else inject(); }, 1500);
     } else {
-      // Registration is saved, but no payment page is configured yet: hand off to WhatsApp honestly.
-      payBtn.href = waLink(detailsMessage(data, `\nRegistration ID: ${id}\n\nPlease share the ${inr(amount)} payment link.`));
-      payLabel.textContent = `Get the ${inr(amount)} payment link on WhatsApp`;
+      inject();
     }
-    payBtn.focus();
-    try { sessionStorage.setItem("tt-reg2", JSON.stringify({ id, data, amount })); } catch (_) {}
-  };
-
-  // If they already registered in this browser session, reopen at the payment step.
-  try {
-    const saved = JSON.parse(sessionStorage.getItem("tt-reg2") || "null");
-    if (saved && saved.id && CONFIG.packages[saved.data?.package] && saved.amount) showPayStep(saved.id, saved.data, saved.amount);
-  } catch (_) {}
-
-  // "Start a new registration" — back to step 1 with a clean form
-  regDialog.querySelector("[data-restart]").addEventListener("click", () => {
-    try { sessionStorage.removeItem("tt-reg2"); } catch (_) {}
-    regForm.reset();
-    attempted = false;
-    hideAlert();
-    renderPackage();
-    sumPkg.textContent = "3 hours · Live, hands-on · Choose a package below";
-    sumFee.innerHTML = "<span>from</span>₹99";
-    payStep.hidden = true;
-    regForm.hidden = false;
-    title.textContent = "Reserve your seat";
-    dots[1].classList.remove("active");
-    dots[0].classList.replace("done", "active");
-    radios[0].focus();
   });
 
   /* ---- submit ---- */
-  const TEST_EMAILS = ["ambroseselva001@gmail.com", "techtycoondigitalsolutions@gmail.com"];
-  const loadRazorpayScript = () => new Promise((resolve) => {
-    if (window.Razorpay) { resolve(true); return; }
-    const existing = document.getElementById("razorpay-script");
-    if (existing) {
-      existing.addEventListener("load", () => resolve(Boolean(window.Razorpay)), { once: true });
-      existing.addEventListener("error", () => resolve(false), { once: true });
-      return;
-    }
-    const script = document.createElement("script");
-    script.id = "razorpay-script";
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = () => resolve(Boolean(window.Razorpay));
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
+  // Emails listed here pay ₹1 instead of the full price (for testing the live payment flow).
+  // Add your own test addresses, e.g. ["you@example.com"].
+  const TEST_EMAILS = [];
 
   regForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     attempted = true;
     hideAlert();
+    closeCc(false);
     if (regForm.elements.website.value) return; // spam bot
 
-    const pkgOk = checkPackage();
     const invalid = Object.keys(rules).filter((n) => !checkField(n));
-    if (!pkgOk) { radios[0].focus(); return; }
+    const consentOk = checkConsent();
     if (invalid.length) { regForm.elements[invalid[0]].focus(); return; }
+    if (!consentOk) { consent.focus(); return; }
 
     const params = new URLSearchParams(location.search);
     const data = {
-      package: selectedPkg(),
+      package: pkgKey(),
       name: regForm.elements.name.value.trim(),
-      whatsapp: "+91" + normalisePhone(regForm.elements.whatsapp.value),
-      email: regForm.elements.email.value.trim().toLowerCase(),
-      role: regForm.elements.role.value.trim(),
-      company: regForm.elements.company.value.trim()
+      whatsapp: country.code + phoneDigits(regForm.elements.whatsapp.value),
+      email: regForm.elements.email.value.trim().toLowerCase()
     };
 
-    if (!CONFIG.registrationEndpoint) { showNotConnected(data); return; }
-
     const pkg = CONFIG.packages[data.package];
+    const isBundle = data.package === "bundle";
+    const international = !isIndia();
     const isTestEmail = TEST_EMAILS.includes(data.email);
     const finalAmount = isTestEmail ? 1 : pkg.price;
-    const isBundle = data.package === "bundle";
-    const baseAmount = isTestEmail ? 1 : Math.round((finalAmount / 1.18) * 100) / 100;
-    const gstAmount = isTestEmail ? 0 : Math.round((finalAmount - baseAmount) * 100) / 100;
+    // GST applies to Indian buyers only; prices are GST-inclusive.
+    const baseAmount = isTestEmail || international ? finalAmount : Math.round((finalAmount / 1.18) * 100) / 100;
+    const gstAmount = isTestEmail || international ? 0 : Math.round((finalAmount - baseAmount) * 100) / 100;
     const courseName = isBundle
       ? "AI Secrets Revealed Masterclass (AI for Working Professionals) + Resource Toolkit"
       : "AI Secrets Revealed Masterclass (AI for Working Professionals)";
     const clientLeadId = "lead_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 9);
 
-    const utm = {
-      utm_source: params.get("utm_source") || sessionStorage.getItem("utm_source") || "",
-      utm_medium: params.get("utm_medium") || sessionStorage.getItem("utm_medium") || "",
-      utm_campaign: params.get("utm_campaign") || sessionStorage.getItem("utm_campaign") || "",
-      utm_content: params.get("utm_content") || sessionStorage.getItem("utm_content") || "",
-      utm_term: params.get("utm_term") || sessionStorage.getItem("utm_term") || "",
-      gclid: params.get("gclid") || sessionStorage.getItem("gclid") || "",
-      fbclid: params.get("fbclid") || sessionStorage.getItem("fbclid") || ""
-    };
+    const utm = {};
+    UTM_KEYS.forEach((k) => {
+      let v = params.get(k) || "";
+      if (!v) { try { v = sessionStorage.getItem(k) || ""; } catch (_) {} }
+      utm[k] = v;
+    });
 
-    submitBtn.classList.add("loading");
-    submitBtn.querySelector(".btn-label").textContent = "Initiating Checkout…";
+    setLoading(true, "Initiating Secure Checkout…");
     try {
       const rzpLoaded = await loadRazorpayScript();
-      if (!rzpLoaded) {
-        throw new Error("Failed to load Razorpay payment gateway. Please try again.");
-      }
+      if (!rzpLoaded) throw new Error("We couldn't load the payment gateway. Please check your connection and try again, or");
 
       const payload = {
         leadId: clientLeadId,
@@ -360,10 +358,10 @@ if (regDialog && regForm) {
         name: data.name,
         email: data.email,
         phone: data.whatsapp,
-        countryCode: "+91",
-        isInternational: false,
+        countryCode: country.code,
+        isInternational: international,
         language: "Online Session (Live)",
-        batch: `${pkg.name}${data.role ? ` — ${data.role}` : ""}${data.company ? ` (${data.company})` : ""}`,
+        batch: pkg.name,
         preferredSlot: "Upcoming Batch (Date Announced in WhatsApp)",
         hasPdfMaterial: isBundle ? "YES" : "NO",
         course: courseName,
@@ -372,7 +370,7 @@ if (regDialog && regForm) {
         amount: finalAmount,
         sessionDate: "To Be Announced",
         sessionTime: "To Be Announced",
-        companyName: data.company,
+        companyName: "",
         gstin: "",
         seats: 1
       };
@@ -384,7 +382,7 @@ if (regDialog && regForm) {
       });
       const json = await res.json();
       if (!res.ok || !json.success || !json.orderId) {
-        throw new Error(json.error || "Registration could not be saved");
+        throw new Error(json.error || "Your registration could not be saved. Please try again, or");
       }
 
       const registrationId = String(json.leadId || json.orderId || clientLeadId).trim();
@@ -431,32 +429,33 @@ if (regDialog && regForm) {
         currency: "INR",
         name: "TECH TYCOON DIGITAL SOLUTION LLP",
         description: `${courseName} (${pkg.name})`,
-        prefill: {
-          name: data.name,
-          email: data.email,
-          contact: data.whatsapp
-        },
+        prefill: { name: data.name, email: data.email, contact: data.whatsapp },
         notes: {
           product_key: "ai_masterclass",
           track: "AI for Working Professionals",
           track_id: "professionals",
           course: courseName,
           hasPdfMaterial: isBundle ? "YES" : "NO",
-          role: data.role,
-          company: data.company || "N/A"
+          role: "N/A",
+          company: "N/A"
         },
-        theme: { color: "#0b2256" },
+        theme: { color: "#2563eb" },
         handler: async (response) => {
+          reopen();
           const paymentId = String(response?.razorpay_payment_id || "").trim();
           const orderId = String(response?.razorpay_order_id || json.orderId || "").trim();
           const signature = String(response?.razorpay_signature || "").trim();
           if (!paymentId || !orderId || !signature) {
-            showAlert("Payment verification failed: Missing Razorpay signature or payment ID.", { type: "error" });
+            setLoading(false);
+            showAlert("Payment verification failed: the payment details from Razorpay were incomplete. Please", {
+              type: "error",
+              linkText: "message us on WhatsApp",
+              linkHref: waLink(detailsMessage(data, paymentId ? `\nPayment ID: ${paymentId}` : ""))
+            });
             return;
           }
 
-          submitBtn.classList.add("loading");
-          submitBtn.querySelector(".btn-label").textContent = "Verifying Payment…";
+          setLoading(true, "Verifying Payment…");
           try {
             const verifyRes = await fetch(CONFIG.registrationEndpoint, {
               method: "POST",
@@ -466,7 +465,7 @@ if (regDialog && regForm) {
                 razorpay_order_id: orderId,
                 razorpay_payment_id: paymentId,
                 razorpay_signature: signature,
-                isInternational: false,
+                isInternational: international,
                 email: data.email,
                 name: data.name,
                 language: "Online Session (Live)",
@@ -478,7 +477,7 @@ if (regDialog && regForm) {
                 baseAmount,
                 gstAmount,
                 amount: finalAmount,
-                companyName: data.company,
+                companyName: "",
                 gstin: "",
                 leadSource: "Direct",
                 hasPdfMaterial: isBundle ? "YES" : "NO",
@@ -487,7 +486,7 @@ if (regDialog && regForm) {
             });
             const verifyData = await verifyRes.json();
             if (!verifyData || !verifyData.success) {
-              throw new Error(verifyData?.error || "Unable to verify payment signature.");
+              throw new Error(verifyData?.error || "We couldn't verify your payment.");
             }
 
             if (window.TTMeta) {
@@ -520,46 +519,46 @@ if (regDialog && regForm) {
               try { localStorage.setItem(`inv_tok_${paymentId}`, verifyData.invoiceToken); } catch (_) {}
             }
 
+            // Verified: show the confirmation, then go to the shared thank-you page.
+            regView.hidden = true;
+            doneBox.hidden = false;
+            doneBox.focus();
             const thankYouUrl = `/thank-you?paymentId=${encodeURIComponent(paymentId)}&orderId=${encodeURIComponent(orderId)}&track=professionals`;
-            window.location.href = thankYouUrl;
+            setTimeout(() => { window.location.href = thankYouUrl; }, 900);
           } catch (verifyErr) {
-            if (!regDialog.open && canModal) regDialog.showModal();
-            showAlert(verifyErr?.message || "Could not verify payment. Please contact +91 7558133039.", {
+            setLoading(false);
+            showAlert(`${verifyErr?.message || "We couldn't verify your payment."} If money was deducted, it is safe. Please contact +91 7558133039 or`, {
               type: "error",
-              linkText: "Message us on WhatsApp",
+              linkText: "message us on WhatsApp",
               linkHref: waLink(detailsMessage(data, `\nPayment ID: ${paymentId}\nOrder ID: ${orderId}`))
             });
-          } finally {
-            submitBtn.classList.remove("loading");
-            submitBtn.querySelector(".btn-label").textContent = "Register Now";
           }
         },
         modal: {
           ondismiss: () => {
-            submitBtn.classList.remove("loading");
-            submitBtn.querySelector(".btn-label").textContent = "Register Now";
-            if (!regDialog.open && canModal) regDialog.showModal();
-            showAlert("Payment was not completed. Click Register Now to try again.", { type: "warn" });
+            setLoading(false);
+            reopen();
+            showAlert("Payment was not completed. Click Proceed to Payment to try again.");
           }
         }
       };
 
       const rzp = new window.Razorpay(options);
       rzp.on("payment.failed", () => {
-        if (!regDialog.open && canModal) regDialog.showModal();
+        reopen();
         showAlert("Payment failed. Please try again or contact +91 7558133039.", { type: "error" });
       });
-      if (regDialog.open) regDialog.close();
+      // The popup sits in the browser's top layer, above Razorpay's window, so close it while paying.
+      if (dialog.open) dialog.close();
       rzp.open();
     } catch (err) {
+      setLoading(false);
+      reopen();
       showAlert(err?.message || "We couldn't start payment. Please check your connection and try again, or", {
         type: "error",
         linkText: "register on WhatsApp",
         linkHref: waLink(detailsMessage(data))
       });
-    } finally {
-      submitBtn.classList.remove("loading");
-      submitBtn.querySelector(".btn-label").textContent = "Register Now";
     }
   });
 }
