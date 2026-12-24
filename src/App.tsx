@@ -89,6 +89,13 @@ const ClaudeResourcesRedirect = () => {
   return null;
 };
 
+const AiCybersecurityRedirect = () => {
+  useEffect(() => {
+    window.location.replace("/ai-cybersecurity/" + window.location.search + window.location.hash);
+  }, []);
+  return null;
+};
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -197,6 +204,11 @@ const App = () => (
           <Route path="/claude_resources/" element={<ClaudeResourcesRedirect />} />
           <Route path="/claude-resources" element={<ClaudeResourcesRedirect />} />
           <Route path="/claude-resources/" element={<ClaudeResourcesRedirect />} />
+          <Route path="/ai-cybersecurity" element={<AiCybersecurityRedirect />} />
+          <Route path="/ai_cybersecurity" element={<AiCybersecurityRedirect />} />
+          <Route path="/ai_cybersecurity/" element={<AiCybersecurityRedirect />} />
+          <Route path="/cybersecurity" element={<AiCybersecurityRedirect />} />
+          <Route path="/cybersecurity/" element={<AiCybersecurityRedirect />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
