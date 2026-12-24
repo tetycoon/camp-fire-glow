@@ -131,7 +131,7 @@
   const form = $('#form'), fail = $('#fail'), send = $('#send');
   const F = { name: $('#name'), phone: $('#phone'), email: $('#email') };
   const code = $('#code'), kit = $('#toolkit');
-  const label = () => `Register Now — ${kit.checked ? ses.toolkit || '₹499' : ses.fee || '₹99'} (Incl. 18% GST)`;
+  const label = () => `Proceed to Payment — ${kit.checked ? ses.toolkit || '₹499' : ses.fee || '₹99'} (Incl. 18% GST)`;
   const fullPhone = v => {
     let d = v.replace(/[\s().-]/g, '');
     if (code.value !== '91' && !d.startsWith('+')) d = '+' + code.value + d.replace(/^0+/, '');
@@ -371,7 +371,7 @@
     } catch (err) {
       if (modal && !modal.open) modal.showModal();
       if (err && err.message === 'cancelled') {
-        fail.textContent = 'Payment was cancelled. Your details are still here — click Register Now whenever you are ready.';
+        fail.textContent = 'Payment was cancelled. Your details are still here — click Proceed to Payment whenever you are ready.';
       } else {
         track('form_error', { type: err.message === 'not_connected' ? 'not_connected' : 'submit' });
         const a = document.createElement('a');
