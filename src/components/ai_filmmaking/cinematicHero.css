@@ -404,6 +404,19 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 18px rgba(var(--ch-cyan), 0.12);
 }
 
+/* ---------- load order: the headline intro plays first ----------
+   The ambient background loops hold on their first frame until the hero is
+   marked live (after the headline words land), then run as normal. Pausing
+   rather than delaying means they start from frame one with no jump. */
+.ch-hero:not(.ch-hero--live) .ch-kenburns,
+.ch-hero:not(.ch-hero--live) .ch-cloud,
+.ch-hero:not(.ch-hero--live) .ch-lightning,
+.ch-hero:not(.ch-hero--live) .ch-island,
+.ch-hero:not(.ch-hero--live) .ch-rays,
+.ch-hero:not(.ch-hero--live) .ch-fog {
+  animation-play-state: paused;
+}
+
 /* ---------- accessibility + low-power ---------- */
 
 @media (prefers-reduced-motion: reduce) {

@@ -25,7 +25,7 @@ import {
  * Real-time 3D hero scene.
  * "Shadow Dragon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
  *
- * Everything runs on one seamless 20 s loop (u = 0…1):
+ * Everything runs on one seamless 20 s loop (u = 0…1), played at SPEED× (≈13.3 s real time):
  *   u 0.00  front 3/4, close push-in with handheld shake, glowing eyes
  *   u 0.20  camera drops under the dragon as it banks over the lens (underside)
  *   u 0.25  left profile, full length
@@ -37,8 +37,12 @@ import {
  */
 
 export const DRAGON_MODEL_URL = '/models/dragon.glb';
-const LOOP = 20;
+const LOOP = 20; // choreography length, in "scene seconds"
 const FLAPS_PER_LOOP = 16;
+// Playback speed of the whole choreography. 1.5 plays the 20 s loop in ~13.3 s
+// (a wingbeat every ~0.83 s). Flight path, wingbeats, tail, camera, embers and
+// smoothing all scale together, so the timing and the seamless loop are unchanged.
+const SPEED = 1.5;
 const TAU = Math.PI * 2;
 const START_U = 0.86; // open on the 3/4 front swing into the close pass
 
@@ -51,6 +55,14 @@ const DEV_PARAMS = import.meta.env.DEV && typeof location !== 'undefined' ? new 
 const DEBUG_U = DEV_PARAMS?.has('dragonU') ? parseFloat(DEV_PARAMS.get('dragonU') ?? '') : NaN;
 const DEBUG_PROFILE = !!DEV_PARAMS?.has('dragonProfile');
 const DEBUG_START = DEV_PARAMS?.has('dragonStart') ? parseFloat(DEV_PARAMS.get('dragonStart') ?? '') : NaN; // live loop from a chosen u
+//   ?dragonFraming   screen position (NDC, view offset included) of snout / tail tip / wing tips
+//                    on window.__dragonFraming; window.__dragonForceU pins u from outside
+const DEBUG_FRAMING = !!DEV_PARAMS?.has('dragonFraming');
+// probe points in bone-local space, measured from the mesh: snout tip, back of skull, tail tip, wing tips
+const PROBES: [string, number, number, number][] = [
+  ['Head', 0, 0, 0.66], ['Head', 0, 0.3, -0.45], ['Jaw', 0, -0.2, 0.44], ['Tail7', 0, 0, -0.82],
+  ['Wing_Finger3b_L', 0.2, -0.6, -1.7], ['Wing_Finger3b_R', -0.2, -0.6, -1.7], ['Hind_Foot_L', 0, 0, 0.3], ['Fore_Foot_L', 0, 0, 0.3],
+];
 
 /** Dev-only: true per-frame cost (CPU + GPU, synced with gl.finish) on window.__dragonFrameMs */
 function FrameProfiler() {
@@ -104,17 +116,43 @@ const BONE_NAMES = [
 type BoneName = (typeof BONE_NAMES)[number];
 
 /*
- * Leg tuck targets, as directions in the dragon's own space (+Z forward, +Y up, +X = its
- * left). Each segment is aimed at its target on top of the Fly clip, so the result does
- * not depend on the rig's local bone axes. Front legs fold back under the chest, hind
- * legs stream back along the tail.
+ * Legs: the Fly clip drives them, but its pose only half-lifts them (they still hang). On top
+ * of the clip, about each joint's own hinge (local X, the only axis the clip rotates legs
+ * about; +X swings a segment backward), go (1) a fixed tuck offset, so front legs fold up under
+ * the chest and hind legs stream back along the tail, and (2) a small sway synced to the
+ * wingbeat, with a phase offset per leg and a lag down each leg (thigh -> foot). Both are
+ * added to the clip's rotation, never replacing it.
  */
-const LEG_CHAINS: { bones: [BoneName, BoneName][]; dirs: [number, number, number][]; side: 1 | -1; phase: number }[] = [
-  { side: 1, phase: 0.0, bones: [['Fore_Thigh_L', 'Fore_Shin_L'], ['Fore_Shin_L', 'Fore_Ankle_L'], ['Fore_Ankle_L', 'Fore_Foot_L']], dirs: [[0.16, -0.42, -0.89], [0.06, 0.62, -0.78], [0, 0.3, -0.95]] },
-  { side: -1, phase: 0.08, bones: [['Fore_Thigh_R', 'Fore_Shin_R'], ['Fore_Shin_R', 'Fore_Ankle_R'], ['Fore_Ankle_R', 'Fore_Foot_R']], dirs: [[-0.16, -0.42, -0.89], [-0.06, 0.62, -0.78], [0, 0.3, -0.95]] },
-  { side: 1, phase: 0.2, bones: [['Hind_Thigh_L', 'Hind_Shin_L'], ['Hind_Shin_L', 'Hind_Ankle_L'], ['Hind_Ankle_L', 'Hind_Foot_L']], dirs: [[0.2, -0.38, -0.9], [0.1, -0.12, -0.99], [0.04, -0.05, -1]] },
-  { side: -1, phase: 0.28, bones: [['Hind_Thigh_R', 'Hind_Shin_R'], ['Hind_Shin_R', 'Hind_Ankle_R'], ['Hind_Ankle_R', 'Hind_Foot_R']], dirs: [[-0.2, -0.38, -0.9], [-0.1, -0.12, -0.99], [-0.04, -0.05, -1]] },
+// Worked out from the Fly pose (where the forearms point forward-down and the hind thighs hang
+// straight down): front legs fold back under the chest, hind legs stream back along the tail.
+const FORE_TUCK = [-21, 140, -29, 0]; // degrees, thigh -> foot
+const HIND_TUCK = [64, -86, 58, 0];
+const LEGS: { bones: BoneName[]; phase: number; tuck: number[] }[] = [
+  { bones: ['Fore_Thigh_L', 'Fore_Shin_L', 'Fore_Ankle_L', 'Fore_Foot_L'], phase: 0.0, tuck: FORE_TUCK },
+  { bones: ['Fore_Thigh_R', 'Fore_Shin_R', 'Fore_Ankle_R', 'Fore_Foot_R'], phase: 0.08, tuck: FORE_TUCK },
+  { bones: ['Hind_Thigh_L', 'Hind_Shin_L', 'Hind_Ankle_L', 'Hind_Foot_L'], phase: 0.2, tuck: HIND_TUCK },
+  { bones: ['Hind_Thigh_R', 'Hind_Shin_R', 'Hind_Ankle_R', 'Hind_Foot_R'], phase: 0.28, tuck: HIND_TUCK },
 ];
+const DEG = Math.PI / 180;
+const LEG_SWAY = [5, 6, 5, 4].map(THREE.MathUtils.degToRad); // per segment, thigh -> foot
+const LEG_LAG = 0.07; // wingbeat cycles of lag per segment
+
+/*
+ * Framing: points that must stay on screen, in bone-local space (measured from the mesh):
+ * snout tip, back of the skull, lower-jaw tip, tail tip. Head points stay inside HEAD_MARGIN
+ * (NDC, a safe margin on every side); the tail tip inside TAIL_MARGIN (just inside the frame).
+ * The camera keeps its choreography and is only re-aimed / pulled back as far as needed.
+ */
+const FRAME_PROBES: { bone: BoneName; p: [number, number, number]; head: boolean }[] = [
+  { bone: 'Head', p: [0, 0, 0.66], head: true },
+  { bone: 'Head', p: [0, 0.3, -0.45], head: true },
+  { bone: 'Jaw', p: [0, -0.2, 0.44], head: true },
+  { bone: 'Tail7', p: [0, 0, -0.82], head: false },
+];
+const HEAD_MARGIN = 0.82;
+const TAIL_MARGIN = 0.96;
+const TAIL_MAX_PULL = 0.3; // the tail may pull the camera back at most this much (fraction of distance)
+const HEAD_MAX_PULL = 0.6;
 // wings swept back into a stoop for the dive
 const WING_CHAINS: { bones: [BoneName, BoneName][]; dirs: [number, number, number][] }[] = [
   { bones: [['Wing_Arm_L', 'Wing_Fore_L'], ['Wing_Fore_L', 'Wing_Hand_L']], dirs: [[0.62, 0.28, -0.73], [0.3, 0.05, -0.95]] },
@@ -124,14 +162,19 @@ const WING_CHAINS: { bones: [BoneName, BoneName][]; dirs: [number, number, numbe
 // loop positions of the set pieces
 const DIVE_U = 0.975; // dive at the camera as it swings round to the front
 const CLIMB_U = 0.07; // then climb away with powerful beats
-const ROAR_U = 0.02; // one short roar in the front close-up
+const ROAR_U = 0.02; // a roar in the front close-up
+const BREATH_U = 0.82; // a breath in the right-profile pass (head in clear profile)
 
 // Head, neck and jaw belong to the Fly clip: in this rig every one of them rests at identity
 // (local X = side-to-side hinge, Y = up, Z = forward) and the clip pitches them only about X.
-// The only procedural layers on top are these, hard-clamped:
+// Teeth and tongue are skinned to the Jaw bone, so they move with it. The mesh is bound with
+// the mouth open and the Fly clip leaves it there (jaw +3°), so the mouth only closes at about
+// -19° on top of the clip. The only procedural layers on top are these, hard-clamped:
 const HEAD_YAW_MAX = THREE.MathUtils.degToRad(15); // look into the turn
 const HEAD_PITCH_MAX = THREE.MathUtils.degToRad(10); // head down into the dive, up on the climb
-const JAW_ROAR_MAX = THREE.MathUtils.degToRad(12); // mouth opening at the roar, eased
+const JAW_CLOSED = THREE.MathUtils.degToRad(-19); // closed mouth in flight
+const JAW_ROAR = THREE.MathUtils.degToRad(16); // opening from closed at the roar
+const JAW_BREATH = THREE.MathUtils.degToRad(10); // opening from closed on the breath
 const AXIS_X = new THREE.Vector3(1, 0, 0);
 const AXIS_Y = new THREE.Vector3(0, 1, 0);
 
@@ -249,6 +292,8 @@ function DragonDirector({
   const fly = useRef<{ action: THREE.AnimationAction; duration: number } | null>(null);
   const animated = useRef(new Set<string>());
   const restQ = useRef(new Map<string, THREE.Quaternion>());
+  // the clip's own pose of every bone we layer on, as last written by the mixer (see below)
+  const clipQ = useRef(new Map<THREE.Bone, THREE.Quaternion>());
   useEffect(() => {
     const clip = THREE.AnimationClip.findByName(animations, 'Fly');
     if (!clip) return;
@@ -305,6 +350,11 @@ function DragonDirector({
       look: new THREE.Vector3(),
       smoothPos: new THREE.Vector3(),
       smoothLook: new THREE.Vector3(),
+      f: new THREE.Vector3(),
+      right: new THREE.Vector3(),
+      up: new THREE.Vector3(),
+      probes: FRAME_PROBES.map(() => new THREE.Vector3()),
+      probeHead: FRAME_PROBES.map(() => false),
       started: false,
     }),
     [],
@@ -314,10 +364,12 @@ function DragonDirector({
   useFrame((state, rawDt) => {
     const g = group.current;
     if (!g) return;
-    const dt = Math.min(rawDt, 0.1);
-    const t = state.clock.elapsedTime + (Number.isFinite(DEBUG_START) ? DEBUG_START : START_U) * LOOP;
-    const pinned = Number.isFinite(DEBUG_U);
-    const u = pinned ? DEBUG_U : (t / LOOP) % 1;
+    // scene time runs SPEED× real time; smoothing uses scene dt so camera/head lag keeps pace
+    const dt = Math.min(rawDt, 0.1) * SPEED;
+    const t = state.clock.elapsedTime * SPEED + (Number.isFinite(DEBUG_START) ? DEBUG_START : START_U) * LOOP;
+    const forcedU = DEBUG_FRAMING ? (window as unknown as { __dragonForceU?: number }).__dragonForceU : undefined;
+    const pinned = Number.isFinite(DEBUG_U) || forcedU !== undefined;
+    const u = forcedU !== undefined ? forcedU : pinned ? DEBUG_U : (t / LOOP) % 1;
     if (import.meta.env.DEV) (window as unknown as { __dragonU: number }).__dragonU = u;
     const p = pointer.current;
     p.x += (p.tx - p.x) * 0.04;
@@ -356,12 +408,24 @@ function DragonDirector({
     shared.forward.set(Math.sin(heading), 0, Math.cos(heading));
 
     // ---------------- skeleton: Fly clip, then procedural layers on top ----------------
+    // The mixer writes a bone only when its clip value changes, and the Fly clip holds the jaw and
+    // several leg joints constant. So the procedural layers below would pile up frame after frame
+    // (a jaw that keeps opening, legs that wind round). Every frame: restore each bone to the clip
+    // pose, let the mixer update it, store the new clip pose, and only then add the layers.
     for (const [name, q] of restQ.current) {
       if (!animated.current.has(name)) rig.bones[name as BoneName]?.quaternion.copy(q);
     }
+    for (const [bone, q] of clipQ.current) bone.quaternion.copy(q);
     if (fly.current) {
       fly.current.action.time = clipPhase * fly.current.duration;
       mixer.update(0);
+    }
+    for (const name of restQ.current.keys()) {
+      const bone = rig.bones[name as BoneName];
+      if (!bone || !animated.current.has(name)) continue;
+      const saved = clipQ.current.get(bone);
+      if (saved) saved.copy(bone.quaternion);
+      else clipQ.current.set(bone, bone.quaternion.clone());
     }
     const addRot = (bone: THREE.Bone | undefined, x: number, y: number, z: number) => {
       if (!bone) return;
@@ -383,14 +447,14 @@ function DragonDirector({
       bone.quaternion.premultiply(tmp.ql);
     };
 
-    // legs tucked: front legs fold under the chest, hind legs stream back; they sway with the beats
-    const tuck = 0.88 + 0.12 * dive;
-    for (const leg of LEG_CHAINS) {
-      const sway = Math.sin(TAU * (clipPhase + leg.phase));
-      leg.bones.forEach(([b, c], i) => {
-        const d = leg.dirs[i];
-        tmp.v.set(d[0], d[1] + 0.09 * sway * (i + 1) * 0.5, d[2]);
-        aim(rig.bones[b], rig.bones[c], tmp.v, tuck);
+    // legs: clip pose + tuck (a little deeper in the dive) + sway with the beats
+    // (stronger on the climb, damped in the dive)
+    const legAmp = (1 + 0.5 * climb) * (1 - 0.6 * dive);
+    for (const leg of LEGS) {
+      leg.bones.forEach((name, i) => {
+        const sway = Math.sin(TAU * (clipPhase - leg.phase - i * LEG_LAG));
+        const angle = leg.tuck[i] * DEG * (1 + 0.15 * dive) + LEG_SWAY[i] * legAmp * sway;
+        rig.bones[name]?.quaternion.multiply(tmp.q.setFromAxisAngle(AXIS_X, angle));
       });
     }
     // wings sweep back into a stoop for the dive
@@ -420,11 +484,10 @@ function DragonDirector({
       tmp.ql.copy(tmp.pq).invert().multiply(tmp.qw).multiply(tmp.pq); // world -> parent space
       head.quaternion.premultiply(tmp.ql);
     }
-    // jaw: closed in flight (as the clip has it); one eased roar, about its X hinge only
-    const roar = bump(u, ROAR_U, 0.022);
-    if (rig.bones.Jaw && roar > 0.001) {
-      rig.bones.Jaw.quaternion.multiply(tmp.q.setFromAxisAngle(AXIS_X, JAW_ROAR_MAX * roar));
-    }
+    // jaw: closed in flight; opens smoothly on the roar and on the breath, about its own X hinge
+    // only (the clip's jaw rotates about X alone, so this never twists)
+    const jawOpen = Math.max(JAW_ROAR * bump(u, ROAR_U, 0.03), JAW_BREATH * bump(u, BREATH_U, 0.025));
+    rig.bones.Jaw?.quaternion.multiply(tmp.q.setFromAxisAngle(AXIS_X, JAW_CLOSED + jawOpen));
     // tail: travelling wave that lags the wingbeat, drags against each turn, whips after the dive
     for (let i = 1; i <= 7; i++) {
       const k = i / 7;
@@ -435,6 +498,72 @@ function DragonDirector({
         0,
       );
     }
+
+    // framing probes in world space (after every bone layer above)
+    let nProbes = 0;
+    for (const pr of FRAME_PROBES) {
+      const b = rig.bones[pr.bone];
+      if (!b) continue;
+      b.updateWorldMatrix(true, false);
+      tmp.probes[nProbes].set(pr.p[0], pr.p[1], pr.p[2]).applyMatrix4(b.matrixWorld);
+      tmp.probeHead[nProbes] = pr.head;
+      nProbes++;
+    }
+    /**
+     * Fit the probes into the frame by moving `look` (re-aim) and `pos` (pull back along the view
+     * axis), as little as possible. `ox`/`oy` are the view offset in NDC, `tx`/`ty` the half-extents
+     * of the view at unit depth. Head points are kept inside HEAD_MARGIN; the tail tip inside
+     * TAIL_MARGIN, but it may only re-aim within the head's room and pull back a little.
+     */
+    const frameDragon = (pos: THREE.Vector3, look: THREE.Vector3, ox: number, oy: number, tx: number, ty: number) => {
+      const d0 = pos.distanceTo(look);
+      for (let iter = 0; iter < 4; iter++) {
+        const f = tmp.f.subVectors(look, pos);
+        const dL = f.length();
+        f.divideScalar(dL);
+        const right = tmp.right.crossVectors(f, AXIS_Y).normalize();
+        const up = tmp.up.crossVectors(right, f);
+        // allowed screen shift ranges [lo, hi] per axis, for head points and for all points
+        let hLoX = -Infinity, hHiX = Infinity, hLoY = -Infinity, hHiY = Infinity;
+        let aLoX = -Infinity, aHiX = Infinity, aLoY = -Infinity, aHiY = Infinity;
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        let hMinX = Infinity, hMaxX = -Infinity, hMinY = Infinity, hMaxY = -Infinity;
+        for (let i = 0; i < nProbes; i++) {
+          const v = tmp.v.subVectors(tmp.probes[i], pos);
+          const depth = Math.max(0.5, v.dot(f));
+          const x = v.dot(right) / (depth * tx) + ox;
+          const y = v.dot(up) / (depth * ty) + oy;
+          const head = tmp.probeHead[i];
+          const m = head ? HEAD_MARGIN : TAIL_MARGIN;
+          aLoX = Math.max(aLoX, -m - x); aHiX = Math.min(aHiX, m - x);
+          aLoY = Math.max(aLoY, -m - y); aHiY = Math.min(aHiY, m - y);
+          minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+          if (head) {
+            hLoX = Math.max(hLoX, -m - x); hHiX = Math.min(hHiX, m - x);
+            hLoY = Math.max(hLoY, -m - y); hHiY = Math.min(hHiY, m - y);
+            hMinX = Math.min(hMinX, x); hMaxX = Math.max(hMaxX, x); hMinY = Math.min(hMinY, y); hMaxY = Math.max(hMaxY, y);
+          }
+        }
+        // screen shift: none if it already fits; else the smallest shift that fits everything,
+        // limited to what keeps the head inside its margin
+        const pick = (aLo: number, aHi: number, hLo: number, hHi: number) => {
+          const want = aLo <= aHi ? THREE.MathUtils.clamp(0, aLo, aHi) : (aLo + aHi) / 2;
+          return hLo <= hHi ? THREE.MathUtils.clamp(want, hLo, hHi) : (hLo + hHi) / 2;
+        };
+        const sx = pick(aLoX, aHiX, hLoX, hHiX);
+        const sy = pick(aLoY, aHiY, hLoY, hHiY);
+        // pull back when the extent itself doesn't fit (screen extents shrink ~ dL / (dL + pull))
+        const shrink = (gap: number, span: number) => (gap > 0 ? 1 - gap / Math.max(1e-3, span) : 1);
+        const kHead = Math.min(shrink(hLoX - hHiX, hMaxX - hMinX), shrink(hLoY - hHiY, hMaxY - hMinY));
+        const kAll = Math.min(shrink(aLoX - aHiX, maxX - minX), shrink(aLoY - aHiY, maxY - minY));
+        const pulled = dL / d0 - 1;
+        const kTail = Math.max(kAll, 1 / (1 + Math.max(0, TAIL_MAX_PULL - pulled)));
+        const k = Math.max(1 / (1 + Math.max(0, HEAD_MAX_PULL - pulled)), Math.min(kHead, kTail));
+        if (Math.abs(sx) < 1e-4 && Math.abs(sy) < 1e-4 && k > 0.9999) break;
+        look.addScaledVector(right, -sx * dL * tx).addScaledVector(up, -sy * dL * ty);
+        if (k < 1) pos.addScaledVector(f, -dL * (1 / Math.max(0.3, k) - 1));
+      }
+    };
 
     // subtle warm ember in the throat (70% less than before)
     const breath = 0.5 + 0.5 * Math.sin(t * 1.9) * Math.sin(t * 0.7 + 1.0);
@@ -447,10 +576,17 @@ function DragonDirector({
     const wingspan = 7.5;
     const coverage = tier.mobile ? 1.05 : 0.98;
     const rBase = THREE.MathUtils.clamp(wingspan / coverage / (2 * halfW), 10, 30);
-    const r = rBase * (1 - 0.16 * bump(u, 0.0, 0.05) - 0.2 * bump(u, 0.52, 0.12) + 0.06 * bump(u, 0.3, 0.1));
+    // close passes (front push-in, high back view) are kept gentle so the whole dragon stays in shot
+    const r = rBase * (1 - 0.12 * bump(u, 0.0, 0.05) - 0.1 * bump(u, 0.52, 0.12) + 0.06 * bump(u, 0.3, 0.1));
     const h = 0.9 - 4.2 * bump(u, 0.2, 0.075) + 2.4 * bump(u, 0.52, 0.11) - 1.1 * bump(u, 0.0, 0.08);
     const theta = TAU * u + p.x * THREE.MathUtils.degToRad(7);
     const lift = -p.y * 1.4;
+
+    // composition: on wide screens keep the dragon right of the copy, drifting behind the
+    // headline on the back pass; on narrow screens lift it into the top of the hero
+    const wide = size.width >= 1024;
+    const shiftX = wide ? 0.12 + 0.06 * Math.cos(TAU * u) : 0;
+    const shiftY = wide ? 0.02 : 0.3;
 
     tmp.camPos.set(shared.center.x + Math.sin(theta) * r, shared.center.y + h + lift, shared.center.z + Math.cos(theta) * r);
     tmp.look.copy(shared.center).add(tmp.v2.set(0, h * 0.12, 0));
@@ -464,21 +600,19 @@ function DragonDirector({
       tmp.smoothPos.lerp(tmp.camPos, k);
       tmp.smoothLook.lerp(tmp.look, 1 - Math.exp(-dt * 7));
     }
+    // keep head (and, within a small budget, the tail) on screen: re-aim, then pull back if needed.
+    // Solved on the smoothed camera, so the framing holds for the frame actually rendered.
+    tmp.camPos.copy(tmp.smoothPos);
+    tmp.look.copy(tmp.smoothLook);
+    frameDragon(tmp.camPos, tmp.look, 2 * shiftX, 2 * shiftY, halfW, halfW / aspect);
     const shake = (bump(u, 0.0, 0.045) + 0.6 * dive) * (tier.low ? 0.5 : 1);
     const sx = (Math.sin(t * 13.1) + Math.sin(t * 21.7) * 0.5) * 0.06 * shake;
     const sy = (Math.sin(t * 17.3) + Math.sin(t * 9.1) * 0.6) * 0.05 * shake;
-    cam.position.copy(tmp.smoothPos).add(tmp.v2.set(sx, sy, 0));
+    cam.position.copy(tmp.camPos).add(tmp.v2.set(sx, sy, 0));
     cam.up.set(Math.sin(t * 0.31) * 0.03 + sx * 0.2, 1, 0).normalize();
-    cam.lookAt(tmp.smoothLook);
+    cam.lookAt(tmp.look);
 
-    // composition: on wide screens keep the dragon right of the copy, drifting behind the
-    // headline on the back pass; on narrow screens lift it into the top of the hero
-    if (size.width >= 1024) {
-      const shiftX = 0.12 + 0.06 * Math.cos(TAU * u);
-      cam.setViewOffset(size.width, size.height, -shiftX * size.width, 0.02 * size.height, size.width, size.height);
-    } else {
-      cam.setViewOffset(size.width, size.height, 0, 0.3 * size.height, size.width, size.height);
-    }
+    cam.setViewOffset(size.width, size.height, -shiftX * size.width, shiftY * size.height, size.width, size.height);
 
     // ---------------- moon: always framed up-right of the dragon ----------------
     tmp.camDir.subVectors(shared.center, cam.position).normalize();
@@ -532,6 +666,18 @@ function DragonDirector({
       embers.current.uWind.value.copy(shared.forward).multiplyScalar(-(3.4 + 16 * dive));
     }
     if (dof.current?.target) dof.current.target.copy(shared.center);
+
+    if (DEBUG_FRAMING) {
+      scene.updateMatrixWorld(true);
+      cam.updateMatrixWorld();
+      const pts = PROBES.map(([bn, x, y, z]) => {
+        const b = scene.getObjectByName(bn);
+        if (!b) return null;
+        tmp.v.set(x, y, z).applyMatrix4(b.matrixWorld).project(cam);
+        return [+tmp.v.x.toFixed(3), +tmp.v.y.toFixed(3)];
+      });
+      (window as unknown as { __dragonFraming: object }).__dragonFraming = { u, pts, w: size.width, h: size.height, jawDeg: rig.bones.Jaw ? +THREE.MathUtils.radToDeg(tmp.e.setFromQuaternion(rig.bones.Jaw.quaternion).x - JAW_CLOSED - THREE.MathUtils.degToRad(3)).toFixed(1) : null };
+    }
 
     frames.current += 1;
     if (frames.current === 3) onReady();
