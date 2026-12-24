@@ -47,7 +47,7 @@
     rg.querySelectorAll('[data-rg-close]').forEach(function (b) { b.addEventListener('click', closeRg); });
     // click on the dimmed backdrop closes
     rg.addEventListener('click', function (e) { if (e.target === rg) closeRg(); });
-    rgKit.addEventListener('change', function () { rgAmt.textContent = rgKit.checked ? '₹499' : '₹99'; });
+    rgKit.addEventListener('change', function () { renderPrice(); });
     rgForm.elements.phone.addEventListener('input', function () { this.value = this.value.replace(/[^0-9]/g, '').slice(0, 15); });
     rgForm.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid')) e.target.removeAttribute('aria-invalid'); });
     var rgPayBtn = document.getElementById('rg-pay');
@@ -93,12 +93,107 @@
       }).finally(function () { clearTimeout(timer); });
     }
 
+    /* ---------- coupon (validated again on the server at registration) ---------- */
+    var rgCoupon = document.getElementById('rg-coupon');
+    var rgCpBtn = document.getElementById('rg-cp-apply');
+    var rgCpMsg = document.getElementById('rg-cp-msg');
+    var rgSubPrice = document.getElementById('rg-sub-price');
+    var rgKitOpt = document.getElementById('rg-kit-opt');
+    var rgSecure = document.getElementById('rg-secure');
+    var rgTitle = document.getElementById('rg-title');
+    var rgTitleHtml = rgTitle ? rgTitle.innerHTML : '';
+    var couponCode = '';      // set only after the server confirms the code
+    var cpChecking = false;
+
+    function payLabel() {
+      if (couponCode) return 'Register Now - ₹0';
+      return 'Proceed to Payment — ' + (rgKit.checked ? '₹499' : '₹99') + ' (Incl. 18% GST)';
+    }
+    function renderPrice() {
+      if (couponCode) {
+        if (rgTitle) rgTitle.innerHTML = 'FREE <span>ACCESS</span>';
+        if (rgSubPrice) rgSubPrice.textContent = '₹0';
+        if (!rgBusy) rgPayBtn.textContent = payLabel();
+        if (rgKitOpt) rgKitOpt.hidden = true;
+        if (rgSecure) rgSecure.hidden = true;
+      } else {
+        if (rgTitle) rgTitle.innerHTML = rgTitleHtml;
+        if (rgSubPrice) rgSubPrice.textContent = 'Just ₹99 (Incl. 18% GST)';
+        if (!rgBusy) rgPayBtn.innerHTML = 'Proceed to Payment — <span id="rg-amt">' + (rgKit.checked ? '₹499' : '₹99') + '</span> (Incl. 18% GST)';
+        if (rgKitOpt) rgKitOpt.hidden = false;
+        if (rgSecure) rgSecure.hidden = false;
+      }
+    }
+    function showCpMsg(text, kind) {
+      rgCpMsg.textContent = text;
+      rgCpMsg.className = 'rg-cp-msg' + (kind ? ' is-' + kind : '');
+      rgCpMsg.hidden = !text;
+    }
+    function clearCoupon(keepText) {
+      couponCode = '';
+      rgCpBtn.textContent = 'Apply';
+      rgCoupon.readOnly = false;
+      if (!keepText) rgCoupon.value = '';
+      showCpMsg('', '');
+      renderPrice();
+    }
+    function applyCoupon() {
+      if (cpChecking) return;
+      if (couponCode) { clearCoupon(false); rgCoupon.focus(); return; }
+      var code = rgCoupon.value.trim();
+      if (!code) { showCpMsg('Please enter a coupon code.', 'error'); rgCoupon.focus(); return; }
+      cpChecking = true;
+      rgCpBtn.disabled = true;
+      rgCpBtn.textContent = 'Checking…';
+      showCpMsg('', '');
+      postJson({ action: 'validateCoupon', trackId: 'ai_vision_board', coupon: code }, 15000).then(function (out) {
+        if (out.valid) {
+          couponCode = out.code || code.toUpperCase();
+          rgCoupon.value = couponCode;
+          rgCoupon.readOnly = true;
+          rgKit.checked = false;
+          rgCpBtn.textContent = 'Remove';
+          showCpMsg('Coupon Applied Successfully! You are eligible to attend this webinar for FREE.', 'success');
+          rgErr.hidden = true;
+          renderPrice();
+        } else {
+          rgCpBtn.textContent = 'Apply';
+          showCpMsg(out.message || 'Invalid Coupon Code. Please try again.', 'error');
+        }
+      }).catch(function () {
+        rgCpBtn.textContent = 'Apply';
+        showCpMsg('Could not check the coupon right now. Please try again.', 'error');
+      }).finally(function () {
+        cpChecking = false;
+        rgCpBtn.disabled = false;
+      });
+    }
+    rgCpBtn.addEventListener('click', applyCoupon);
+    rgCoupon.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); }
+    });
+    rgCoupon.addEventListener('input', function () {
+      if (!couponCode && !rgCpMsg.hidden) showCpMsg('', '');
+    });
+
     function setRgBusy(on, label) {
       rgBusy = on;
       if (rgPayBtn) {
         rgPayBtn.disabled = on;
-        rgPayBtn.textContent = on ? label : ('Proceed to Payment — ' + (rgKit.checked ? '₹499' : '₹99') + ' (Incl. 18% GST)');
+        if (on) rgPayBtn.textContent = label; else renderPrice();
       }
+    }
+
+    function showRgDone(titleHtml, text, orderId) {
+      rgForm.style.display = 'none';
+      rgForm.hidden = true;
+      rgDone.style.display = '';
+      rgDone.hidden = false;
+      rgDoneH.innerHTML = titleHtml || 'You’re <span>Registered!</span>';
+      rgDoneP.textContent = text;
+      rgJoinWa.href = CONFIG.endpoint + '?action=whatsapp&track=ai_vision_board&orderId=' + encodeURIComponent(orderId);
+      if (!rg.open) { doc.classList.add('rg-open'); rg.showModal(); }
+      rgDoneH.focus();
     }
 
     rgForm.addEventListener('submit', function (e) {
@@ -138,6 +233,44 @@
         batch: 'AI Vision Board 2027 (Live Online)',
         pageUrl: location.origin + location.pathname
       }, utm);
+
+      // Typed but never applied: don't silently charge or ignore it.
+      if (!couponCode && rgCoupon.value.trim()) {
+        showCpMsg('Please click Apply to use this coupon, or clear the field.', 'error');
+        rgCoupon.focus();
+        return;
+      }
+
+      if (couponCode) {
+        // Free path: the server re-validates the coupon and records ₹0. No payment gateway.
+        payload.coupon = couponCode;
+        payload.amount = 0;
+        payload.hasPdfMaterial = 'NO';
+        payload.toolkit = false;
+        setRgBusy(true, 'Registering…');
+        postJson(Object.assign({ action: 'register' }, payload)).then(function (out) {
+          if (!out.free || Number(out.amount) !== 0) {
+            throw new Error('Could not confirm the free registration. Please try again.');
+          }
+          if (out.alreadyRegistered) {
+            showRgDone('Already <span>Registered!</span>', 'Your FREE webinar access is already confirmed for these details. You are eligible to attend the session.', out.orderId);
+          } else {
+            showRgDone('Registration <span>Successful!</span>', 'Your FREE webinar access is confirmed. You are eligible to attend the session.', out.orderId);
+          }
+        }).catch(function (err) {
+          var m = (err && err.message) || '';
+          if (/invalid coupon/i.test(m)) {
+            clearCoupon(true);
+            showCpMsg('Invalid Coupon Code. Please try again.', 'error');
+          } else {
+            rgErr.textContent = m || 'Could not complete registration. Please try again.';
+            rgErr.hidden = false;
+          }
+        }).finally(function () {
+          setRgBusy(false);
+        });
+        return;
+      }
 
       setRgBusy(true, 'Opening payment…');
       Promise.all([

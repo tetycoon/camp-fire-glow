@@ -32,6 +32,25 @@ const REG_SHEET_DEFAULT_HEADERS = [
 ];
 const LANDING_LEAD_HEADERS = ["Timestamp", "Lead ID", "Full Name", "Phone", "Email", "Page URL", "UTM Source", "UTM Medium", "UTM Campaign", "GCLID", "FBCLID", "User Agent"];
 const EXPECTED_PRODUCT_KEY = "ai_masterclass";
+
+/**
+ * Free-registration coupons, per page track (trackId sent by the page). Server-side only:
+ * the page asks this script to validate a code and never decides the price itself.
+ * Codes are matched case-insensitively. A code only works for the track it is listed under,
+ * so a coupon for one page can never make another course on this shared endpoint free.
+ */
+const FREE_COUPONS = {
+  ai_vision_board: ["AIANTONY"]
+};
+
+/** { provided, valid, code } for the coupon in a request, checked against FREE_COUPONS. */
+function resolveFreeCoupon(data) {
+  const code = String((data && (data.coupon || data.couponCode)) || "").trim().toUpperCase();
+  if (!code) return { provided: false, valid: false, code: "" };
+  const track = String((data && data.trackId) || "").trim().toLowerCase();
+  const allowed = Object.prototype.hasOwnProperty.call(FREE_COUPONS, track) ? FREE_COUPONS[track] : [];
+  return { provided: true, valid: allowed.indexOf(code) !== -1, code: code };
+}
 const CHATGPT_HACKS_DOWNLOAD_URL = "https://drive.google.com/uc?export=download&id=1Zu6GYAaZ-x5gb8xjyb3LwCW8q2oiBfCj";
 
 function getScriptSecret(key) {
@@ -874,6 +893,19 @@ function doPost(e) {
       return createJsonResponse(saveLandingLead(body));
     }
 
+    // Coupon check for the Apply button. Only answers valid / invalid; the price is decided
+    // again, server-side, when the registration itself is submitted.
+    if (body.action === "validateCoupon") {
+      const coupon = resolveFreeCoupon(body);
+      if (!coupon.provided) {
+        return createJsonResponse({ success: true, valid: false, message: "Please enter a coupon code." });
+      }
+      writeToLogs("COUPON_CHECK", "Track: " + (body.trackId || "") + " | Code: " + coupon.code + " | Valid: " + coupon.valid);
+      return createJsonResponse(coupon.valid
+        ? { success: true, valid: true, code: coupon.code, amount: 0, message: "Coupon Applied Successfully! You are eligible to attend this webinar for FREE." }
+        : { success: true, valid: false, message: "Invalid Coupon Code. Please try again." });
+    }
+
     if (body.action === "getVerifiedInvoice") {
       const ss = SpreadsheetApp.getActiveSpreadsheet();
       const sheets = getAllRegistrationSheets(ss, false);
@@ -926,6 +958,17 @@ function doPost(e) {
         writeToLogs("ISOLATION_REJECT", "Rejected registration from foreign page: " + (body.pageUrl || "") + " (" + pCheck.reason + ")", body);
         return createJsonResponse({ success: false, error: "This endpoint only processes AI Masterclass registrations (" + pCheck.reason + ")" });
       }
+      // Coupon: re-validated here, never trusted from the page. A valid free coupon registers
+      // at ₹0 without any Razorpay order; an invalid one is refused instead of being charged.
+      const coupon = resolveFreeCoupon(body);
+      if (coupon.provided && !coupon.valid) {
+        writeToLogs("COUPON_REJECT", "Invalid coupon " + coupon.code + " | Track: " + (body.trackId || "") + " | Email: " + (body.email || ""), body);
+        return createJsonResponse({ success: false, couponInvalid: true, error: "Invalid Coupon Code. Please try again." });
+      }
+      if (coupon.valid) {
+        return createJsonResponse(registerFreeWithCoupon(body, coupon.code));
+      }
+
       const isIntl = Boolean(body.countryCode && body.countryCode !== "+91");
       let orderId = "";
       try {
@@ -2374,7 +2417,12 @@ function repairMisalignedMasterclassRows(sheet) {
   return repaired;
 }
 
-function saveToSheet(data, orderId) {
+/**
+ * Appends the registration row. `overrides` (optional) is used only by server-side flows that
+ * have already settled the outcome, e.g. a verified free coupon: { amount, status, paymentId, emailStatus }.
+ */
+function saveToSheet(data, orderId, overrides) {
+  const ov = overrides || {};
   const pCheck = isAiMasterclassPayload(data, null);
   if (!pCheck.isMatch) {
     writeToLogs("SHEET_ISOLATION_SKIP", "Prevented saveToSheet: " + pCheck.reason);
@@ -2391,7 +2439,12 @@ function saveToSheet(data, orderId) {
     let sheet = getRegistrationTargetSheet(ss, data, null);
     repairMisalignedMasterclassRows(sheet);
     const layout = getRegSheetLayout(sheet);
-    const validAmount = validateMasterclassAmount(data);
+    // Checked under the same lock as the append, so two quick submits can't both register.
+    if (typeof ov.findExisting === "function") {
+      const existing = ov.findExisting(sheet, layout);
+      if (existing) return { duplicateOf: existing };
+    }
+    const validAmount = ov.amount !== undefined ? ov.amount : validateMasterclassAmount(data);
     sheet.appendRow(buildRegSheetRow(layout, {
       timestamp: new Date(),
       name: sanitizeCell(data.name),
@@ -2400,12 +2453,12 @@ function saveToSheet(data, orderId) {
       profession: sanitizeCell(data.userType || (isTeacher ? "AI for Teachers" : (isStudent ? "AI for Students (Career Guidance with AI)" : (isWorkingProf ? "AI for Working Professionals" : "AI for Business")))),
       language: sanitizeCell(data.modeOfSession || data.language || "Online Session (Live)"),
       amount: validAmount,
-      status: "INITIATED",
+      status: ov.status || "INITIATED",
       batch: sanitizeCell(data.batch || (isTeacher ? "AI for Teachers (Live Online)" : (isStudent ? "AI for Students (Live Online)" : (isWorkingProf ? "AI for Working Professionals (Live Online)" : "AI for Business (Live Online)")))),
       sessionDate: sanitizeCell(data.sessionDate || ((isTeacher || isStudent || isWorkingProf) ? "To Be Announced" : "Every Friday Evening")),
       orderId: orderId,
-      paymentId: "",
-      emailStatus: "WAITING",
+      paymentId: ov.paymentId || "",
+      emailStatus: ov.emailStatus || "WAITING",
       whatsappClicked: "NO",
       reminder24h: "NO",
       reminder2h: "NO",
@@ -2415,9 +2468,120 @@ function saveToSheet(data, orderId) {
       preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : ((isStudent || isWorkingProf) ? "Upcoming Batch (Date Announced in WhatsApp)" : "Every Friday Evening (5:30 PM – 8:30 PM IST)")))
     }));
     SpreadsheetApp.flush();
+    return { saved: true };
   } finally {
     try { lock.releaseLock(); } catch (_) {}
   }
+}
+
+// ------------------------------------------------------------
+// FREE REGISTRATION WITH A VERIFIED COUPON (no Razorpay order, ₹0)
+// ------------------------------------------------------------
+
+// Status written for a coupon seat, e.g. "✅ FREE (COUPON AIANTONY)". It has no payment ID,
+// so the payment reconcilers and Razorpay matching never pick it up.
+const FREE_COUPON_STATUS_PREFIX = "✅ FREE (COUPON ";
+
+/** A row that holds a confirmed seat: a verified payment or a server-verified free coupon. */
+function isConfirmedSeatStatus(status) {
+  const s = String(status || "").trim();
+  return s === "✅ PAID" || s.indexOf(FREE_COUPON_STATUS_PREFIX) === 0;
+}
+
+// WhatsApp community per coupon track, for the confirmation email.
+const FREE_COUPON_WA_LINKS = {
+  ai_vision_board: "https://chat.whatsapp.com/C2D275o4Bkm0oyaccyR73J"
+};
+
+/**
+ * Registers a seat at ₹0 after resolveFreeCoupon() has verified the code on this server.
+ * The client never decides the price: amount and toolkit come from here, not from the request.
+ * The coupon covers the live session seat only (no paid Resource Toolkit add-on), no Razorpay
+ * order is created and no GST invoice is issued. The row is saved as "✅ FREE (COUPON …)" with
+ * no payment ID, so the payment reconcilers and Razorpay matching never pick it up.
+ */
+function registerFreeWithCoupon(body, couponCode) {
+  const regId = "free_" + Utilities.getUuid().replace(/-/g, "").slice(0, 14);
+  const data = Object.assign({}, body, {
+    amount: 0,
+    coupon: couponCode,
+    hasPdfMaterial: "NO",
+    toolkit: false,
+    leadId: body.leadId || regId
+  });
+  const track = String(body.trackId || "").trim().toLowerCase();
+  const email = String(data.email || "").trim().toLowerCase();
+  const phoneDigits = String(data.phone || "").replace(/\D/g, "");
+  const course = String(data.userType || data.course || "").trim().toLowerCase();
+
+  // One confirmed seat (paid or free) per person per course: same course + same email or phone.
+  const findExisting = function (sheet, layout) {
+    const rows = sheet.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      if (!isConfirmedSeatStatus(r[layout.status])) continue;
+      if (String(r[4] || "").replace(/^'/, "").trim().toLowerCase() !== course) continue;
+      const rEmail = String(r[2] || "").trim().toLowerCase();
+      const rPhone = String(r[3] || "").replace(/\D/g, "");
+      if ((email && rEmail === email) || (phoneDigits.length >= 7 && rPhone === phoneDigits)) {
+        return String(r[layout.orderId] || "").trim() || "existing";
+      }
+    }
+    return null;
+  };
+
+  const saved = saveToSheet(data, regId, {
+    amount: 0,
+    status: FREE_COUPON_STATUS_PREFIX + couponCode + ")",
+    emailStatus: "SENT ✅",
+    findExisting: findExisting
+  });
+  if (saved && saved.duplicateOf) {
+    writeToLogs("FREE_COUPON_DUPLICATE", "Existing reg: " + saved.duplicateOf + " | Track: " + track + " | Email: " + email, data);
+    return { success: true, free: true, amount: 0, coupon: couponCode, alreadyRegistered: true, orderId: saved.duplicateOf };
+  }
+  if (!saved || !saved.saved) {
+    return { success: false, error: "Could not save your registration. Please try again." };
+  }
+  saveRegistrationToLandingLeads(data, regId);
+  writeToLogs("FREE_COUPON_REGISTERED", "Reg: " + regId + " | Coupon: " + couponCode + " | Track: " + track + " | Email: " + (data.email || ""), data);
+
+  // Same session access as a verified paid seat: WhatsApp campaign, confirmation email,
+  // calendar invite (same rule as the paid flow), and the reminder job (see isConfirmedSeatStatus).
+  const name = String(data.name || "Learner").trim();
+  const sessionDate = String(data.sessionDate || "");
+  try {
+    triggerWhatsAppCampaign(name, email, phoneDigits);
+    sendFreeCouponConfirmationEmail(email, name, data.course || data.userType || "Live Masterclass", FREE_COUPON_WA_LINKS[track] || WHATSAPP_CONFIG.WA_GROUP_LINK);
+    if (sessionDate.toLowerCase().indexOf("tba") === -1 && sessionDate.toLowerCase().indexOf("announced") === -1) {
+      createCalendarInvite(email, name, sessionDate, data.sessionTime || "");
+    }
+  } catch (err) {
+    writeToLogs("FREE_COUPON_NOTIFY_ERROR", "Failed email/wa to " + email + ": " + err.message);
+  }
+
+  return { success: true, free: true, amount: 0, coupon: couponCode, orderId: regId, leadId: data.leadId };
+}
+
+/** Plain confirmation email for a free (coupon) seat: no invoice, since nothing was paid. */
+function sendFreeCouponConfirmationEmail(email, name, courseName, waLink) {
+  if (!email) return;
+  if (isNotificationSuppressed()) {
+    writeToLogs("NOTIFICATION_SUPPRESSED", "Free coupon confirmation email suppressed to " + email);
+    return;
+  }
+  const safe = function (s) { return String(s || "").replace(/[<>&"]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); };
+  const htmlBody =
+    "<div style='font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#0f172a;line-height:1.6'>" +
+    "<h2 style='color:#2563eb;margin-bottom:4px'>You're registered! 🎉</h2>" +
+    "<p>Hi " + safe(name) + ",</p>" +
+    "<p>Your seat for <strong>" + safe(courseName) + "</strong> is confirmed with your coupon. " +
+    "Amount paid: <strong>FREE</strong>.</p>" +
+    "<p>Join the WhatsApp community for the live session link and updates:</p>" +
+    "<p><a href='" + safe(waLink) + "' style='display:inline-block;background:#16a34a;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold'>Join the WhatsApp Community</a></p>" +
+    "<p style='color:#64748b;font-size:13px'>Questions? Call or WhatsApp us at +91 63792 09689.</p>" +
+    "<p>— Team Tech Tycoon</p></div>";
+  MailApp.sendEmail({ to: email, subject: "You're registered: " + courseName, htmlBody: htmlBody, name: "Tech Tycoon" });
 }
 
 // ------------------------------------------------------------
@@ -3725,8 +3889,8 @@ function checkAndSendReminders() {
 
     for (let i = 1; i < data.length; i++) {
       const row = data[i];
-      if (row[layout.status] !== "✅ PAID") continue;
-      
+      if (!isConfirmedSeatStatus(row[layout.status])) continue;
+
       const phone = row[3] ? row[3].toString().replace(/\D/g, '') : ""; 
       if (!phone) continue;
       const name = row[1];
