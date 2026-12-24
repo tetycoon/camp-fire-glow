@@ -335,7 +335,7 @@
   <form class="rg-card" id="rg-form" novalidate>
     <button type="button" class="rg-x" data-rg-close aria-label="Close registration form"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2 class="rg-title" id="rg-title">Register <span>Now</span></h2>
-    <p class="rg-sub" id="rg-sub">3-Hour Live Interactive Masterclass • Just ₹99 (Incl. 18% GST)</p>
+    <p class="rg-sub" id="rg-sub">3-Hour Live Interactive Masterclass • <span id="rg-sub-price">Just ₹99 (Incl. 18% GST)</span></p>
 
     <div class="rg-row">
       <label class="rg-field"><span>Full Name</span><input type="text" name="name" autocomplete="name" placeholder="Enter your name" required></label>
@@ -365,7 +365,7 @@
       </div>
     </div>
 
-    <label class="rg-kit">
+    <label class="rg-kit" id="rg-kit-opt">
       <input type="checkbox" name="toolkit" id="rg-toolkit">
       <span class="rg-kit-body">
         <span class="rg-kit-head"><b>📑 I also want Resource Toolkit including the session PDF Material</b><span class="rg-kit-price"><em>Total ₹499</em><s>₹10,000</s></span></span>
@@ -373,13 +373,22 @@
       </span>
     </label>
 
+    <div class="rg-field rg-coupon">
+      <label for="rg-coupon">Coupon Code</label>
+      <div class="rg-cp-row">
+        <input type="text" name="coupon" id="rg-coupon" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="Enter coupon code" aria-describedby="rg-cp-msg">
+        <button type="button" class="rg-cp-btn" id="rg-cp-apply">Apply</button>
+      </div>
+      <p class="rg-cp-msg" id="rg-cp-msg" role="status" aria-live="polite" hidden></p>
+    </div>
+
     <p class="rg-note">⚠️ Note: We do not provide recorded sessions. Live attendance is required.</p>
 
     <label class="rg-agree"><input type="checkbox" name="agree" checked> <span>I agree to receive workshop link, updates and reminders on WhatsApp.</span></label>
 
     <p class="rg-err" id="rg-err" role="alert" hidden></p>
     <button type="submit" class="rg-pay" id="rg-pay">Proceed to Payment — <span id="rg-amt">₹99</span> (Incl. 18% GST)</button>
-    <p class="rg-secure"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5C8 19.3 5 15.5 5 11V6z"/><path d="M9 12l2 2 4-4"/></svg> Secured by Razorpay • 256-bit SSL Encryption</p>
+    <p class="rg-secure" id="rg-secure"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5C8 19.3 5 15.5 5 11V6z"/><path d="M9 12l2 2 4-4"/></svg> Secured by Razorpay • 256-bit SSL Encryption</p>
   </form>
   <div class="rg-card" id="rg-done" style="display:none;text-align:center;padding:32px 24px" hidden>
     <button type="button" class="rg-x" data-rg-close aria-label="Close registration form"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
