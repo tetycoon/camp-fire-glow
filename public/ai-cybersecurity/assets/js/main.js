@@ -256,6 +256,8 @@
           reject(new Error(desc || 'Payment failed. Please try again.'));
         }
       });
+      // Close the native <dialog> so Razorpay isn't trapped behind the browser top-layer.
+      if (modal && modal.open) modal.close();
       rzp.open();
     });
   }
@@ -363,9 +365,11 @@
       $('#preview').hidden = result.mode !== 'preview';
       form.hidden = $('#card-head').hidden = true;
       $('#done').hidden = false;
+      if (modal && !modal.open) modal.showModal();
       $('#done-h').focus({ preventScroll: true });
       $('.card').scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
     } catch (err) {
+      if (modal && !modal.open) modal.showModal();
       if (err && err.message === 'cancelled') {
         fail.textContent = 'Payment was cancelled. Your details are still here — click Register Now whenever you are ready.';
       } else {
