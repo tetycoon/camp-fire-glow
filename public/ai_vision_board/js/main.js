@@ -273,6 +273,14 @@
       }
 
       setRgBusy(true, 'Opening payment…');
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', 'Lead', {
+          content_ids: ['ai_vision_board'],
+          content_name: 'AI Vision Board 2027',
+          value: amount,
+          currency: 'INR'
+        });
+      }
       Promise.all([
         postJson(Object.assign({ action: 'register' }, payload)),
         loadRazorpay()
@@ -326,6 +334,14 @@
           razorpay_payment_id: res.paid.razorpay_payment_id,
           razorpay_signature: res.paid.razorpay_signature || ''
         })).then(function () {
+          if (typeof window.fbq === 'function') {
+            window.fbq('track', 'Purchase', {
+              content_ids: ['ai_vision_board'],
+              content_name: 'AI Vision Board 2027',
+              value: amount,
+              currency: 'INR'
+            }, { eventID: res.paid.razorpay_payment_id });
+          }
           return { state: 'paid', orderId: orderId };
         }).catch(function () {
           return { state: 'unconfirmed', orderId: orderId, paymentId: res.paid.razorpay_payment_id };
