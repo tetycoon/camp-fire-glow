@@ -19,11 +19,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="/working-professionals/css/styles.css?v=5" />
+  <link rel="stylesheet" href="/working-professionals/css/styles.css?v=17" />
   <script>document.documentElement.classList.add('js');</script>
   <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
   <link rel="modulepreload" href="/working-professionals/js/vendor/three.module.min.js" />
-  <link rel="modulepreload" href="/working-professionals/js/hero3d.js?v=1" />
+  <link rel="modulepreload" href="/working-professionals/js/hero3d.js?v=4" />
+  <link rel="preload" as="image" href="/working-professionals/assets/hero-poster.webp?v=2" fetchpriority="high" />
   <!-- Meta Pixel Code (Single Source of Truth: 1077721348415196) -->
   <script src="/shared/meta-tracking.js?v=20261221"></script>
   <script>
@@ -81,6 +82,8 @@
   </defs>
 </svg>
 
+<!-- Announcement bar (only this text scrolls; the header below stays still) -->
+<div class="ann-bar" aria-label="Highlights"><div class="ann-view"><div class="ann-track"><ul class="ann-set"><li>Work Smarter with AI</li><li>Boost Your Productivity</li><li>Automate Daily Tasks</li><li>Save Time with AI</li><li>Upgrade Your Skills</li><li>AI for Everyday Work</li><li>Build Your Future with AI</li><li>Stay Ahead in Your Career</li></ul><ul class="ann-set" aria-hidden="true"><li>Work Smarter with AI</li><li>Boost Your Productivity</li><li>Automate Daily Tasks</li><li>Save Time with AI</li><li>Upgrade Your Skills</li><li>AI for Everyday Work</li><li>Build Your Future with AI</li><li>Stay Ahead in Your Career</li></ul><ul class="ann-set" aria-hidden="true"><li>Work Smarter with AI</li><li>Boost Your Productivity</li><li>Automate Daily Tasks</li><li>Save Time with AI</li><li>Upgrade Your Skills</li><li>AI for Everyday Work</li><li>Build Your Future with AI</li><li>Stay Ahead in Your Career</li></ul></div></div></div>
 <header class="site-header" id="top">
   <div class="container header-inner">
     <a class="brand" href="#top" aria-label="Tech Tycoon Academy, back to top">
@@ -101,94 +104,77 @@
 
   <!-- 1. HERO -->
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="grid-lines"></span></div>
+    <div class="hero-bg" aria-hidden="true"><span class="mesh m1"></span><span class="mesh m2"></span><span class="mesh m3"></span><span class="grid-lines"></span></div>
     <div class="container hero-grid">
       <div class="hero-copy">
-        <h1 class="hero-title intro" id="hero-title" style="--d:0">Work Smarter.<br /><span class="grad">Grow Your Career With AI.</span></h1>
-        <p class="hero-sub intro" style="--d:2">Learn how to use AI for emails, reports, meetings, presentations, research and daily office tasks. No coding or technical knowledge required.</p>
-        <ul class="hero-chips intro" style="--d:3" aria-label="Session highlights">
+        <p class="hero-badge intro" style="--d:0"><span class="live-dot" aria-hidden="true"></span>Live online session &middot; Beginner friendly</p>
+        <h1 class="hero-title" id="hero-title"><span class="w" style="--i:0">Work</span> <span class="w" style="--i:1">Smarter.</span><br class="br-wide" /> <span class="grad"><span class="w" style="--i:2">Grow</span> <span class="w" style="--i:3">Your</span> <span class="w" style="--i:4">Career</span> <span class="w" style="--i:5">With</span> <span class="w" style="--i:6">AI.</span></span></h1>
+        <p class="hero-oneline intro" style="--d:3">AI for emails, reports &amp; meetings. No coding.</p>
+        <p class="hero-sub intro" style="--d:3">Learn how to use AI for emails, reports, meetings, presentations, research and daily office tasks. No coding or technical knowledge required.</p>
+        <div class="hero-cta intro" style="--d:4">
+          <a class="btn btn-primary btn-lg btn-attn btn-magnetic" href="#register" data-cta>
+            <span>REGISTER NOW - ₹99</span>
+            <svg class="icon btn-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          <span class="mascot mascot-hero" data-role="hero" aria-hidden="true"><span class="m-bubble"><span class="m-btxt">Start for just ₹99!</span></span><svg class="m-svg" viewBox="0 0 60 76" focusable="false"><g class="m-root"><g class="m-legL" transform="translate(24 54)"><path d="M0 0v11" stroke="#dfe7f8" stroke-width="5.4" stroke-linecap="round"/><ellipse cy="13.6" rx="3.9" ry="2.8" fill="#f3f6ff" stroke="#6f8fd6" stroke-width="1.2"/></g><g class="m-legR" transform="translate(36 54)"><path d="M0 0v11" stroke="#dfe7f8" stroke-width="5.4" stroke-linecap="round"/><ellipse cy="13.6" rx="3.9" ry="2.8" fill="#f3f6ff" stroke="#6f8fd6" stroke-width="1.2"/></g><rect x="17" y="37" width="26" height="19.5" rx="9.5" fill="#f3f6ff" stroke="#c9d8f5" stroke-width="1.4"/><circle class="m-heart" cx="30" cy="46.5" r="3.1" fill="#3d8bff"/><g class="m-armL" transform="translate(17.6 42) rotate(28)"><path d="M0 0v8.6" stroke="#dfe7f8" stroke-width="4.4" stroke-linecap="round"/><circle cy="10.8" r="3.3" fill="#3d8bff"/></g><g class="m-armR" transform="translate(42.4 42) rotate(-28)"><path d="M0 0v8.6" stroke="#dfe7f8" stroke-width="4.4" stroke-linecap="round"/><circle cy="10.8" r="3.3" fill="#3d8bff"/><g class="m-sign" transform="translate(0 10.8)" opacity="0" display="none"><path d="M0 0v-9" stroke="#b07a3c" stroke-width="1.6" stroke-linecap="round"/><rect x="-15" y="-21.5" width="30" height="13" rx="3.2" fill="#ffd166" stroke="#e0a93a" stroke-width="1"/><text x="0" y="-12.6" text-anchor="middle" class="m-signtxt">₹99 only</text></g></g><g class="m-head" transform="translate(30 38)"><g class="m-ant" transform="translate(0 -30)"><path d="M0 0v-6.5" stroke="#9aa7c7" stroke-width="2.2" stroke-linecap="round"/><circle class="m-bulb" cy="-8.6" r="3.1" fill="#7cf4ff"/></g><rect x="-23.4" y="-21.5" width="4.6" height="10.5" rx="2.3" fill="#3d8bff"/><rect x="18.8" y="-21.5" width="4.6" height="10.5" rx="2.3" fill="#3d8bff"/><rect x="-20" y="-30" width="40" height="29.5" rx="13.5" fill="#f3f6ff" stroke="#c9d8f5" stroke-width="1.4"/><rect x="-15" y="-24.5" width="30" height="17.5" rx="8.75" fill="#0b1530"/><g class="m-eyes"><rect class="m-eye" x="-9.6" y="-20.6" width="5.6" height="7.6" rx="2.8" fill="#7cf4ff"/><rect class="m-eye" x="4" y="-20.6" width="5.6" height="7.6" rx="2.8" fill="#7cf4ff"/></g><path class="m-smile" d="M-4.2 -10.6q4.2 3.2 8.4 0" stroke="#7cf4ff" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse class="m-yawn" cy="-10" rx="2.8" ry="0" fill="#7cf4ff"/><ellipse cx="-8.5" cy="-26.6" rx="5.2" ry="1.6" fill="#fff"/></g></g></svg></span></a>
+          <span class="cta-burst" aria-hidden="true"></span>
+          <p class="hero-cta-note">Start using AI in your everyday work.</p>
+        </div>
+        <ul class="hero-chips intro" style="--d:5" aria-label="Session highlights">
           <li><svg class="icon" aria-hidden="true"><use href="#i-smile"/></svg>Beginner Friendly</li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-briefcase"/></svg>Practical Examples</li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>Everyday AI Skills</li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-live"/></svg>Live Learning</li>
         </ul>
-        <div class="hero-cta intro" style="--d:4">
-          <a class="btn btn-primary btn-lg btn-attn" href="#register" data-cta>
-            <span>REGISTER NOW - ₹99</span>
-            <svg class="icon btn-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
-            <span class="cta-bot cta-bot-hero" aria-hidden="true"><svg viewBox="0 0 64 72" focusable="false"><g class="bot-float"><line x1="32" y1="3" x2="32" y2="12" stroke="#9aa7c7" stroke-width="2.4" stroke-linecap="round"/><circle class="bot-bulb" cx="32" cy="4.5" r="4" fill="#7cf4ff"/><rect x="5.5" y="20" width="6" height="12" rx="3" fill="#3d8bff"/><rect x="52.5" y="20" width="6" height="12" rx="3" fill="#3d8bff"/><rect x="10" y="11" width="44" height="31" rx="14" fill="#f3f6ff" stroke="#c9d8f5" stroke-width="1.5"/><rect x="16" y="18" width="32" height="18" rx="9" fill="#0b1530"/><g class="bot-eyes"><rect x="22" y="22" width="6" height="8" rx="3" fill="#7cf4ff"/><rect x="36" y="22" width="6" height="8" rx="3" fill="#7cf4ff"/></g><path d="M28 31.5q4 3 8 0" stroke="#7cf4ff" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="21" cy="15" rx="5" ry="1.8" fill="#fff"/><rect x="22" y="61" width="7" height="7" rx="3" fill="#3d8bff"/><rect x="35" y="61" width="7" height="7" rx="3" fill="#3d8bff"/><rect x="18" y="42" width="28" height="21" rx="10" fill="#f3f6ff" stroke="#c9d8f5" stroke-width="1.5"/><circle class="bot-heart" cx="32" cy="52" r="3.5" fill="#3d8bff"/><path d="M46 48q7 3 6 10" stroke="#e3ebfb" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="52" cy="59" r="3.6" fill="#3d8bff"/><g class="bot-arm"><path d="M19 47H7" stroke="#e3ebfb" stroke-width="5" stroke-linecap="round"/><circle cx="5.5" cy="47" r="3.8" fill="#3d8bff"/></g></g></svg></span>
-            <span class="cta-bubble" aria-hidden="true"></span>
-          </a>
-          <p class="hero-cta-note">Start using AI in your everyday work.</p>
-        </div>
-        <p class="hero-meta intro" style="--d:5">
+        <p class="hero-meta intro" style="--d:6">
           <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>3-hour live online session</span>
           <span><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>Date &amp; joining link shared on WhatsApp</span>
         </p>
       </div>
 
-      <!-- Hero visual: an AI-powered workday -->
-      <div class="hv" id="hero-visual" role="img" aria-label="An AI assistant workspace that drafts an email, summarises a meeting, prepares a report, plans the day's tasks and outlines a presentation.">
-        <svg class="hv-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M50 48 C 35 40, 25 25, 18 14" />
-          <path d="M50 48 C 65 38, 75 28, 84 18" />
-          <path d="M50 48 C 70 50, 80 52, 90 54" />
-          <path d="M50 48 C 35 60, 22 70, 14 78" />
-          <path d="M50 48 C 62 66, 70 78, 78 90" />
-        </svg>
-
-        <div class="hv-chat" data-depth="0.4">
-          <div class="hv-bar"><i></i><i></i><i></i><span><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>AI Assistant</span></div>
-          <div class="hv-body">
-            <p class="bubble bubble-user">Summarise today's client meeting and draft the follow-up email.</p>
-            <div class="bubble bubble-ai">
-              <span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>
-              <ul class="ai-out">
-                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Meeting summary ready</li>
-                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>3 action items with owners</li>
-                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Follow-up email drafted</li>
-              </ul>
-            </div>
-          </div>
-          <div class="hv-input"><span>Ask AI anything about your work…</span><b><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></b></div>
+      <!-- Hero stage: a 6-second story. Overwhelmed desk -> robots take over ->
+           tasks tick complete -> the professional relaxes -> a robot points at Register.
+           Poster still shows instantly; the 3D canvas (hero3d.js) takes over on its first frame. -->
+      <div class="stage" id="hero-visual" role="img" aria-label="Cartoon: a busy professional hands his emails, meeting notes, reports and slides to friendly AI robots, then relaxes with his feet up.">
+        <div class="stage-frame">
+          <img class="stage-poster" src="/working-professionals/assets/hero-poster.webp?v=2" alt="" width="1000" height="800" fetchpriority="high" decoding="async" />
+          <canvas class="stage-canvas" aria-hidden="true"></canvas>
+          <span class="stage-shine" aria-hidden="true"></span>
         </div>
 
-        <!-- 3D cartoon layer: above the chat window, below the cards; purely decorative -->
-        <div class="hv3d" aria-hidden="true">
-          <canvas></canvas>
-          <span class="hv3d-badge">Email done<svg class="icon"><use href="#i-check"/></svg></span>
-          <span class="hv3d-badge">Summary ready<svg class="icon"><use href="#i-check"/></svg></span>
-          <span class="hv3d-badge">Report ready<svg class="icon"><use href="#i-check"/></svg></span>
+        <div class="tc tc-inbox" data-depth="0.6" aria-hidden="true">
+          <span class="tc-ic tc-ic-red"><svg class="icon"><use href="#i-mail"/></svg></span>
+          <span class="tc-txt"><b>23 unread</b><small>4 reports due today</small></span>
         </div>
-
-        <div class="hv-card c-email" data-depth="1" style="--d:0">
-          <p class="hc-head"><span class="hc-ic"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></span>AI Email Assistant</p>
-          <p class="hc-text">Reply drafted &middot; polite, clear tone</p>
-          <span class="skel"></span><span class="skel s2"></span>
+        <div class="tc tc-email" data-depth="1.1" aria-hidden="true">
+          <span class="tc-ic"><svg class="icon"><use href="#i-mail"/></svg></span>
+          <span class="tc-txt"><b>Email done</b><small>Reply sent to client</small></span>
+          <span class="tc-ok"><svg class="icon"><use href="#i-check"/></svg></span>
+          <span class="tc-fly"><svg class="icon"><use href="#i-mail"/></svg></span>
         </div>
-
-        <div class="hv-card c-meet" data-depth="1.3" style="--d:1">
-          <p class="hc-head"><span class="hc-ic"><svg class="icon" aria-hidden="true"><use href="#i-meet"/></svg></span>Meeting Summary</p>
-          <ul class="hc-list"><li><b>2</b> decisions</li><li><b>3</b> action items</li><li><b>1</b> follow-up</li></ul>
+        <div class="tc tc-meet" data-depth="0.8" aria-hidden="true">
+          <span class="tc-ic"><svg class="icon"><use href="#i-meet"/></svg></span>
+          <span class="tc-txt"><b>Meeting summary</b><small>3 action items</small></span>
+          <span class="tc-ok"><svg class="icon"><use href="#i-check"/></svg></span>
         </div>
-
-        <div class="hv-card c-tasks" data-depth="0.8" style="--d:2">
-          <p class="hc-head"><span class="hc-ic"><svg class="icon" aria-hidden="true"><use href="#i-tasks"/></svg></span>Today's Plan</p>
-          <ul class="hc-checks"><li class="done">Client follow-up</li><li class="done">Weekly report</li><li>Team review, 4 PM</li></ul>
+        <div class="tc tc-report" data-depth="1.3" aria-hidden="true">
+          <span class="tc-ic"><svg class="icon"><use href="#i-chart"/></svg></span>
+          <span class="tc-txt"><b>Report ready</b><span class="tc-bars"><i style="--h:42%"></i><i style="--h:64%"></i><i style="--h:52%"></i><i style="--h:86%"></i><i style="--h:100%"></i></span></span>
+          <span class="tc-ok"><svg class="icon"><use href="#i-check"/></svg></span>
         </div>
-
-        <div class="hv-card c-report" data-depth="1.2" style="--d:3">
-          <p class="hc-head"><span class="hc-ic"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span>Report Preview</p>
-          <div class="hc-bars" aria-hidden="true"><i style="--h:45%"></i><i style="--h:70%"></i><i style="--h:55%"></i><i style="--h:88%"></i><i style="--h:76%"></i></div>
+        <div class="tc tc-slides" data-depth="0.9" aria-hidden="true">
+          <span class="tc-ic"><svg class="icon"><use href="#i-slides"/></svg></span>
+          <span class="tc-txt"><b>Slides ready</b><span class="tc-deck"><i></i><i></i><i></i></span></span>
+          <span class="tc-ok"><svg class="icon"><use href="#i-check"/></svg></span>
         </div>
-
-        <div class="hv-card c-slides" data-depth="0.9" style="--d:4">
-          <p class="hc-head"><span class="hc-ic"><svg class="icon" aria-hidden="true"><use href="#i-slides"/></svg></span>Presentation</p>
-          <div class="hc-thumbs" aria-hidden="true"><i></i><i></i><i></i></div>
-        </div>
+        <span class="stage-bubble" aria-hidden="true">Start for just ₹99!</span>
       </div>
     </div>
   </section>
+
+  <!-- AI keyword strip (decorative; pauses on hover, stops for reduced motion) -->
+  <div class="ai-marquee" role="presentation">
+    <div class="mq-view"><div class="mq-track"><ul class="mq-set"><li>AI Automation</li><li>AI Agents</li><li>AI Emails</li><li>AI Reports</li><li>AI Meetings</li><li>AI Presentations</li><li>AI Research</li><li>AI Business</li><li>AI Creativity</li><li>AI Filmmaking</li><li>No Coding Needed</li></ul><ul class="mq-set" aria-hidden="true"><li>AI Automation</li><li>AI Agents</li><li>AI Emails</li><li>AI Reports</li><li>AI Meetings</li><li>AI Presentations</li><li>AI Research</li><li>AI Business</li><li>AI Creativity</li><li>AI Filmmaking</li><li>No Coding Needed</li></ul></div></div>
+  </div>
 
   <!-- 2. CHALLENGES -->
   <section class="section challenges" id="challenges" aria-labelledby="ch-title">
@@ -503,7 +489,7 @@
 
 <div class="sticky-cta" id="sticky-cta">
   <div class="sticky-text"><strong>AI for Working Professionals</strong><span>Live session &middot; ₹99</span></div>
-  <a class="btn btn-primary btn-sm" href="#register" data-cta>Register Now<span class="cta-peek" aria-hidden="true"><span class="cta-bot cta-bot-mini" aria-hidden="true"><svg viewBox="0 0 64 72" focusable="false"><g class="bot-float"><line x1="32" y1="3" x2="32" y2="12" stroke="#9aa7c7" stroke-width="2.4" stroke-linecap="round"/><circle class="bot-bulb" cx="32" cy="4.5" r="4" fill="#7cf4ff"/><rect x="5.5" y="20" width="6" height="12" rx="3" fill="#3d8bff"/><rect x="52.5" y="20" width="6" height="12" rx="3" fill="#3d8bff"/><rect x="10" y="11" width="44" height="31" rx="14" fill="#f3f6ff" stroke="#c9d8f5" stroke-width="1.5"/><rect x="16" y="18" width="32" height="18" rx="9" fill="#0b1530"/><g class="bot-eyes"><rect x="22" y="22" width="6" height="8" rx="3" fill="#7cf4ff"/><rect x="36" y="22" width="6" height="8" rx="3" fill="#7cf4ff"/></g><path d="M28 31.5q4 3 8 0" stroke="#7cf4ff" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="21" cy="15" rx="5" ry="1.8" fill="#fff"/><rect x="22" y="61" width="7" height="7" rx="3" fill="#3d8bff"/><rect x="35" y="61" width="7" height="7" rx="3" fill="#3d8bff"/><rect x="18" y="42" width="28" height="21" rx="10" fill="#f3f6ff" stroke="#c9d8f5" stroke-width="1.5"/><circle class="bot-heart" cx="32" cy="52" r="3.5" fill="#3d8bff"/><path d="M46 48q7 3 6 10" stroke="#e3ebfb" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="52" cy="59" r="3.6" fill="#3d8bff"/><g class="bot-arm"><path d="M19 47H7" stroke="#e3ebfb" stroke-width="5" stroke-linecap="round"/><circle cx="5.5" cy="47" r="3.8" fill="#3d8bff"/></g></g></svg></span></span></a>
+  <a class="btn btn-primary btn-sm" href="#register" data-cta>Register Now<span class="mascot mascot-sticky" data-role="sticky" aria-hidden="true"><span class="m-bubble"><span class="m-btxt">Start for just ₹99!</span></span><svg class="m-svg" viewBox="0 0 60 76" focusable="false"><g class="m-root"><g class="m-legL" transform="translate(24 54)"><path d="M0 0v11" stroke="#dfe7f8" stroke-width="5.4" stroke-linecap="round"/><ellipse cy="13.6" rx="3.9" ry="2.8" fill="#f3f6ff" stroke="#6f8fd6" stroke-width="1.2"/></g><g class="m-legR" transform="translate(36 54)"><path d="M0 0v11" stroke="#dfe7f8" stroke-width="5.4" stroke-linecap="round"/><ellipse cy="13.6" rx="3.9" ry="2.8" fill="#f3f6ff" stroke="#6f8fd6" stroke-width="1.2"/></g><rect x="17" y="37" width="26" height="19.5" rx="9.5" fill="#f3f6ff" stroke="#c9d8f5" stroke-width="1.4"/><circle class="m-heart" cx="30" cy="46.5" r="3.1" fill="#3d8bff"/><g class="m-armL" transform="translate(17.6 42) rotate(28)"><path d="M0 0v8.6" stroke="#dfe7f8" stroke-width="4.4" stroke-linecap="round"/><circle cy="10.8" r="3.3" fill="#3d8bff"/></g><g class="m-armR" transform="translate(42.4 42) rotate(-28)"><path d="M0 0v8.6" stroke="#dfe7f8" stroke-width="4.4" stroke-linecap="round"/><circle cy="10.8" r="3.3" fill="#3d8bff"/><g class="m-sign" transform="translate(0 10.8)" opacity="0" display="none"><path d="M0 0v-9" stroke="#b07a3c" stroke-width="1.6" stroke-linecap="round"/><rect x="-15" y="-21.5" width="30" height="13" rx="3.2" fill="#ffd166" stroke="#e0a93a" stroke-width="1"/><text x="0" y="-12.6" text-anchor="middle" class="m-signtxt">₹99 only</text></g></g><g class="m-head" transform="translate(30 38)"><g class="m-ant" transform="translate(0 -30)"><path d="M0 0v-6.5" stroke="#9aa7c7" stroke-width="2.2" stroke-linecap="round"/><circle class="m-bulb" cy="-8.6" r="3.1" fill="#7cf4ff"/></g><rect x="-23.4" y="-21.5" width="4.6" height="10.5" rx="2.3" fill="#3d8bff"/><rect x="18.8" y="-21.5" width="4.6" height="10.5" rx="2.3" fill="#3d8bff"/><rect x="-20" y="-30" width="40" height="29.5" rx="13.5" fill="#f3f6ff" stroke="#c9d8f5" stroke-width="1.4"/><rect x="-15" y="-24.5" width="30" height="17.5" rx="8.75" fill="#0b1530"/><g class="m-eyes"><rect class="m-eye" x="-9.6" y="-20.6" width="5.6" height="7.6" rx="2.8" fill="#7cf4ff"/><rect class="m-eye" x="4" y="-20.6" width="5.6" height="7.6" rx="2.8" fill="#7cf4ff"/></g><path class="m-smile" d="M-4.2 -10.6q4.2 3.2 8.4 0" stroke="#7cf4ff" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse class="m-yawn" cy="-10" rx="2.8" ry="0" fill="#7cf4ff"/><ellipse cx="-8.5" cy="-26.6" rx="5.2" ry="1.6" fill="#fff"/></g></g></svg></span></a>
 </div>
 
 <!-- ================= REGISTRATION POPUP ================= -->
@@ -602,10 +588,10 @@
   </div>
 </dialog>
 
-<script src="/working-professionals/js/motion.js?v=4" defer></script>
+<script src="/working-professionals/js/motion.js?v=9" defer></script>
+<script src="/working-professionals/js/mascot.js?v=5" defer></script>
 <script src="/working-professionals/js/countries.js?v=1" defer></script>
 <script src="/working-professionals/js/main.js?v=4" defer></script>
-<script src="/working-professionals/js/cta-bot.js?v=1" defer></script>
-<script type="module" src="/working-professionals/js/hero3d.js?v=1"></script>
+<script type="module" src="/working-professionals/js/hero3d.js?v=4"></script>
 </body>
 </html>
