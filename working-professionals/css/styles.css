@@ -451,7 +451,8 @@ button { font: inherit; }
 .stage-bubble {
   position: absolute; z-index: 4; left: 16%; top: 14%;
   padding: .55em .9em; border-radius: 1em 1em .25em 1em;
-  background: #fff; color: #1f45d8; white-space: nowrap;
+  background: #fff; color: #1f45d8; white-space: normal; text-wrap: balance;
+  width: max-content; max-width: calc(100% - 8px); text-align: center;
   font: 800 1.08em/1.1 var(--font-head);
   box-shadow: 0 12px 28px -10px rgba(0,0,0,.6), 0 0 0 1px rgba(124,196,255,.45);
   transform-origin: 100% 100%; pointer-events: none;

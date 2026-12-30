@@ -4,7 +4,7 @@
      1.1  robot assistants fly in and take the papers
      2.0  tasks tick complete: email, meeting summary, report, slides
      3.4  the professional leans back, feet up on the desk
-     4.4  a robot turns, points at REGISTER: "Start for just ₹99!"
+     4.4  a robot turns, points at REGISTER: "Your AI-Powered Career Starts Here!"
 
    - 3D characters are three.js primitives with toon shading (no model
      downloads), so the first frame renders as soon as three.js parses.
