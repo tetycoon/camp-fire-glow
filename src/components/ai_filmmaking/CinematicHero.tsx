@@ -2,25 +2,23 @@ import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 
 import { ArrowRight, Calendar, Clock, Users, MessagesSquare, Sparkles } from 'lucide-react';
 import './cinematicHero.css';
 
-// Real-time 3D dragon scene (Three.js). Split out: the chunk is fetched while the
-// headline intro plays, and the scene mounts only once the headline has landed.
+// Real-time 3D dragon scene (Three.js). Split out and loaded after first paint.
 const loadDragonScene = () => import('./DragonScene');
 const DragonScene = lazy(loadDragonScene);
 
-// Safety nets for the intro hand-off, in case `animationend` never arrives. The last
-// headline word starts at 0.35 + 2 × 0.13 ≈ 0.6 s and runs 1.1 s (cinematicHero.css), so
-// once it has started it is done within ~1.1 s; if it never starts at all, go anyway.
-const WORD_END_FALLBACK_MS = 1400;
-const INTRO_FALLBACK_MS = 3500;
+// Still frame rendered from the 3D scene: shown at first paint (the static HTML
+// preloads it with fetchpriority=high), while the 3D scene loads, and instead of it
+// for reduced motion or when WebGL is unavailable. Fixed public URL so the preload
+// in the pre-rendered page and this <img> share one request.
+export const POSTER_URL = '/ai_filmmaking/dragon-poster.jpg';
 
-// Still frame rendered from the 3D scene: shown while it loads, and instead of it
-// for reduced motion or when WebGL is unavailable. Optional so the hero still builds without it.
-const POSTERS = import.meta.glob('../../assets/dragon-poster.{jpg,webp}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-}) as Record<string, string>;
-const POSTER_URL: string | undefined = Object.values(POSTERS)[0];
+// Set by the pre-rendered page's inline script when a Reserve button is clicked
+// before React has loaded: the click is replayed once the hero mounts.
+declare global {
+  interface Window {
+    __ffReserve?: boolean;
+  }
+}
 
 function canUseWebGL() {
   try {
@@ -43,7 +41,7 @@ function detectTier() {
   return { mobile, low };
 }
 
-const DISPLAY_FONT_HREF = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&display=swap';
+export const DISPLAY_FONT_HREF = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&display=swap';
 
 type CinematicHeroProps = {
   formattedDate: string;
@@ -118,19 +116,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const HeroCountdown: React.FC<{ targetDate: Date }> = ({ targetDate }) => {
   const countdown = useCountdown(targetDate);
   return (
-    <div className="ch-rise mt-7" style={{ ['--d' as string]: '1.9s' }}>
-      <p className="text-[11px] uppercase font-bold text-cyan-200/90 mb-2.5" style={{ letterSpacing: '0.22em' }}>
+    <div className="mt-7">
+      <p className="text-[11px] uppercase font-bold text-cyan-200/90 mb-2.5" style={{ letterSpacing: '0.22em' }} data-ff="cd-label">
         {countdown.done ? 'The live session is starting now' : 'Live session starts in'}
       </p>
       <div className="flex justify-center lg:justify-start gap-2 sm:gap-3" role="timer" aria-live="off">
         {[
-          { v: countdown.days, l: 'Days' },
-          { v: countdown.hours, l: 'Hours' },
-          { v: countdown.minutes, l: 'Mins' },
-          { v: countdown.seconds, l: 'Secs' },
+          { v: countdown.days, l: 'Days', k: 'd' },
+          { v: countdown.hours, l: 'Hours', k: 'h' },
+          { v: countdown.minutes, l: 'Mins', k: 'm' },
+          { v: countdown.seconds, l: 'Secs', k: 's' },
         ].map((c) => (
           <div key={c.l} className="ch-count-cell w-16 sm:w-[4.5rem] rounded-xl py-2 text-center">
-            <div className="ch-display text-2xl sm:text-3xl font-black text-white tabular-nums leading-none">{pad(c.v)}</div>
+            <div className="ch-display text-2xl sm:text-3xl font-black text-white tabular-nums leading-none" data-ff={`cd-${c.k}`}>{pad(c.v)}</div>
             <div className="text-[9px] sm:text-[10px] uppercase tracking-widest text-slate-400 mt-1 font-bold">{c.l}</div>
           </div>
         ))}
@@ -164,7 +162,14 @@ const CinematicHero: React.FC<CinematicHeroProps> = ({ formattedDate, timeRange,
   const [sceneReady, setSceneReady] = useState(false);
   const [inView, setInView] = useState(true);
   const [tier] = useState(() => (typeof window === 'undefined' ? { mobile: false, low: false } : detectTier()));
-  const [live, setLive] = useState(false); // headline intro done -> background loops run
+
+  // Replay a Reserve click made on the static pre-rendered hero
+  useEffect(() => {
+    if (!window.__ffReserve) return;
+    window.__ffReserve = false;
+    onReserve();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Display font, loaded once
   useEffect(() => {
@@ -175,66 +180,26 @@ const CinematicHero: React.FC<CinematicHeroProps> = ({ formattedDate, timeRange,
     document.head.appendChild(link);
   }, []);
 
-  // Load order: (1) the headline intro plays on its own, (2) once the last word lands the
-  // ambient background loops start (ch-hero--live) and the 3D dragon mounts and fades in.
-  // The dragon chunk downloads in idle time during the intro, so waiting costs nothing.
-  // Runs once per mount, so a refresh or a revisit replays the same sequence.
+  // The hero content is pre-rendered and visible at first paint (no intro to wait for),
+  // so the 3D dragon mounts in the first idle period and fades in over the poster.
+  // Never for reduced motion or without WebGL: the poster stays.
   useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      // no intro, no loops, no dragon (CSS shows everything static, the poster stays)
-      setLive(true);
-      return;
-    }
-    const webgl = canUseWebGL();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!canUseWebGL()) return;
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
-
-    let idleId = 0;
-    if (webgl) {
-      const prefetch = () => void loadDragonScene().catch(() => {}); // a failure resurfaces in the boundary
-      idleId = w.requestIdleCallback ? w.requestIdleCallback(prefetch, { timeout: 800 }) : window.setTimeout(prefetch, 300);
+    const mount = () => {
+      void loadDragonScene().catch(() => {}); // a failure resurfaces in the boundary
+      setShowScene(true);
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(mount, { timeout: 1200 });
+      return () => w.cancelIdleCallback?.(id);
     }
-
-    let started = false;
-    const words = hero.querySelectorAll('.ch-word');
-    const lastWord = words[words.length - 1];
-    const start = () => {
-      if (started) return; // animationend and the fallback can both fire
-      started = true;
-      hero.removeEventListener('animationstart', onStart);
-      hero.removeEventListener('animationend', onEnd);
-      window.clearTimeout(fallback);
-      window.clearTimeout(wordFallback);
-      setLive(true);
-      if (webgl) setShowScene(true);
-    };
-    const isLastWord = (e: AnimationEvent) => e.target === lastWord && e.animationName === 'ch-word-in';
-    // timed from when the word actually starts animating, so a busy first load can't cut it short
-    let wordFallback = 0;
-    const onStart = (e: AnimationEvent) => {
-      if (!isLastWord(e) || wordFallback) return;
-      window.clearTimeout(fallback);
-      wordFallback = window.setTimeout(start, WORD_END_FALLBACK_MS);
-    };
-    const onEnd = (e: AnimationEvent) => {
-      if (isLastWord(e)) start();
-    };
-    hero.addEventListener('animationstart', onStart);
-    hero.addEventListener('animationend', onEnd);
-    const fallback = window.setTimeout(start, INTRO_FALLBACK_MS);
-
-    return () => {
-      hero.removeEventListener('animationstart', onStart);
-      hero.removeEventListener('animationend', onEnd);
-      window.clearTimeout(fallback);
-      window.clearTimeout(wordFallback);
-      if (w.cancelIdleCallback && w.requestIdleCallback) w.cancelIdleCallback(idleId);
-      else window.clearTimeout(idleId);
-    };
+    const id = window.setTimeout(mount, 400);
+    return () => window.clearTimeout(id);
   }, []);
 
   const onSceneReady = useCallback(() => setSceneReady(true), []);
@@ -306,7 +271,7 @@ const CinematicHero: React.FC<CinematicHeroProps> = ({ formattedDate, timeRange,
       ref={heroRef}
       data-cfx-keep="true"
       data-cfx-own-bg="true"
-      className={`ch-hero ch-letterbox flex items-center${live ? ' ch-hero--live' : ''}${sceneReady ? ' ch-hero--3d' : ''}`}
+      className={`ch-hero ch-letterbox flex items-center ch-hero--live${sceneReady ? ' ch-hero--3d' : ''}`}
     >
       {/* ---------- BACKGROUND (Ken Burns + parallax) ---------- */}
       <div className="ch-layer ch-px-far" aria-hidden="true">
@@ -347,11 +312,10 @@ const CinematicHero: React.FC<CinematicHeroProps> = ({ formattedDate, timeRange,
       <div className="ch-layer ch-rays" aria-hidden="true" />
 
       {/* ---------- POSTER: still of the 3D scene (loading / reduced motion / no WebGL) ---------- */}
-      {POSTER_URL && (
-        <div className="ch-layer ch-poster" aria-hidden="true">
-          <img src={POSTER_URL} alt="" decoding="async" />
-        </div>
-      )}
+      <div className="ch-layer ch-poster" aria-hidden="true">
+        {/* lowercase attribute: React 18 has no fetchPriority prop */}
+        <img src={POSTER_URL} alt="" width={1600} height={760} loading="eager" {...{ fetchpriority: 'high' }} />
+      </div>
 
       {/* ---------- REAL-TIME 3D DRAGON (lazy) ---------- */}
       {showScene && (
@@ -377,7 +341,7 @@ const CinematicHero: React.FC<CinematicHeroProps> = ({ formattedDate, timeRange,
       <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-44 pb-8 sm:pt-48 sm:pb-10 lg:pt-20 lg:pb-10">
         <div className="ch-px-text ch-scrim max-w-2xl mx-auto lg:mx-0 text-center lg:text-left">
           {/* Brand line */}
-          <div className="ch-rise flex items-center justify-center lg:justify-start gap-3 mb-4" style={{ ['--d' as string]: '0.05s' }}>
+          <div className="flex items-center justify-center lg:justify-start gap-3 mb-4">
             <span className="h-px w-8 sm:w-12 bg-gradient-to-r from-transparent to-amber-300/80" />
             <span className="ch-display text-[10px] sm:text-xs font-bold text-amber-200" style={{ letterSpacing: '0.32em' }}>
               TECH TYCOON — AI FILMMAKING LIVE STUDIO
@@ -387,8 +351,7 @@ const CinematicHero: React.FC<CinematicHeroProps> = ({ formattedDate, timeRange,
 
           {/* Sub-badge */}
           <div
-            className="ch-rise inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-400/10 border border-cyan-300/40 text-cyan-100 text-[11px] sm:text-xs font-bold mb-5 shadow-[0_0_24px_rgba(34,211,238,0.25)]"
-            style={{ ['--d' as string]: '0.15s' }}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-400/10 border border-cyan-300/40 text-cyan-100 text-[11px] sm:text-xs font-bold mb-5 shadow-[0_0_24px_rgba(34,211,238,0.25)]"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
             <span>3-Hours Basic &amp; Foundation Live Webinar</span>
@@ -416,12 +379,11 @@ const CinematicHero: React.FC<CinematicHeroProps> = ({ formattedDate, timeRange,
 
           {/* Glass date / time card */}
           <div
-            className="ch-rise ch-glass inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-4 px-5 py-3 rounded-2xl mb-6 text-sm sm:text-base font-bold"
-            style={{ ['--d' as string]: '1.5s' }}
+            className="ch-glass inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-4 px-5 py-3 rounded-2xl mb-6 text-sm sm:text-base font-bold"
           >
             <span className="inline-flex items-center gap-2 text-white">
               <Calendar className="w-4 h-4 text-cyan-300 shrink-0" />
-              {formattedDate}
+              <span data-ff="date">{formattedDate}</span>
             </span>
             <span className="hidden sm:block h-5 w-px bg-white/25" />
             <span className="inline-flex items-center gap-2 text-amber-200">
@@ -432,13 +394,13 @@ const CinematicHero: React.FC<CinematicHeroProps> = ({ formattedDate, timeRange,
 
           {/* CTAs */}
           <div
-            className="ch-rise flex flex-col sm:flex-row items-stretch sm:items-center gap-3 justify-center lg:justify-start"
-            style={{ ['--d' as string]: '1.7s' }}
+            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 justify-center lg:justify-start"
           >
             <div className="ch-cta-wrap w-full sm:w-auto">
               <button
                 type="button"
                 onClick={onReserve}
+                data-ff="reserve"
                 className="ch-cta w-full sm:w-auto min-h-[56px] inline-flex items-center justify-center gap-2.5 px-7 rounded-2xl font-black text-base cursor-pointer"
               >
                 <span>Reserve Your Seat for ₹99</span>
@@ -453,8 +415,7 @@ const CinematicHero: React.FC<CinematicHeroProps> = ({ formattedDate, timeRange,
 
           {/* Social proof strip */}
           <div
-            className="ch-rise mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-2 text-xs sm:text-sm font-semibold text-slate-200"
-            style={{ ['--d' as string]: '2.05s' }}
+            className="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-2 text-xs sm:text-sm font-semibold text-slate-200"
           >
             <span className="inline-flex items-center gap-1.5">
               <Users className="w-4 h-4 text-amber-300" /> Limited Seats

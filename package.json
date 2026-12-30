@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prepare-deploy.cjs",
+    "build": "vite build && vite build --ssr src/prerender/filmmakingShell.tsx --outDir node_modules/.ff-ssr && node scripts/prepare-deploy.cjs && node scripts/prerender-filmmaking.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
