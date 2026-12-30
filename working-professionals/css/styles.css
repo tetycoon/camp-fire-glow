@@ -281,10 +281,10 @@ button { font: inherit; }
   mask-image: radial-gradient(70% 60% at 60% 30%, #000 0%, transparent 75%);
 }
 
-/* Mobile order: badge, title, one-liner, CTA, stage, then the rest */
+/* Mobile order: badge, title, one-liner, stage, chips, session details, then the CTA */
 .hero-grid {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "badge" "title" "one" "cta" "stage" "sub" "chips" "meta";
+  grid-template-areas: "badge" "title" "one" "stage" "sub" "chips" "meta" "cta";
   align-items: start;
 }
 .hero-grid > * { min-width: 0; }
@@ -581,9 +581,12 @@ button { font: inherit; }
 }
 .tl-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
 .tl-mark { grid-row: span 2; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; font-family: var(--font-head); font-weight: 800; font-size: 22px; color: var(--white); }
-.tl-a { background: linear-gradient(135deg, #10a37f, #0b7a5f); }
-.tl-b { background: linear-gradient(135deg, #d97757, #b3563a); }
-.tl-c { background: linear-gradient(135deg, #4285f4, #8e5cf7); }
+/* real brand logos on a white tile, with a soft tint of each brand colour */
+.tl-mark { background: #fff; border: 1px solid rgba(15,23,42,.08); }
+.tl-mark img { width: 58%; height: 58%; object-fit: contain; }
+.tl-a { box-shadow: 0 8px 20px -10px rgba(16,163,127,.55); }
+.tl-b { box-shadow: 0 8px 20px -10px rgba(217,119,87,.6); }
+.tl-c { box-shadow: 0 8px 20px -10px rgba(66,133,244,.6); }
 .tl-card h3 { font-size: 20px; font-weight: 800; }
 .tl-card p { margin-top: 4px; font-size: 15px; color: var(--muted); }
 .tl-note { max-width: 640px; margin: 28px auto 0; text-align: center; color: var(--muted); font-size: 15px; }
@@ -940,10 +943,10 @@ body.modal-open { overflow: hidden; }
 /* hover / tap on the button: scale 1.03 + glow */
 .hero-cta .btn-primary, .sticky-cta .btn-primary { transition: transform .25s var(--ease), box-shadow .3s var(--ease), filter .25s, scale .35s cubic-bezier(.34,1.56,.64,1), translate .35s cubic-bezier(.34,1.56,.64,1), outline-color .35s ease, outline-offset .35s ease, outline-width .35s ease; }
 .hero-cta .btn-primary:hover, .sticky-cta .btn-primary:hover { scale: 1.03; box-shadow: 0 18px 44px -8px rgba(47,107,255,.8), 0 0 30px 2px rgba(124,196,255,.45), inset 0 1px 0 rgba(255,255,255,.3); }
-/* room for the robot above the hero button on phones (it stands on the edge) */
-@media (max-width: 559px) { .hero-cta { margin-top: 40px; } }
-@media (min-width: 560px) and (max-width: 999px) { .hero-cta { margin-top: 44px; } }
-@media (min-width: 1000px) { .hero .hero-cta { margin-top: 54px; } }
+/* room above the button for the mascot's spin jump, clear of the session details */
+@media (max-width: 559px) { .hero-cta { margin-top: 56px; } }
+@media (min-width: 560px) and (max-width: 999px) { .hero-cta { margin-top: 60px; } }
+@media (min-width: 1000px) { .hero .hero-cta { margin-top: 72px; } }
 
 /* Hero + sticky Register: glow pulse and shine sweep every 3s, bounce on hover/tap */
 .hero-cta .btn-primary::before, .sticky-cta .btn-primary::before {
