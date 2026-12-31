@@ -230,9 +230,14 @@ s{text-decoration-thickness:1.5px;text-decoration-color:rgba(255,120,120,.85)}
 /* ---------- 3D Coins ---------- */
 .coin{position:relative;width:100%;height:100%;perspective:900px;animation:floaty 4.5s ease-in-out infinite;animation-delay:var(--bob,0s)}
 @keyframes floaty{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-7%,0)}}
-.coin__spin{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:coinSpin 7s linear infinite}
-.coin--gold .coin__spin{animation-duration:6s}
-@keyframes coinSpin{from{transform:rotateX(10deg) rotateY(0)}to{transform:rotateX(10deg) rotateY(360deg)}}
+.coin__spin{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:coinSpin 9s linear infinite}
+.coin--gold .coin__spin{animation-delay:-.6s}
+@keyframes coinSpin{ /* rests on the logo side, quick turn to show the star side, then back */
+  0%{transform:rotateX(10deg) rotateY(-22deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  42%{transform:rotateX(10deg) rotateY(22deg);animation-timing-function:cubic-bezier(.5,0,.5,1)}
+  62%{transform:rotateX(10deg) rotateY(180deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  72%{transform:rotateX(10deg) rotateY(196deg);animation-timing-function:cubic-bezier(.5,0,.5,1)}
+  100%{transform:rotateX(10deg) rotateY(338deg)}}
 .coin__edge{position:absolute;inset:0;border-radius:50%;transform:translateZ(calc(var(--k) * var(--cs) * .0062))}
 .coin__face{position:absolute;inset:0;border-radius:50%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .coin__face svg{width:100%;height:100%;display:block}
@@ -274,7 +279,7 @@ s{text-decoration-thickness:1.5px;text-decoration-color:rgba(255,120,120,.85)}
 
 .m-head{display:flex;gap:16px;align-items:center;padding-right:40px}
 .m-coin{--cs:72px;position:relative;flex:none;width:var(--cs);height:var(--cs)}
-.m-coin .coin__spin{animation-duration:5s}
+.m-coin .coin__spin{animation-duration:7s}
 .m-eyebrow{font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
 .m-title{font-family:"Cinzel",serif;font-weight:700;font-size:19px;line-height:1.2;margin-top:4px}
 .m-title .pl{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -606,7 +611,8 @@ const inr = n => "₹" + n.toLocaleString("en-IN");
 const $ = id => document.getElementById(id);
 
 /* ---------- Coins ---------- */
-function coinSVG(kind){
+const LOGO = "assets/logo.png";
+function coinSVG(kind, face = "star"){
   const g = kind === "gold"
     ? { a:"#fff6c9", b:"#f6cf5a", c:"#d4931b", d:"#7a4c05", s1:"#fff3b8", s2:"#e6a92b", s3:"#9a6208" }
     : { a:"#ffffff", b:"#e3e9f1", c:"#9aa6b6", d:"#4a5463", s1:"#d6e8ff", s2:"#4f86e6", s3:"#1f3f8f" };
@@ -621,9 +627,36 @@ function coinSVG(kind){
     });
   }
   const star = (cx, cy, R, r) => { const p = []; for (let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, rr = i%2 ? r : R; p.push((cx+rr*Math.cos(a)).toFixed(2)+","+(cy+rr*Math.sin(a)).toFixed(2)); } return p.join(" "); };
-  return `<svg viewBox="0 0 100 100"><defs>
-      <radialGradient id="f${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${g.a}"/><stop offset=".45" stop-color="${g.b}"/><stop offset=".85" stop-color="${g.c}"/><stop offset="1" stop-color="${g.d}"/></radialGradient>
-      <linearGradient id="r${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.a}"/><stop offset=".5" stop-color="${g.d}"/><stop offset="1" stop-color="${g.b}"/></linearGradient>
+  const defs = `<radialGradient id="f${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${g.a}"/><stop offset=".45" stop-color="${g.b}"/><stop offset=".85" stop-color="${g.c}"/><stop offset="1" stop-color="${g.d}"/></radialGradient>
+      <linearGradient id="r${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.a}"/><stop offset=".5" stop-color="${g.d}"/><stop offset="1" stop-color="${g.b}"/></linearGradient>`;
+  if (face === "logo") {
+    /* Logo side: milled rim, engraved legend, and the transparent logo struck straight onto the metal field.
+       The emboss filter is built only from the logo's own alpha (shadow below-right, metal highlight above-left,
+       soft specular on the raised edges); the logo's shape and colours are left as they are. */
+    const label = `TECHTYCOON \u2022 ${kind === "gold" ? "GOLD" : "SILVER"} MEMBERSHIP \u2022 `;
+    return `<svg viewBox="0 0 100 100"><defs>${defs}
+      <filter id="em${id}" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation=".9" result="bl"/>
+        <feOffset in="bl" dx=".9" dy="1.2" result="so"/><feFlood flood-color="${g.d}" flood-opacity=".85"/><feComposite in2="so" operator="in" result="sh"/>
+        <feOffset in="SourceAlpha" dx="-.45" dy="-.55" result="ho"/><feFlood flood-color="${g.a}" flood-opacity=".95"/><feComposite in2="ho" operator="in" result="hl"/>
+        <feSpecularLighting in="bl" surfaceScale="2.2" specularConstant=".9" specularExponent="18" lighting-color="#fff" result="sp"><feDistantLight azimuth="225" elevation="42"/></feSpecularLighting>
+        <feComposite in="sp" in2="SourceAlpha" operator="in" result="spi"/>
+        <feComposite in="SourceGraphic" in2="spi" operator="arithmetic" k2="1" k3=".32" result="lit"/>
+        <feMerge><feMergeNode in="sh"/><feMergeNode in="hl"/><feMergeNode in="lit"/></feMerge></filter>
+      <path id="tp${id}" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs>
+      <circle cx="50" cy="50" r="49" fill="url(#r${id})"/>
+      <circle cx="50" cy="50" r="47.3" fill="none" stroke="${g.d}" stroke-opacity=".55" stroke-width="2.6" stroke-dasharray=".55 .85"/>
+      <circle cx="50" cy="50" r="45.4" fill="url(#f${id})"/>
+      <circle cx="50" cy="50" r="45.2" fill="none" stroke="${g.a}" stroke-opacity=".7" stroke-width=".5"/>
+      <circle cx="50" cy="50" r="41.6" fill="none" stroke="${g.d}" stroke-opacity=".4" stroke-width=".6"/>
+      <text font-family="Cinzel,serif" font-weight="700" font-size="5.1" letter-spacing=".55" fill="${g.a}" fill-opacity=".7" transform="translate(.25,.35)"><textPath href="#tp${id}" textLength="228" lengthAdjust="spacing">${label}</textPath></text>
+      <text font-family="Cinzel,serif" font-weight="700" font-size="5.1" letter-spacing=".55" fill="${g.d}" fill-opacity=".85"><textPath href="#tp${id}" textLength="228" lengthAdjust="spacing">${label}</textPath></text>
+      <circle cx="50" cy="50" r="32.6" fill="none" stroke="${g.a}" stroke-opacity=".75" stroke-width=".55" transform="translate(-.3,-.35)"/>
+      <circle cx="50" cy="50" r="32.6" fill="none" stroke="${g.d}" stroke-opacity=".5" stroke-width=".55" transform="translate(.3,.35)"/>
+      <image href="${LOGO}" x="24" y="24" width="52" height="52" preserveAspectRatio="xMidYMid meet" filter="url(#em${id})"/>
+      <ellipse cx="34" cy="19" rx="16" ry="5.5" fill="#fff" fill-opacity=".22" transform="rotate(-32 34 19)"/></svg>`;
+  }
+  return `<svg viewBox="0 0 100 100"><defs>${defs}
       <linearGradient id="s${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g.s1}"/><stop offset=".55" stop-color="${g.s2}"/><stop offset="1" stop-color="${g.s3}"/></linearGradient></defs>
     <circle cx="50" cy="50" r="49" fill="url(#r${id})"/><circle cx="50" cy="50" r="44" fill="url(#f${id})"/>
     <circle cx="50" cy="50" r="40.5" fill="none" stroke="${g.d}" stroke-opacity=".35" stroke-width="1"/>
@@ -637,13 +670,13 @@ function coinSVG(kind){
 }
 function buildCoin(el, kind, sparks = true){
   el.classList.remove("coin--gold", "coin--silver"); el.classList.add("coin--" + kind);
-  const svg = coinSVG(kind), cols = kind === "gold" ? ["#8a5a07","#c98e1a","#f2c450"] : ["#4d5767","#8f9bab","#d7dee8"], T = 12;
+  const front = coinSVG(kind, "logo"), back = coinSVG(kind, "star"), cols = kind === "gold" ? ["#8a5a07","#c98e1a","#f2c450"] : ["#4d5767","#8f9bab","#d7dee8"], T = 12;
   let edge = "";
   for (let i = 0; i < T; i++) edge += `<span class="coin__edge" style="background:${cols[i % 3]};--k:${(i - (T-1)/2).toFixed(1)}"></span>`;
   const sp = sparks ? [[-14,12,0],[92,-6,.8],[104,62,1.6],[4,90,2.2],[60,-16,1.2]].map(([x,y,d]) => `<i class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join("") : "";
   el.innerHTML = `<div class="coin__glow"></div><div class="coin__spin">${edge}
-    <div class="coin__face coin__face--front">${svg}<i class="coin__shine"></i></div>
-    <div class="coin__face coin__face--back">${svg}<i class="coin__shine"></i></div></div>${sp}`;
+    <div class="coin__face coin__face--front">${front}<i class="coin__shine"></i></div>
+    <div class="coin__face coin__face--back">${back}<i class="coin__shine"></i></div></div>${sp}`;
 }
 document.querySelectorAll("[data-coin]").forEach(el => buildCoin(el, el.dataset.coin));
 
