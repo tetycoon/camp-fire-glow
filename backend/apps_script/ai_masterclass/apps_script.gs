@@ -3708,6 +3708,74 @@ function reconcileAllLandingPages() {
           }
         }
       }
+      // Step 4: Insert any captured Razorpay ai_masterclass payments missing from ALL sheets
+      const allPaidIds = {};
+      const allOrderIds = {};
+      for (let s = 0; s < sheetNames.length; s++) {
+        const sh = sheetsMap[sheetNames[s]];
+        if (!sh) continue;
+        const lay = layouts[sheetNames[s]];
+        const rows = sh.getDataRange().getValues();
+        for (let i = 1; i < rows.length; i++) {
+          const pId = String(rows[i][lay.paymentId] || "").trim();
+          const oId = String(rows[i][lay.orderId] || "").trim();
+          if (pId) allPaidIds[pId] = true;
+          if (oId) allOrderIds[oId] = true;
+        }
+      }
+      for (let p = 0; p < payments.length; p++) {
+        const pay = payments[p];
+        if (allPaidIds[pay.id] || (pay.order_id && allOrderIds[pay.order_id])) continue;
+        const pCheck = isAiMasterclassPayload({}, pay);
+        if (!pCheck.isMatch) continue;
+        const notes = pay.notes || {};
+        if (!notes.product_key && !notes.track_id && !notes.page_url && !pay.description) continue;
+        const targetName = (function () {
+          if (isRegisterFormRegistration({}, pay) && sheetsMap[SHEET_NAME_REGISTER_FORM]) return SHEET_NAME_REGISTER_FORM;
+          if (isAiCybersecurityRegistration({}, pay) && sheetsMap[SHEET_NAME_AI_CYBERSECURITY]) return SHEET_NAME_AI_CYBERSECURITY;
+          if (isAiVisionBoardRegistration({}, pay) && sheetsMap[SHEET_NAME_VISION_BOARD]) return SHEET_NAME_VISION_BOARD;
+          if (isAiAgentRegistration({}, pay)) return SHEET_NAME_AI_AGENT;
+          if (isAiTeacherRegistration({}, pay)) return SHEET_NAME_AI_TEACHER;
+          if (isAiStudentRegistration({}, pay)) return SHEET_NAME_AI_STUDENT;
+          if (isAiWorkingProfessionalRegistration({}, pay)) return SHEET_NAME_AI_WORKING_PROF;
+          return SHEET_NAME_REG;
+        })();
+        const em = normEmail(pay.email);
+        const ph = normPhone(pay.contact);
+        const seen = seenBySheet[targetName];
+        if (seen && ((em && seen.emails[em]) || (ph && seen.phones[ph]))) continue;
+        const sh = sheetsMap[targetName];
+        const lay = layouts[targetName];
+        const paidInr = Math.round((Number(pay.amount) || 0) / 100);
+        const isTestTx = isAuthorizedLiveTest(em, paidInr);
+        const trackInfo = resolveAiMasterclassTrackInfo(notes.track || notes.course || pay.description || targetName, "", "");
+        sh.appendRow(buildRegSheetRow(lay, {
+          timestamp: pay.created_at ? new Date(pay.created_at * 1000) : new Date(),
+          name: sanitizeCell(notes.name || (em ? em.split("@")[0] : "Razorpay Learner")),
+          email: sanitizeCell(em),
+          phone: "'" + String(pay.contact || "").replace(/[^\d+\-\s]/g, ""),
+          profession: sanitizeCell(notes.track || trackInfo.trackName),
+          language: "Online Session (Live)",
+          amount: paidInr || 99,
+          status: isTestTx ? "✅ TEST_VERIFIED (₹1)" : "✅ PAID",
+          batch: sanitizeCell(notes.course || (trackInfo.trackName + " (Live Online)")),
+          sessionDate: "To Be Announced",
+          orderId: sanitizeCell(pay.order_id || ""),
+          paymentId: sanitizeCell(pay.id),
+          emailStatus: "WAITING",
+          whatsappClicked: "NO",
+          reminder24h: "NO",
+          reminder2h: "NO",
+          reminder15m: "NO",
+          pageUrl: sanitizeCell(notes.page_url || ""),
+          sessionTime: "To Be Announced",
+          preferredSlot: sanitizeCell(trackInfo.scheduleText)
+        }));
+        allPaidIds[pay.id] = true;
+        if (pay.order_id) allOrderIds[pay.order_id] = true;
+        if (!paidUpdatedBySheet[targetName]) paidUpdatedBySheet[targetName] = [];
+        paidUpdatedBySheet[targetName].push({ name: notes.name || em, email: em, paymentId: pay.id, amountInr: paidInr, insertedFromRazorpay: true });
+      }
     }
   } catch (rzpErr) {
     writeToLogs("RECONCILE_ALL_RZP_WARN", rzpErr.message);
