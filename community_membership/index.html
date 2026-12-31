@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TechTycoon Community Memberships — 50% OFF</title>
-<meta name="description" content="Join the TechTycoon Community. Silver (1 year) at ₹15,000 or Gold (lifetime) at ₹35,000 — 50% off.">
+<title>TechTycoon Community Memberships — 70% OFF</title>
+<meta name="description" content="Join the TechTycoon Community. Silver (1 year) at ₹30,000 or Gold (lifetime) at ₹70,000 — regular price ₹1,00,000.">
 <meta name="theme-color" content="#05060a">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,7 +68,7 @@ s{text-decoration-thickness:1.5px;text-decoration-color:rgba(255,120,120,.85)}
 .eyebrow::after{transform:scaleX(-1)}
 
 .plans{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto;align-content:center;
-  gap:calc(var(--u)*3);width:100%;max-width:1100px;max-height:780px;margin:auto;padding-top:calc(var(--u)*2)}
+  gap:calc(var(--u)*3);width:100%;max-width:1100px;max-height:900px;margin:auto;padding-top:calc(var(--u)*2)}
 
 /* ---------- Cards ---------- */
 .rise{display:flex;min-height:0;animation:rise .8s var(--spring) both}
@@ -132,7 +132,7 @@ s{text-decoration-thickness:1.5px;text-decoration-color:rgba(255,120,120,.85)}
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);white-space:nowrap}
 .card--gold .term{color:#f3dc9a;border-color:rgba(246,207,90,.28);background:rgba(246,207,90,.07)}
 
-.c-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:calc(var(--u)*1)}
+.c-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:calc(var(--u)*1)}
 .feats{list-style:none;display:flex;flex-direction:column;justify-content:center;padding-block:calc(var(--u)*.4);gap:calc(var(--u)*.85)}
 .feats li{display:flex;gap:calc(var(--u)*.7);align-items:flex-start;font-size:calc(var(--u)*1.12);line-height:1.35;
   animation:fadeIn .5s var(--spring) both;animation-delay:calc(.35s + var(--i) * .09s)}
@@ -328,6 +328,38 @@ form{display:flex;flex-direction:column;gap:12px;margin-top:20px}
 .trust{display:flex;align-items:center;justify-content:center;gap:6px;color:#7f818c;font-size:12px;font-weight:600;letter-spacing:.03em}
 .trust svg{width:13px;height:13px;flex:none;color:#7ee2a8}
 
+/* coupon + price summary */
+.coupon-row{display:flex;gap:8px;align-items:stretch}
+.coupon-field{flex:1;min-width:0}
+.coupon-field input{text-transform:uppercase;letter-spacing:.08em}
+.coupon-field label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 26px)}
+.coupon-field input:focus + label,.coupon-field input:not(:placeholder-shown) + label{max-width:calc((100% - 26px) / .78)}
+@media (max-width: 360px){ .apply{min-width:74px;padding:0 10px;font-size:13px} }
+.coupon-field input:placeholder-shown{text-transform:none;letter-spacing:0}
+.apply{flex:none;min-width:92px;height:56px;padding:0 18px;border-radius:14px;cursor:pointer;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--acc);background:var(--tint);border:1px solid var(--line);transition:background .2s,transform .2s,opacity .2s}
+.apply:hover{background:rgba(255,255,255,.08)}
+.apply:active{transform:scale(.97)}
+.apply:focus-visible{outline:2px solid #8fd8ff;outline-offset:2px}
+.apply[disabled]{opacity:.6;cursor:wait}
+.coupon.ok .coupon-field input{border-color:rgba(80,220,140,.7);background:rgba(80,220,140,.06)}
+.coupon.ok .apply{color:#7ee2a8;border-color:rgba(80,220,140,.45);background:rgba(80,220,140,.08)}
+.coupon.bad .coupon-field input{border-color:rgba(255,110,110,.85);box-shadow:0 0 0 4px rgba(255,90,90,.12)}
+.coupon.bad .coupon-field{animation:shake .35s}
+.coupon-msg{font-size:12.5px;font-weight:600;margin:6px 0 0 4px;color:#ff9a9a}
+.coupon-msg:empty{display:none}
+.coupon.ok .coupon-msg{color:#7ee2a8}
+.sum{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);font-size:14px}
+.sum-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:#b5b7c1}
+.sum-row[hidden]{display:none}
+.sum-row s{color:#8e909b}
+.sum-row.struck span:last-child{text-decoration:line-through;text-decoration-color:rgba(255,120,120,.85);color:#8e909b}
+.sum-disc{color:#7ee2a8;font-weight:700}
+.sum-row b{color:var(--acc);letter-spacing:.06em}
+.sum-total{padding-top:8px;margin-top:2px;border-top:1px dashed rgba(255,255,255,.12);color:#fff;font-weight:800;font-size:15px}
+.sum-total span:last-child{font-size:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.sum-total.flash span:last-child{animation:pop .5s var(--ease)}
+
 .success{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:18px 4px 6px}
 .success[hidden],#formView[hidden]{display:none}
 .big{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;color:var(--acc);
@@ -404,6 +436,15 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
   .bstrip{display:none}
   .plans{padding-top:14px}
 }
+/* desktop: cards size to their content; if that's taller than the window the page scrolls instead of overlapping */
+@media (min-width: 900px){
+  html,body{height:auto;overflow-y:auto}
+  .page{height:auto;min-height:100vh;min-height:100dvh}
+  .plans{flex:1 0 auto;max-height:none}
+  .c-body{min-height:auto}
+}
+/* short laptop screens: scale the cards down a little so they still fit one screen */
+@media (min-width: 900px) and (max-height: 900px){ :root{--u:clamp(9px, min(1vw, 1.55vh), 16px)} }
 @media (min-width: 900px) and (max-height: 760px){ .eyebrow{display:none} }
 @media (min-width: 900px) and (max-height: 640px){ .bi span{display:none} .save{display:none} }
 /* phone landscape / very short windows: content can't fit one screen, so let the page scroll */
@@ -429,6 +470,8 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
   form{margin-top:16px;gap:10px}
   .field input{height:54px}
   .seg span{height:54px}
+  .apply{height:54px;min-width:84px;padding:0 14px}
+  .sum{padding:10px 12px;font-size:13.5px}
 }
 
 /* ---------- Reduced motion ---------- */
@@ -451,7 +494,7 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
       <img src="assets/logo.png" alt="TechTycoon logo" width="76" height="76" fetchpriority="high">
       <h1><span class="tt">TechTycoon</span> <span class="cm">Community Memberships</span></h1>
     </div>
-    <div class="off" aria-label="50 percent off">50% OFF</div>
+    <div class="off" aria-label="70 percent off">70% OFF</div>
   </header>
   <p class="eyebrow">Choose your membership</p>
 
@@ -470,6 +513,9 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
             <li style="--i:0"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>10+ courses in the LMS</span></li>
             <li style="--i:1"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>All Tier 1 foundation AI courses (free)</span></li>
             <li style="--i:2"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>WhatsApp group access</span></li>
+            <li style="--i:3"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Access to all Tier 1 live webinars</span></li>
+            <li style="--i:4"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>More opportunities in AI</span></li>
+            <li style="--i:5"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Learning materials worth ₹1,00,000</span></li>
           </ul>
           <div class="hero" aria-hidden="true"><div class="hero__in">
             <i class="rays"></i><i class="halo"></i><i class="floor"></i>
@@ -485,11 +531,11 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
         </div>
         <div class="foot">
           <div class="price">
-            <div class="pmeta"><p class="reg">Regular price <s>₹30,000</s></p><span class="save">You save ₹15,000</span></div>
-            <p class="now">₹<span data-count="15000">15,000</span></p>
+            <div class="pmeta"><p class="reg">Regular price <s>₹1,00,000</s></p><span class="save">You save ₹70,000</span></div>
+            <p class="now">₹<span data-count="30000">30,000</span></p>
           </div>
           <p class="trow"><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment</span><i class="dot"></i><span><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Instant access</span><i class="dot t3"></i><span class="t3"><svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.5-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg>WhatsApp support</span></p>
-          <button class="btn btn--silver" type="button" data-open="silver"><span>REGISTER SILVER</span><span class="sep">—</span><span class="bp">₹15,000</span><span class="arrow">→</span></button>
+          <button class="btn btn--silver" type="button" data-open="silver"><span>REGISTER SILVER</span><span class="sep">—</span><span class="bp">₹30,000</span><span class="arrow">→</span></button>
         </div>
       </article>
     </div>
@@ -511,6 +557,7 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
             <li style="--i:2"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>WhatsApp group access</span></li>
             <li style="--i:3"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Exclusive business and work support</b></span></li>
             <li style="--i:4"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Special discounts on Tier 2 courses</b></span></li>
+            <li style="--i:5"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Learning materials worth ₹1,00,000</span></li>
           </ul>
           <div class="hero" aria-hidden="true" style="--bob:-2s"><div class="hero__in">
             <i class="rays"></i><i class="halo"></i><i class="floor"></i>
@@ -526,11 +573,11 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
         </div>
         <div class="foot">
           <div class="price">
-            <div class="pmeta"><p class="reg">Regular price <s>₹70,000</s></p><span class="save">You save ₹35,000</span></div>
-            <p class="now">₹<span data-count="35000">35,000</span></p>
+            <div class="pmeta"><p class="reg">Regular price <s>₹1,00,000</s></p><span class="save">You save ₹30,000</span></div>
+            <p class="now">₹<span data-count="70000">70,000</span></p>
           </div>
           <p class="trow"><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment</span><i class="dot"></i><span><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Instant access</span><i class="dot t3"></i><span class="t3"><svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.5-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg>WhatsApp support</span></p>
-          <button class="btn btn--gold" type="button" data-open="gold"><span>REGISTER GOLD</span><span class="sep">—</span><span class="bp">₹35,000</span><span class="arrow">→</span></button>
+          <button class="btn btn--gold" type="button" data-open="gold"><span>REGISTER GOLD</span><span class="sep">—</span><span class="bp">₹70,000</span><span class="arrow">→</span></button>
         </div>
       </article>
     </div>
@@ -550,8 +597,8 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
         <div class="m-coin" id="mCoin" aria-hidden="true"></div>
         <div>
           <p class="m-eyebrow">You're registering for</p>
-          <h3 class="m-title" id="mTitle"><span class="pl" id="mPlan">Gold Membership</span> <span style="white-space:nowrap">— <span id="mPrice">₹35,000</span></span></h3>
-          <p class="m-meta">Regular <s id="mReg">₹70,000</s><span class="m-off">50% OFF</span></p>
+          <h3 class="m-title" id="mTitle"><span class="pl" id="mPlan">Gold Membership</span> <span style="white-space:nowrap">— <span id="mPrice">₹70,000</span></span></h3>
+          <p class="m-meta">Regular <s id="mReg">₹1,00,000</s><span class="m-off" id="mOff">30% OFF</span></p>
           <p class="m-term" id="mTerm">Lifetime access (minimum 7 years)</p>
         </div>
       </div>
@@ -575,11 +622,27 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
         <fieldset class="seg">
           <legend>Membership</legend>
           <div class="seg-row">
-            <label><input type="radio" name="plan" value="silver"><span>SILVER<small>₹15,000 · 1 year</small></span></label>
-            <label><input type="radio" name="plan" value="gold" checked><span>GOLD<small>₹35,000 · Lifetime</small></span></label>
+            <label><input type="radio" name="plan" value="silver"><span>SILVER<small>₹30,000 · 1 year</small></span></label>
+            <label><input type="radio" name="plan" value="gold" checked><span>GOLD<small>₹70,000 · Lifetime</small></span></label>
           </div>
         </fieldset>
-        <button class="pay" type="submit" id="pay"><span id="payText">Register &amp; Pay ₹35,000</span></button>
+        <div class="coupon" id="couponBox">
+          <div class="coupon-row">
+            <div class="field coupon-field">
+              <input id="coupon" name="coupon" type="text" placeholder=" " autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-describedby="coupon-msg">
+              <label for="coupon">Coupon code (optional)</label>
+            </div>
+            <button class="apply" type="button" id="applyBtn">Apply</button>
+          </div>
+          <p class="coupon-msg" id="coupon-msg" role="status" aria-live="polite"></p>
+        </div>
+        <div class="sum" id="sum" aria-live="polite">
+          <div class="sum-row"><span>Regular price</span><s id="sumReg">₹1,00,000</s></div>
+          <div class="sum-row" id="sumOfferRow"><span>Offer price</span><span id="sumOffer">₹70,000</span></div>
+          <div class="sum-row" id="sumCouponRow" hidden><span>Coupon <b id="sumCode">AIANTONY</b></span><span class="sum-disc" id="sumDisc">−₹35,000</span></div>
+          <div class="sum-row sum-total"><span>Total payable</span><span id="sumTotal">₹70,000</span></div>
+        </div>
+        <button class="pay" type="submit" id="pay"><span id="payText">Register &amp; Pay ₹70,000</span></button>
         <p class="trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l7 3v6c0 4.5-3 7.9-7 9-4-1.1-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% private · Confirmed on WhatsApp</p>
       </form>
     </div>
@@ -601,11 +664,17 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
    paymentLinks : optional payment page per plan (e.g. Razorpay Payment Links). When set, the success
                   screen shows a "Proceed to payment" button. */
 const CONFIG = { endpoint: "", paymentLinks: { silver: "", gold: "" } };
+/* When endpoint is set (the community_membership Apps Script web app URL), coupons are checked on the
+   server, the server decides the amount, Razorpay Checkout opens with that amount, and the server
+   verifies the payment with Razorpay before confirming it. Without an endpoint the page falls back
+   to the old local-only registration (no payment). */
 
 const PLANS = {
-  gold:   { name: "Gold Membership",   short: "Gold",   now: 35000, reg: 70000, term: "Lifetime access (minimum 7 years)" },
-  silver: { name: "Silver Membership", short: "Silver", now: 15000, reg: 30000, term: "1 year membership" }
+  gold:   { name: "Gold Membership",   short: "Gold",   reg: 100000, offer: 70000, term: "Lifetime access (minimum 7 years)" },
+  silver: { name: "Silver Membership", short: "Silver", reg: 100000, offer: 30000, term: "1 year membership" }
 };
+/* Display copy of the coupon prices, used only when no endpoint is configured. The server keeps the real list. */
+const LOCAL_COUPONS = { AIANTONY: { silver: 15000, gold: 35000 } };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const inr = n => "₹" + n.toLocaleString("en-IN");
 const $ = id => document.getElementById(id);
@@ -757,14 +826,29 @@ const modal = $("modal"), sheet = modal.querySelector(".sheet"), form = $("regFo
 const fields = { name: form.name, phone: form.phone, email: form.email };
 let opener = null, current = "gold";
 
+/* coupon state: prices per plan once a coupon has been accepted */
+let coupon = { code: "", prices: null };
+const payable = () => coupon.prices ? coupon.prices[current] : PLANS[current].offer;
+
+function renderPrice(flash){
+  const p = PLANS[current], amt = payable(), off = Math.round((1 - amt / p.reg) * 100);
+  $("mPrice").textContent = inr(amt); $("mReg").textContent = inr(p.reg); $("mOff").textContent = off + "% OFF";
+  $("sumReg").textContent = inr(p.reg); $("sumOffer").textContent = inr(p.offer);
+  $("sumOfferRow").classList.toggle("struck", !!coupon.prices);
+  $("sumCouponRow").hidden = !coupon.prices;
+  if (coupon.prices) { $("sumCode").textContent = coupon.code; $("sumDisc").textContent = "−" + inr(p.offer - amt); }
+  $("sumTotal").textContent = inr(amt);
+  $("payText").textContent = "Register & Pay " + inr(amt);
+  if (coupon.prices) couponMsg(true, `Coupon ${coupon.code} applied: you save ${inr(p.offer - amt)} on ${p.short}.`);
+  if (flash && !reduce) { const t = $("sum").querySelector(".sum-total"); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); }
+}
 function setPlan(key){
   current = key; const p = PLANS[key];
   modal.dataset.theme = key;
-  $("mPlan").textContent = p.name; $("mPrice").textContent = inr(p.now);
-  $("mReg").textContent = inr(p.reg); $("mTerm").textContent = p.term;
-  $("payText").textContent = "Register & Pay " + inr(p.now);
+  $("mPlan").textContent = p.name; $("mTerm").textContent = p.term;
   form.querySelector(`input[name=plan][value=${key}]`).checked = true;
   buildCoin($("mCoin"), key, false);
+  renderPrice(false);
 }
 function openModal(key, from){
   opener = from || document.activeElement;
@@ -827,36 +911,132 @@ Object.keys(fields).forEach(k => {
   fields[k].addEventListener("blur", () => { if (fields[k].value) check(k); });
   fields[k].addEventListener("input", () => { if (fields[k].parentElement.classList.contains("invalid") && rules[k](fields[k].value) === true) check(k); });
 });
+/* ---------- Coupon ---------- */
+const couponInput = form.coupon, couponBox = $("couponBox"), applyBtn = $("applyBtn");
+// Apps Script web apps don't answer CORS preflight, so JSON is sent as text/plain
+const api = async body => {
+  const r = await fetch(CONFIG.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+};
+function couponMsg(ok, text){
+  couponBox.classList.toggle("ok", ok === true); couponBox.classList.remove("bad");
+  if (ok === false) { void couponBox.offsetWidth; couponBox.classList.add("bad"); }
+  couponInput.setAttribute("aria-invalid", ok === false);
+  $("coupon-msg").textContent = text || "";
+}
+function clearCoupon(){ coupon = { code: "", prices: null }; couponMsg(null, ""); applyBtn.textContent = "Apply"; }
+async function applyCoupon(){
+  const code = couponInput.value.trim().toUpperCase();
+  if (!code) { couponMsg(false, "Enter a coupon code to apply."); couponInput.focus(); return false; }
+  applyBtn.disabled = true; applyBtn.textContent = "…";
+  let prices = null, error = "That coupon code isn't valid. Please check it and try again.";
+  try {
+    if (CONFIG.endpoint) {
+      const res = await api({ action: "validateCoupon", coupon: code });
+      if (res && res.valid && res.prices) prices = { silver: +res.prices.silver, gold: +res.prices.gold };
+      else if (res && res.message) error = res.message;
+    } else if (LOCAL_COUPONS[code]) prices = { ...LOCAL_COUPONS[code] };
+  } catch (err) { console.error(err); error = "Couldn't check the coupon right now. Please try again."; }
+  applyBtn.disabled = false;
+  if (prices) { coupon = { code, prices }; couponInput.value = code; applyBtn.textContent = "Applied"; renderPrice(true); return true; }
+  coupon = { code: "", prices: null }; applyBtn.textContent = "Apply"; renderPrice(false); couponMsg(false, error);
+  return false;
+}
+applyBtn.addEventListener("click", applyCoupon);
+couponInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } });
+couponInput.addEventListener("input", () => {
+  // editing the code removes an applied or rejected coupon until Apply is pressed again
+  if (coupon.prices || couponBox.classList.contains("bad")) { clearCoupon(); renderPrice(false); }
+});
+
 function resetForm(){
   form.reset();
   Object.keys(fields).forEach(k => { fields[k].parentElement.classList.remove("invalid"); fields[k].removeAttribute("aria-invalid"); $(k + "-err").textContent = ""; });
+  clearCoupon(); applyBtn.disabled = false;
   $("formView").hidden = false; $("success").hidden = true; $("success").classList.remove("show"); $("confetti").innerHTML = "";
 }
+
+/* ---------- Razorpay ---------- */
+let rzpLoading = null;
+const loadRazorpay = () => rzpLoading || (rzpLoading = new Promise((ok, fail) => {
+  if (window.Razorpay) return ok();
+  const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js";
+  s.onload = () => ok(); s.onerror = () => { rzpLoading = null; fail(new Error("Razorpay failed to load")); };
+  document.head.appendChild(s);
+}));
+function openCheckout(order, data){
+  return new Promise(resolve => {
+    const rzp = new Razorpay({
+      key: order.keyId, amount: Math.round(order.amount * 100), currency: order.currency || "INR",
+      name: "TechTycoon", description: order.description || PLANS[data.plan].name,
+      image: new URL(LOGO, location.href).href,
+      prefill: { name: data.name, email: data.email, contact: data.phone },
+      notes: { ref_id: order.orderId, product_key: "community_membership", plan: data.plan, coupon: order.couponCode || "" },
+      theme: { color: data.plan === "gold" ? "#e0a52a" : "#9aa6b6" },
+      handler: resp => resolve({ status: "paid", resp }),
+      modal: { ondismiss: () => resolve({ status: "dismissed" }), confirm_close: true }
+    });
+    rzp.on("payment.failed", r => console.warn("Razorpay payment failed", r && r.error));
+    rzp.open();
+  });
+}
+function showSuccess(text){
+  $("successMsg").textContent = text;
+  $("formView").hidden = true; $("success").hidden = false; $("success").classList.add("show");
+  $("doneBtn").focus({ preventScroll: true });
+  confetti(current);
+}
+
 form.addEventListener("submit", async e => {
   e.preventDefault();
   const bad = Object.keys(fields).filter(k => !check(k));
   if (bad.length) { fields[bad[0]].focus(); return; }
-  const p = PLANS[current];
-  const data = { name: fields.name.value.trim(), whatsapp: "+91" + fields.phone.value, email: fields.email.value.trim(),
-    membership: p.name, price: p.now, submittedAt: new Date().toISOString(), page: location.href };
-  const btn = $("pay"); btn.disabled = true; $("payText").textContent = "Registering…";
-  try {
-    if (CONFIG.endpoint) {
-      const r = await fetch(CONFIG.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-    }
-    try { const all = JSON.parse(localStorage.getItem("tt_registrations") || "[]"); all.push(data); localStorage.setItem("tt_registrations", JSON.stringify(all)); } catch {}
-    $("successMsg").textContent = `Thanks, ${data.name.split(" ")[0]}! Your ${p.name} (${inr(p.now)}) is reserved. We'll message you on WhatsApp at ${data.whatsapp} to complete enrolment.`;
-    const link = CONFIG.paymentLinks[current];
+  // a code typed but not applied yet is applied now; an invalid one stops the submit
+  if (couponInput.value.trim() && !coupon.prices && !(await applyCoupon())) { couponInput.focus(); return; }
+  const p = PLANS[current], plan = current, first = fields.name.value.trim().split(" ")[0];
+  const data = { name: fields.name.value.trim(), phone: "+91" + fields.phone.value, email: fields.email.value.trim(),
+    plan, coupon: coupon.code, page: location.href };
+  const btn = $("pay"); btn.disabled = true; applyBtn.disabled = true;
+  const done = (msg) => { btn.disabled = false; applyBtn.disabled = false; if (msg) { $("payText").textContent = msg; setTimeout(() => renderPrice(false), 2800); } else renderPrice(false); };
+
+  if (!CONFIG.endpoint) {   // no backend configured: keep the original local-only registration
+    $("payText").textContent = "Registering…";
+    const local = { ...data, whatsapp: data.phone, membership: p.name, price: payable(), submittedAt: new Date().toISOString() };
+    try { const all = JSON.parse(localStorage.getItem("tt_registrations") || "[]"); all.push(local); localStorage.setItem("tt_registrations", JSON.stringify(all)); } catch {}
+    const link = CONFIG.paymentLinks[plan];
     $("payLink").hidden = !link; if (link) $("payLink").href = link;
-    $("formView").hidden = true; $("success").hidden = false; $("success").classList.add("show");
-    $("doneBtn").focus({ preventScroll: true });
-    confetti(current);
-  } catch (err) {
-    console.error(err);
-    $("payText").textContent = "Couldn't register — tap to retry";
-    setTimeout(() => setPlan(current), 2500);
-  } finally { btn.disabled = false; if (!$("formView").hidden) setPlan(current); }
+    showSuccess(`Thanks, ${first}! Your ${p.name} (${inr(payable())}) is reserved. We'll message you on WhatsApp at ${data.phone} to complete enrolment.`);
+    return done();
+  }
+
+  $("payText").textContent = "Securing your order…"; $("payLink").hidden = true;
+  let order;
+  try {
+    order = await api({ action: "createOrder", ...data });
+    if (!order || !order.success) throw new Error((order && (order.message || order.error)) || "Order failed");
+    await loadRazorpay();
+  } catch (err) { console.error(err); return done("Couldn't start payment — tap to retry"); }
+
+  // the server's amount is final; if it differs from what the form showed, show the server's
+  if (order.couponCode !== coupon.code) { if (!order.couponCode) clearCoupon(); }
+  if (+order.amount !== payable()) $("sumTotal").textContent = inr(+order.amount);
+  $("payText").textContent = "Complete payment of " + inr(+order.amount) + "…";
+
+  const result = await openCheckout(order, data);
+  if (result.status !== "paid") return done("Payment cancelled — tap to try again");
+
+  $("payText").textContent = "Confirming payment…";
+  const payId = result.resp.razorpay_payment_id;
+  let verified = null;
+  try { verified = await api({ action: "verifyPayment", orderId: order.orderId, razorpay_payment_id: payId, razorpay_signature: result.resp.razorpay_signature || "" }); }
+  catch (err) { console.error(err); }
+  done();
+  if (verified && verified.success) {
+    showSuccess(`Payment received, ${first}! Your ${p.name} (${inr(+verified.amount || +order.amount)}) is confirmed. Payment ID: ${payId}. We'll message you on WhatsApp at ${data.phone} with your access details.`);
+  } else {
+    showSuccess(`Thanks, ${first}! We received your payment (ID: ${payId}) and are confirming it. Our team will message you on WhatsApp at ${data.phone} shortly. Please keep this payment ID for reference.`);
+  }
 });
 
 /* ---------- Confetti coins ---------- */
