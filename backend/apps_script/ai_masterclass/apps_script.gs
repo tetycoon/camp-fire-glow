@@ -7,6 +7,9 @@
  *   3. "ai_student"              <- /ai-student & AI for Students
  *   4. "ai_teacher"              <- /ai_teacher & AI for Teachers
  *   5. "ai_agent"                <- /ai-agent & Build Your First AI Agent
+ *   6. "AI-CYBERSECURITY"        <- /ai-cybersecurity & AI Cyber Security
+ *   7. "Register-Form"           <- /register_form & Unified Registration Form
+ *   8. "Vision Board 2027"       <- /ai_vision_board & AI Vision Board 2027
  */
 
 const SHEET_NAME_REG = "ai-business";
@@ -14,13 +17,19 @@ const SHEET_NAME_AI_STUDENT = "ai_student";
 const SHEET_NAME_AI_WORKING_PROF = "ai_working_professional";
 const SHEET_NAME_AI_TEACHER = "ai_teacher";
 const SHEET_NAME_AI_AGENT = "ai_agent";
+const SHEET_NAME_AI_CYBERSECURITY = "AI-CYBERSECURITY";
+const SHEET_NAME_VISION_BOARD = "Vision Board 2027";
+const SHEET_NAME_REGISTER_FORM = "Register-Form";
 const SHEET_NAME_LOGS = "Logs";
 const LOG_TABS_BY_SHEET = {
   "ai-business": "Logs_ai_business",
   "ai_working_professional": "Logs_ai_working_professional",
   "ai_student": "Logs_ai_student",
   "ai_teacher": "Logs_ai_teacher",
-  "ai_agent": "Logs_ai_agent"
+  "ai_agent": "Logs_ai_agent",
+  "AI-CYBERSECURITY": "Logs_ai_cybersecurity",
+  "Register-Form": "Logs_register_form",
+  "Vision Board 2027": "Logs_vision_board_2027"
 };
 const SHEET_NAME_LANDING_LEADS = "Landing_Leads";
 const REG_SHEET_DEFAULT_HEADERS = [
@@ -32,25 +41,6 @@ const REG_SHEET_DEFAULT_HEADERS = [
 ];
 const LANDING_LEAD_HEADERS = ["Timestamp", "Lead ID", "Full Name", "Phone", "Email", "Page URL", "UTM Source", "UTM Medium", "UTM Campaign", "GCLID", "FBCLID", "User Agent"];
 const EXPECTED_PRODUCT_KEY = "ai_masterclass";
-
-/**
- * Free-registration coupons, per page track (trackId sent by the page). Server-side only:
- * the page asks this script to validate a code and never decides the price itself.
- * Codes are matched case-insensitively. A code only works for the track it is listed under,
- * so a coupon for one page can never make another course on this shared endpoint free.
- */
-const FREE_COUPONS = {
-  ai_vision_board: ["AIANTONY"]
-};
-
-/** { provided, valid, code } for the coupon in a request, checked against FREE_COUPONS. */
-function resolveFreeCoupon(data) {
-  const code = String((data && (data.coupon || data.couponCode)) || "").trim().toUpperCase();
-  if (!code) return { provided: false, valid: false, code: "" };
-  const track = String((data && data.trackId) || "").trim().toLowerCase();
-  const allowed = Object.prototype.hasOwnProperty.call(FREE_COUPONS, track) ? FREE_COUPONS[track] : [];
-  return { provided: true, valid: allowed.indexOf(code) !== -1, code: code };
-}
 const CHATGPT_HACKS_DOWNLOAD_URL = "https://drive.google.com/uc?export=download&id=1Zu6GYAaZ-x5gb8xjyb3LwCW8q2oiBfCj";
 
 function getScriptSecret(key) {
@@ -254,6 +244,8 @@ const WHATSAPP_CONFIG = {
   WA_GROUP_LINK_STUDENTS: "https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k", // 3. AI Student
   WA_GROUP_LINK_TEACHERS: "https://chat.whatsapp.com/Hl9WXMEnMgV1OHQFLWlMv7", // 4. AI-Teacher
   WA_GROUP_LINK_AI_AGENT: "https://chat.whatsapp.com/G4HL4rpiKCgDvXgNn2gWXx", // 5. AI-Agent Batch-101 (/ai-agent)
+  WA_GROUP_LINK_CYBERSECURITY: "https://chat.whatsapp.com/F24zl5bKzSnJklHj8KDdAr", // 6. AI Cyber Security (/ai-cybersecurity)
+  WA_GROUP_LINK_VISION_BOARD: getOptionalScriptSecret("WA_GROUP_LINK_VISION_BOARD") || "https://chat.whatsapp.com/C2D275o4Bkm0oyaccyR73J", // 8. Vision Board 2027 (/ai_vision_board)
   WA_GROUP_LINK_CLAUDE_ONLINE: "https://chat.whatsapp.com/GgMP8b9Z5HIKn5duwqgnwU", // Claude Online Group
   WA_GROUP_LINK_CLAUDE_OFFLINE: "https://chat.whatsapp.com/DMp2tRRhjwN1fziYujeQhb", // Claude Offline Group
   POSTER_URL: "https://course.techtycoon.in/images/AI_Secrets_Revealed_Banner.png",
@@ -261,6 +253,57 @@ const WHATSAPP_CONFIG = {
   POSTER_URL_FILMMAKING: getOptionalScriptSecret("POSTER_URL_FILMMAKING") || "",
   AI_FILMMAKING_WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbzycz3SBGah4HEEMlCKGOBcU5wBg8zoY3QJFVO_1YwnPAFREa5zgogQqKo8JXMlTM4LBw/exec"
 };
+
+const DEFAULT_FILMMAKING_WA_LINK = "https://chat.whatsapp.com/Cea4hy25YmYKy8jEU2aovh";
+const AI_FILMMAKING_BATCH_LINKS = {
+  102: "https://chat.whatsapp.com/Cea4hy25YmYKy8jEU2aovh",
+  103: "https://chat.whatsapp.com/IAK1ChP77r94gLpKTv4LOG",
+  104: "https://chat.whatsapp.com/LQ5FsQwWGWrCgvQMsgz6ee",
+  105: "https://chat.whatsapp.com/Gf5N790qqWh7Pb0a1NcDAv",
+  106: "https://chat.whatsapp.com/Hkb7oc93KNDL1Z2FOrfCis",
+  107: "https://chat.whatsapp.com/DZHqmLi1Ms3GPp08WMrdd1",
+  108: "https://chat.whatsapp.com/J3cLoTEYAvM2SADvYW8UmR",
+  109: "https://chat.whatsapp.com/CyWWKB4Ab472QcZirWqI2U",
+  110: "https://chat.whatsapp.com/JvROoRHWbFVKpH5kusWGnb",
+  111: "https://chat.whatsapp.com/GSYqsDJ4rs8FaypyTBYydR",
+  112: "https://chat.whatsapp.com/ImBy1oU7vrJ9XtTN5Of35K"
+};
+const SKIPPED_FILMMAKING_SUNDAYS_MS = [Date.UTC(2026, 11, 27)]; // Dec 27, 2026 skipped -> Jan 3, 2027
+
+function getUpcomingFilmmakingWebinarTime() {
+  const istOffsetMs = 5.5 * 60 * 60 * 1000;
+  const nowIst = new Date(Date.now() + istOffsetMs);
+  const day = nowIst.getUTCDay();
+  const hour = nowIst.getUTCHours();
+  let daysUntilSun = (7 - day) % 7;
+  if (day === 0 && hour >= 9) daysUntilSun = 7;
+  let targetUtcMidnight = Date.UTC(nowIst.getUTCFullYear(), nowIst.getUTCMonth(), nowIst.getUTCDate() + daysUntilSun);
+  while (SKIPPED_FILMMAKING_SUNDAYS_MS.indexOf(targetUtcMidnight) !== -1) {
+    targetUtcMidnight += 7 * 24 * 60 * 60 * 1000;
+  }
+  return new Date(targetUtcMidnight + 10 * 60 * 60 * 1000 - istOffsetMs);
+}
+
+function getActiveFilmmakingBatchNumber(targetDate) {
+  const anchorMs = Date.UTC(2026, 11, 20);
+  const istOffsetMs = 5.5 * 60 * 60 * 1000;
+  const targetIst = new Date(targetDate.getTime() + istOffsetMs);
+  const targetUtcMidnight = Date.UTC(targetIst.getUTCFullYear(), targetIst.getUTCMonth(), targetIst.getUTCDate());
+  let skippedCount = 0;
+  for (let i = 0; i < SKIPPED_FILMMAKING_SUNDAYS_MS.length; i++) {
+    if (targetUtcMidnight > SKIPPED_FILMMAKING_SUNDAYS_MS[i]) skippedCount++;
+  }
+  const weeksDiff = Math.round((targetUtcMidnight - anchorMs) / (7 * 24 * 60 * 60 * 1000)) - skippedCount;
+  return 102 + weeksDiff;
+}
+
+function getActiveFilmmakingWhatsAppLink() {
+  const sessionDate = getUpcomingFilmmakingWebinarTime();
+  const batchNum = getActiveFilmmakingBatchNumber(sessionDate);
+  const batchLink = (AI_FILMMAKING_BATCH_LINKS[batchNum] || "").trim();
+  if (batchLink) return batchLink;
+  return DEFAULT_FILMMAKING_WA_LINK || WHATSAPP_CONFIG.WA_GROUP_LINK_FILMMAKING;
+}
 
 const TRIGGER_MESSAGE = "HI I am completed registration of AI Secret Reveals";
 
@@ -378,14 +421,6 @@ function doGet(e) {
     return createJsonResponse({ success: true, logTabs: createdLogs, registrationTabs: createdRegs });
   }
 
-  if (params.action === 'reconcileTeacherLeads') {
-    return createJsonResponse(reconcileMissedTeacherLeads());
-  }
-
-  if (params.action === 'checkTeacherPayments') {
-    return createJsonResponse(checkTeacherLeadsPayments());
-  }
-
   if (params.action === 'reconcileAllSheets') {
     return createJsonResponse(reconcileAllLandingPages());
   }
@@ -396,9 +431,16 @@ function doGet(e) {
   
   if (params.action === 'whatsapp') {
     markWhatsappClicked(params.orderId);
-    const isOffline = params.mode === 'offline';
+    const trackParam = String(params.track || "").toLowerCase();
     const msgText = "HI I am completed registration of AI Secret Reveals" + (params.orderId ? " (" + params.orderId + ")" : "");
-    const waChatLink = `https://wa.me/${WHATSAPP_CONFIG.PHONE_NUMBER}?text=${encodeURIComponent(msgText)}`;
+    let waChatLink = `https://wa.me/${WHATSAPP_CONFIG.PHONE_NUMBER}?text=${encodeURIComponent(msgText)}`;
+    if (trackParam === 'ai_cybersecurity') waChatLink = WHATSAPP_CONFIG.WA_GROUP_LINK_CYBERSECURITY;
+    else if (trackParam === 'ai_vision_board' || trackParam === 'vision_board') waChatLink = WHATSAPP_CONFIG.WA_GROUP_LINK_VISION_BOARD;
+    else if (trackParam === 'ai_business') waChatLink = WHATSAPP_CONFIG.WA_GROUP_LINK_BUSINESS;
+    else if (trackParam === 'ai_working_professional') waChatLink = WHATSAPP_CONFIG.WA_GROUP_LINK_PROFESSIONALS;
+    else if (trackParam === 'ai_student') waChatLink = WHATSAPP_CONFIG.WA_GROUP_LINK_STUDENTS;
+    else if (trackParam === 'ai_agent') waChatLink = WHATSAPP_CONFIG.WA_GROUP_LINK_AI_AGENT;
+    else if (trackParam === 'ai_filmmaking') waChatLink = getActiveFilmmakingWhatsAppLink();
     const html = `<html><body style="font-family:sans-serif;text-align:center;padding-top:50px;background:#030712;color:white;">
       <h2>Redirecting to WhatsApp...</h2>
       <script>window.top.location.href="${waChatLink}";</script>
@@ -427,6 +469,15 @@ function doGet(e) {
     } else if (requestedTab === SHEET_NAME_AI_AGENT) {
       const aSheet = ss.getSheetByName(SHEET_NAME_AI_AGENT);
       targetSheets = aSheet ? [aSheet] : [];
+    } else if (requestedTab === SHEET_NAME_AI_CYBERSECURITY) {
+      const cSheet = ss.getSheetByName(SHEET_NAME_AI_CYBERSECURITY);
+      targetSheets = cSheet ? [cSheet] : [];
+    } else if (requestedTab === SHEET_NAME_VISION_BOARD) {
+      const vbSheet = ss.getSheetByName(SHEET_NAME_VISION_BOARD);
+      targetSheets = vbSheet ? [vbSheet] : [];
+    } else if (requestedTab === SHEET_NAME_REGISTER_FORM) {
+      const rfSheet = ss.getSheetByName(SHEET_NAME_REGISTER_FORM);
+      targetSheets = rfSheet ? [rfSheet] : [];
     } else if (requestedTab === SHEET_NAME_REG || requestedTab === "Sheet1") {
       const bSheet = getPrimaryBusinessSheet(ss);
       targetSheets = bSheet ? [bSheet] : [];
@@ -572,7 +623,7 @@ function isAiTeacherRegistration(data, paymentEntity) {
     notes.page_url || notes.pageUrl || ""
   ).trim().toLowerCase();
   const pagePath = pageUrl.split("?")[0].split("#")[0];
-  if (pagePath.indexOf("/ai_teacher") !== -1 || pagePath.indexOf("/ai-teacher") !== -1 || pagePath.indexOf("/ai-training-for-teachers") !== -1) {
+  if (pagePath.indexOf("/ai_teacher") !== -1 || pagePath.indexOf("/ai-teacher") !== -1) {
     return true;
   }
 
@@ -820,7 +871,210 @@ function getOrCreateAiAgentSheet(ss) {
   return sheet;
 }
 
+function isAiCybersecurityRegistration(data, paymentEntity) {
+  const notes = (paymentEntity && paymentEntity.notes) || (data && data.notes) || {};
+  const trackId = String(
+    (data && (data.trackId || data.track_id)) ||
+    notes.trackId || notes.track_id || ""
+  ).trim().toLowerCase();
+
+  if (
+    trackId === "ai_cybersecurity" ||
+    trackId === "ai-cybersecurity" ||
+    trackId === "cybersecurity"
+  ) {
+    return true;
+  }
+
+  const pageUrl = String(
+    (data && (data.pageUrl || data.page_url)) ||
+    notes.page_url || notes.pageUrl || ""
+  ).trim().toLowerCase();
+  if (pageUrl.indexOf("/ai-cybersecurity") !== -1 || pageUrl.indexOf("/ai_cybersecurity") !== -1) {
+    return true;
+  }
+
+  const text = [
+    data && data.userType,
+    data && data.course,
+    data && data.batch,
+    notes.track,
+    notes.course,
+    paymentEntity && paymentEntity.description
+  ].join(" ").toLowerCase();
+
+  return text.indexOf("cybersecurity") !== -1 || text.indexOf("cyber security") !== -1;
+}
+
+function getOrCreateAiCybersecuritySheet(ss) {
+  if (!ss) return null;
+  let sheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_CYBERSECURITY) : null;
+  if (!sheet && typeof ss.insertSheet === "function") {
+    sheet = ss.insertSheet(SHEET_NAME_AI_CYBERSECURITY);
+  }
+  if (sheet && typeof sheet.getLastRow === "function" && sheet.getLastRow() === 0 && typeof sheet.appendRow === "function") {
+    sheet.appendRow(REG_SHEET_DEFAULT_HEADERS);
+    if (typeof sheet.setFrozenRows === "function") {
+      sheet.setFrozenRows(1);
+    }
+  }
+  return sheet;
+}
+
+function isAiVisionBoardRegistration(data, paymentEntity) {
+  const notes = (paymentEntity && paymentEntity.notes) || (data && data.notes) || {};
+  const trackId = String(
+    (data && (data.trackId || data.track_id)) ||
+    notes.trackId || notes.track_id || ""
+  ).trim().toLowerCase();
+
+  if (
+    trackId === "ai_vision_board" ||
+    trackId === "ai-vision-board" ||
+    trackId === "vision_board" ||
+    trackId === "vision-board"
+  ) {
+    return true;
+  }
+
+  const pageUrl = String(
+    (data && (data.pageUrl || data.page_url)) ||
+    notes.page_url || notes.pageUrl || ""
+  ).trim().toLowerCase();
+  if (pageUrl.indexOf("/ai_vision_board") !== -1 || pageUrl.indexOf("/ai-vision-board") !== -1) {
+    return true;
+  }
+
+  const text = [
+    data && data.userType,
+    data && data.course,
+    data && data.batch,
+    notes.track,
+    notes.course,
+    paymentEntity && paymentEntity.description
+  ].join(" ").toLowerCase();
+
+  return text.indexOf("vision board") !== -1;
+}
+
+function getOrCreateVisionBoardSheet(ss) {
+  if (!ss) return null;
+  let sheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_VISION_BOARD) : null;
+  if (!sheet && typeof ss.insertSheet === "function") {
+    sheet = ss.insertSheet(SHEET_NAME_VISION_BOARD);
+  }
+  if (sheet && typeof sheet.getLastRow === "function" && sheet.getLastRow() === 0 && typeof sheet.appendRow === "function") {
+    sheet.appendRow(REG_SHEET_DEFAULT_HEADERS);
+    if (typeof sheet.setFrozenRows === "function") {
+      sheet.setFrozenRows(1);
+    }
+  }
+  return sheet;
+}
+
+function isRegisterFormRegistration(data, paymentEntity) {
+  const notes = (paymentEntity && paymentEntity.notes) || (data && data.notes) || {};
+  const trackId = String(
+    (data && (data.trackId || data.track_id)) ||
+    notes.trackId || notes.track_id || ""
+  ).trim().toLowerCase();
+  if (trackId === "register_form" || trackId === "register-form") return true;
+
+  const pageUrl = String(
+    (data && (data.pageUrl || data.page_url || data.page)) ||
+    notes.page_url || notes.pageUrl || ""
+  ).trim().toLowerCase();
+  if (pageUrl.indexOf("/register_form") !== -1 || pageUrl.indexOf("/register-form") !== -1) return true;
+
+  return Boolean(data && data.category && Array.isArray(data.courses));
+}
+
+function resolveRegisterFormCommunities(category, courses) {
+  const communities = [];
+  const cat = String(category || "").trim().toLowerCase();
+  if (cat === "entrepreneur" || cat === "business owner") {
+    communities.push({ key: "ai_business", name: "AI for Business", link: WHATSAPP_CONFIG.WA_GROUP_LINK_BUSINESS });
+  } else if (cat === "working professional") {
+    communities.push({ key: "ai_working_professional", name: "AI Working Professional", link: WHATSAPP_CONFIG.WA_GROUP_LINK_PROFESSIONALS });
+  } else if (cat === "student") {
+    communities.push({ key: "ai_student", name: "AI Student", link: WHATSAPP_CONFIG.WA_GROUP_LINK_STUDENTS });
+  }
+
+  const list = Array.isArray(courses) ? courses : [];
+  const seen = {};
+  for (let i = 0; i < list.length; i++) {
+    const c = String(list[i] || "").trim().toLowerCase();
+    if (!c || seen[c]) continue;
+    seen[c] = true;
+    if (c === "ai filmmaking") {
+      communities.push({ key: "ai_filmmaking", name: "AI Filmmaking", link: getActiveFilmmakingWhatsAppLink() });
+    } else if (c === "ai agent") {
+      communities.push({ key: "ai_agent", name: "AI Agent", link: WHATSAPP_CONFIG.WA_GROUP_LINK_AI_AGENT });
+    } else if (c === "ai cyber security" || c === "ai cybersecurity") {
+      communities.push({ key: "ai_cybersecurity", name: "AI Cyber Security", link: WHATSAPP_CONFIG.WA_GROUP_LINK_CYBERSECURITY });
+    }
+  }
+  return communities;
+}
+
+function calculateRegisterFormAmount(data) {
+  const email = (data.email || "").toString().toLowerCase().trim();
+  if (TEST_EMAILS.indexOf(email) !== -1 && Number(data.amount) === 1) return 1;
+  const cat = String(data.category || "").trim().toLowerCase();
+  let total = (cat && cat !== "general") ? 99 : 0;
+  const list = Array.isArray(data.courses) ? data.courses : [];
+  const validCourses = ["ai filmmaking", "ai agent", "ai cyber security", "ai cybersecurity"];
+  const seen = {};
+  for (let i = 0; i < list.length; i++) {
+    const c = String(list[i] || "").trim().toLowerCase();
+    if (validCourses.indexOf(c) !== -1 && !seen[c]) {
+      seen[c] = true;
+      total += 99;
+    }
+  }
+  if (data.toolkit === true || String(data.hasPdfMaterial || "").toUpperCase() === "YES") {
+    total += 400;
+  }
+  if (data.filmmakingToolkit === true && seen["ai filmmaking"]) {
+    total += 400;
+  }
+  if (data.agentToolkit === true && seen["ai agent"]) {
+    total += 400;
+  }
+  if (data.cyberToolkit === true && (seen["ai cyber security"] || seen["ai cybersecurity"])) {
+    total += 400;
+  }
+  return total > 0 ? total : 99;
+}
+
+function getOrCreateRegisterFormSheet(ss) {
+  if (!ss) return null;
+  let sheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_REGISTER_FORM) : null;
+  if (!sheet && typeof ss.insertSheet === "function") {
+    sheet = ss.insertSheet(SHEET_NAME_REGISTER_FORM);
+  }
+  if (sheet && typeof sheet.getLastRow === "function" && sheet.getLastRow() === 0 && typeof sheet.appendRow === "function") {
+    sheet.appendRow(REG_SHEET_DEFAULT_HEADERS);
+    if (typeof sheet.setFrozenRows === "function") {
+      sheet.setFrozenRows(1);
+    }
+  }
+  return sheet;
+}
+
 function getRegistrationTargetSheet(ss, data, paymentEntity) {
+  if (isRegisterFormRegistration(data, paymentEntity)) {
+    const rfSheet = getOrCreateRegisterFormSheet(ss);
+    if (rfSheet) return rfSheet;
+  }
+  if (isAiCybersecurityRegistration(data, paymentEntity)) {
+    const cyberSheet = getOrCreateAiCybersecuritySheet(ss);
+    if (cyberSheet) return cyberSheet;
+  }
+  if (isAiVisionBoardRegistration(data, paymentEntity)) {
+    const vbSheet = getOrCreateVisionBoardSheet(ss);
+    if (vbSheet) return vbSheet;
+  }
   if (isAiAgentRegistration(data, paymentEntity)) {
     const agentSheet = getOrCreateAiAgentSheet(ss);
     if (agentSheet) return agentSheet;
@@ -847,17 +1101,26 @@ function getAllRegistrationSheets(ss, preferTab) {
   const teacherSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_TEACHER) : null;
   const wpSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_WORKING_PROF) : null;
   const agentSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_AGENT) : null;
+  const cyberSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_CYBERSECURITY) : null;
+  const vbSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_VISION_BOARD) : null;
+  const regFormSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_REGISTER_FORM) : null;
   let ordered;
   if (preferTab === true || preferTab === SHEET_NAME_AI_TEACHER) {
-    ordered = [teacherSheet, studentSheet, wpSheet, agentSheet, mainSheet];
+    ordered = [teacherSheet, studentSheet, wpSheet, agentSheet, cyberSheet, vbSheet, regFormSheet, mainSheet];
   } else if (preferTab === SHEET_NAME_AI_STUDENT) {
-    ordered = [studentSheet, teacherSheet, wpSheet, agentSheet, mainSheet];
+    ordered = [studentSheet, teacherSheet, wpSheet, agentSheet, cyberSheet, vbSheet, regFormSheet, mainSheet];
   } else if (preferTab === SHEET_NAME_AI_WORKING_PROF) {
-    ordered = [wpSheet, studentSheet, teacherSheet, agentSheet, mainSheet];
+    ordered = [wpSheet, studentSheet, teacherSheet, agentSheet, cyberSheet, vbSheet, regFormSheet, mainSheet];
   } else if (preferTab === SHEET_NAME_AI_AGENT) {
-    ordered = [agentSheet, mainSheet, studentSheet, wpSheet, teacherSheet];
+    ordered = [agentSheet, mainSheet, studentSheet, wpSheet, teacherSheet, cyberSheet, vbSheet, regFormSheet];
+  } else if (preferTab === SHEET_NAME_AI_CYBERSECURITY) {
+    ordered = [cyberSheet, mainSheet, studentSheet, wpSheet, teacherSheet, agentSheet, vbSheet, regFormSheet];
+  } else if (preferTab === SHEET_NAME_VISION_BOARD) {
+    ordered = [vbSheet, mainSheet, studentSheet, wpSheet, teacherSheet, agentSheet, cyberSheet, regFormSheet];
+  } else if (preferTab === SHEET_NAME_REGISTER_FORM) {
+    ordered = [regFormSheet, mainSheet, studentSheet, wpSheet, teacherSheet, agentSheet, cyberSheet, vbSheet];
   } else {
-    ordered = [mainSheet, studentSheet, wpSheet, teacherSheet, agentSheet];
+    ordered = [mainSheet, studentSheet, wpSheet, teacherSheet, agentSheet, cyberSheet, vbSheet, regFormSheet];
   }
   const result = [];
   const seenNames = {};
@@ -891,19 +1154,6 @@ function doPost(e) {
         return createJsonResponse({ success: false, ignored: true, reason: pCheck.reason });
       }
       return createJsonResponse(saveLandingLead(body));
-    }
-
-    // Coupon check for the Apply button. Only answers valid / invalid; the price is decided
-    // again, server-side, when the registration itself is submitted.
-    if (body.action === "validateCoupon") {
-      const coupon = resolveFreeCoupon(body);
-      if (!coupon.provided) {
-        return createJsonResponse({ success: true, valid: false, message: "Please enter a coupon code." });
-      }
-      writeToLogs("COUPON_CHECK", "Track: " + (body.trackId || "") + " | Code: " + coupon.code + " | Valid: " + coupon.valid);
-      return createJsonResponse(coupon.valid
-        ? { success: true, valid: true, code: coupon.code, amount: 0, message: "Coupon Applied Successfully! You are eligible to attend this webinar for FREE." }
-        : { success: true, valid: false, message: "Invalid Coupon Code. Please try again." });
     }
 
     if (body.action === "getVerifiedInvoice") {
@@ -943,6 +1193,17 @@ function doPost(e) {
     }
 
     if (body.paymentSuccess === true || body.action === "payment_success") {
+      if (isRegisterFormRegistration(body, null)) {
+        body.pageUrl = body.pageUrl || body.page || "";
+        body.orderId = body.orderId || body.razorpay_order_id || "";
+        body.paymentId = body.paymentId || body.razorpay_payment_id || "";
+        body.signature = body.signature || body.razorpay_signature || "";
+        const res = updatePaymentStatus(body);
+        if (res && res.success) {
+          res.communities = resolveRegisterFormCommunities(body.category, body.courses);
+        }
+        return createJsonResponse(res);
+      }
       const pCheck = isAiMasterclassPayload(body, null);
       if (!pCheck.isMatch) {
         writeToLogs("ISOLATION_SKIP", "Ignored foreign payment_success in ai_masterclass: " + pCheck.reason);
@@ -952,23 +1213,31 @@ function doPost(e) {
       return createJsonResponse(res);
     }
 
-    if (body.name && body.email && body.phone && !body.object) {
+    if (body.name && body.phone && !body.object && (body.email || isAiCybersecurityRegistration(body, null) || isAiVisionBoardRegistration(body, null) || isRegisterFormRegistration(body, null) || body.action === "register")) {
+      if (isRegisterFormRegistration(body, null)) {
+        body.pageUrl = body.pageUrl || body.page || "";
+        body.trackId = "register_form";
+        body.hasPdfMaterial = body.toolkit ? "YES" : "NO";
+        const validAmt = calculateRegisterFormAmount(body);
+        body.amount = validAmt;
+        const phoneStr = String(body.phone || "");
+        const isIntl = Boolean(phoneStr && phoneStr.indexOf("+91") !== 0);
+        const orderId = createRazorpayOrder(body);
+        saveToSheet(body, orderId);
+        saveRegistrationToLandingLeads(body, orderId);
+        return createJsonResponse({
+          success: true,
+          orderId: orderId,
+          keyId: getRazorpayKeyId(isIntl),
+          amount: validAmt,
+          leadId: body.leadId || orderId
+        });
+      }
       const pCheck = isAiMasterclassPayload(body, null);
       if (!pCheck.isMatch) {
         writeToLogs("ISOLATION_REJECT", "Rejected registration from foreign page: " + (body.pageUrl || "") + " (" + pCheck.reason + ")", body);
         return createJsonResponse({ success: false, error: "This endpoint only processes AI Masterclass registrations (" + pCheck.reason + ")" });
       }
-      // Coupon: re-validated here, never trusted from the page. A valid free coupon registers
-      // at ₹0 without any Razorpay order; an invalid one is refused instead of being charged.
-      const coupon = resolveFreeCoupon(body);
-      if (coupon.provided && !coupon.valid) {
-        writeToLogs("COUPON_REJECT", "Invalid coupon " + coupon.code + " | Track: " + (body.trackId || "") + " | Email: " + (body.email || ""), body);
-        return createJsonResponse({ success: false, couponInvalid: true, error: "Invalid Coupon Code. Please try again." });
-      }
-      if (coupon.valid) {
-        return createJsonResponse(registerFreeWithCoupon(body, coupon.code));
-      }
-
       const isIntl = Boolean(body.countryCode && body.countryCode !== "+91");
       let orderId = "";
       try {
@@ -1745,6 +2014,24 @@ function resolveAiMasterclassTrackInfo(selectedTrack, sessionDate, sessionTime) 
   const lower = raw.toLowerCase();
   const dateLower = String(sessionDate || "").toLowerCase();
 
+  if (lower.indexOf("cybersecurity") !== -1 || lower.indexOf("cyber security") !== -1 || lower.indexOf("ai_cybersecurity") !== -1) {
+    return {
+      trackName: "AI Cyber Security",
+      isFixedFriday: false,
+      whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_CYBERSECURITY,
+      scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in AI Cyber Security WhatsApp Community",
+      subjectTag: "AI Cyber Security (Live Hands-on Masterclass)"
+    };
+  }
+  if (lower.indexOf("vision board") !== -1 || lower.indexOf("vision_board") !== -1 || lower.indexOf("ai_vision_board") !== -1) {
+    return {
+      trackName: "AI Vision Board 2027",
+      isFixedFriday: false,
+      whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_VISION_BOARD,
+      scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in AI Vision Board 2027 WhatsApp Community",
+      subjectTag: "AI Vision Board 2027 (Live Hands-on Masterclass)"
+    };
+  }
   if (lower.indexOf("ai agent") !== -1 || lower.indexOf("ai_agent") !== -1 || lower.indexOf("build your first ai agent") !== -1) {
     return {
       trackName: "Build Your First AI Agent",
@@ -2247,6 +2534,17 @@ function getVerifiedInvoiceRecord(sheet, paymentId, orderId, token, userContact)
 function validateMasterclassAmount(data) {
   const email = (data.email || "").toString().toLowerCase().trim();
   if (TEST_EMAILS.indexOf(email) !== -1 && Number(data.amount) === 1) return 1;
+  if (isRegisterFormRegistration(data, null)) {
+    return calculateRegisterFormAmount(data);
+  }
+  if (isAiCybersecurityRegistration(data, null)) {
+    const withToolkit = Boolean(data.toolkit) || String(data.hasPdfMaterial || "").toUpperCase() === "YES";
+    return withToolkit ? 499 : 99;
+  }
+  if (isAiVisionBoardRegistration(data, null)) {
+    const withToolkit = Boolean(data.toolkit) || String(data.hasPdfMaterial || "").toUpperCase() === "YES";
+    return withToolkit ? 499 : 99;
+  }
   const reqAmount = Number(data.amount) || 99;
   if (reqAmount < 99) return 99;
   return Math.round(reqAmount);
@@ -2277,7 +2575,7 @@ function createRazorpayOrder(data) {
       notes: {
         product_key: "ai_masterclass",
         track: trackInfo.trackName,
-        track_id: data.trackId || (isAiAgentRegistration(data, null) ? "ai_agent" : (isAiTeacherRegistration(data, null) ? "teachers" : (isAiStudentRegistration(data, null) ? "students" : (isAiWorkingProfessionalRegistration(data, null) ? "professionals" : "business")))),
+        track_id: data.trackId || (isRegisterFormRegistration(data, null) ? "register_form" : (isAiCybersecurityRegistration(data, null) ? "ai_cybersecurity" : (isAiVisionBoardRegistration(data, null) ? "ai_vision_board" : (isAiAgentRegistration(data, null) ? "ai_agent" : (isAiTeacherRegistration(data, null) ? "teachers" : (isAiStudentRegistration(data, null) ? "students" : (isAiWorkingProfessionalRegistration(data, null) ? "professionals" : "business"))))))),
         page_url: String(data.pageUrl || "").substring(0, 250),
         course: courseName,
         has_pdf_material: isPdfMaterial ? "YES" : "NO",
@@ -2417,12 +2715,7 @@ function repairMisalignedMasterclassRows(sheet) {
   return repaired;
 }
 
-/**
- * Appends the registration row. `overrides` (optional) is used only by server-side flows that
- * have already settled the outcome, e.g. a verified free coupon: { amount, status, paymentId, emailStatus }.
- */
-function saveToSheet(data, orderId, overrides) {
-  const ov = overrides || {};
+function saveToSheet(data, orderId) {
   const pCheck = isAiMasterclassPayload(data, null);
   if (!pCheck.isMatch) {
     writeToLogs("SHEET_ISOLATION_SKIP", "Prevented saveToSheet: " + pCheck.reason);
@@ -2433,155 +2726,52 @@ function saveToSheet(data, orderId, overrides) {
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(10000);
-    const isTeacher = isAiTeacherRegistration(data, null);
-    const isStudent = !isTeacher && isAiStudentRegistration(data, null);
-    const isWorkingProf = !isTeacher && !isStudent && isAiWorkingProfessionalRegistration(data, null);
+    const isRegForm = isRegisterFormRegistration(data, null);
+    const isCybersecurity = !isRegForm && isAiCybersecurityRegistration(data, null);
+    const isVisionBoard = !isRegForm && !isCybersecurity && isAiVisionBoardRegistration(data, null);
+    const isTeacher = !isRegForm && !isCybersecurity && !isVisionBoard && isAiTeacherRegistration(data, null);
+    const isStudent = !isRegForm && !isCybersecurity && !isVisionBoard && !isTeacher && isAiStudentRegistration(data, null);
+    const isWorkingProf = !isRegForm && !isCybersecurity && !isVisionBoard && !isTeacher && !isStudent && isAiWorkingProfessionalRegistration(data, null);
+    const regFormPurchased = isRegForm
+      ? ([].concat(
+          (data.category && String(data.category).toLowerCase() !== "general") ? [data.category] : [],
+          Array.isArray(data.courses) ? data.courses : [],
+          data.toolkit ? ["Resource Toolkit"] : [],
+          data.filmmakingToolkit ? ["AI Filmmaking Toolkit"] : [],
+          data.agentToolkit ? ["AI Agent Toolkit"] : [],
+          data.cyberToolkit ? ["AI Cyber Security Toolkit"] : []
+        ).join(" + ") || "Masterclass")
+      : "";
     let sheet = getRegistrationTargetSheet(ss, data, null);
     repairMisalignedMasterclassRows(sheet);
     const layout = getRegSheetLayout(sheet);
-    // Checked under the same lock as the append, so two quick submits can't both register.
-    if (typeof ov.findExisting === "function") {
-      const existing = ov.findExisting(sheet, layout);
-      if (existing) return { duplicateOf: existing };
-    }
-    const validAmount = ov.amount !== undefined ? ov.amount : validateMasterclassAmount(data);
+    const validAmount = validateMasterclassAmount(data);
     sheet.appendRow(buildRegSheetRow(layout, {
       timestamp: new Date(),
       name: sanitizeCell(data.name),
-      email: sanitizeCell(data.email),
+      email: sanitizeCell(data.email || ""),
       phone: "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""),
-      profession: sanitizeCell(data.userType || (isTeacher ? "AI for Teachers" : (isStudent ? "AI for Students (Career Guidance with AI)" : (isWorkingProf ? "AI for Working Professionals" : "AI for Business")))),
-      language: sanitizeCell(data.modeOfSession || data.language || "Online Session (Live)"),
+      profession: sanitizeCell(isRegForm ? (data.category || "General") : (data.userType || (isCybersecurity ? "AI Cyber Security" : (isVisionBoard ? "AI Vision Board 2027" : (isTeacher ? "AI for Teachers" : (isStudent ? "AI for Students (Career Guidance with AI)" : (isWorkingProf ? "AI for Working Professionals" : "AI for Business"))))))),
+      language: sanitizeCell(isRegForm ? regFormPurchased : (data.modeOfSession || data.language || "Online Session (Live)")),
       amount: validAmount,
-      status: ov.status || "INITIATED",
-      batch: sanitizeCell(data.batch || (isTeacher ? "AI for Teachers (Live Online)" : (isStudent ? "AI for Students (Live Online)" : (isWorkingProf ? "AI for Working Professionals (Live Online)" : "AI for Business (Live Online)")))),
-      sessionDate: sanitizeCell(data.sessionDate || ((isTeacher || isStudent || isWorkingProf) ? "To Be Announced" : "Every Friday Evening")),
+      status: "INITIATED",
+      batch: sanitizeCell(data.batch || (isRegForm ? "Register-Form (Live Online)" : (isCybersecurity ? "AI Cyber Security (Live Online)" : (isVisionBoard ? "AI Vision Board 2027 (Live Online)" : (isTeacher ? "AI for Teachers (Live Online)" : (isStudent ? "AI for Students (Live Online)" : (isWorkingProf ? "AI for Working Professionals (Live Online)" : "AI for Business (Live Online)"))))))),
+      sessionDate: sanitizeCell(data.sessionDate || ((isRegForm || isCybersecurity || isTeacher || isStudent || isWorkingProf) ? "To Be Announced" : "Every Friday Evening")),
       orderId: orderId,
-      paymentId: ov.paymentId || "",
-      emailStatus: ov.emailStatus || "WAITING",
+      paymentId: "",
+      emailStatus: "WAITING",
       whatsappClicked: "NO",
       reminder24h: "NO",
       reminder2h: "NO",
       reminder15m: "NO",
       pageUrl: sanitizeCell(data.pageUrl || ""),
-      sessionTime: sanitizeCell(data.sessionTime || (isTeacher ? "5:30 PM – 8:30 PM IST" : ((isStudent || isWorkingProf) ? "To Be Announced" : "5:30 PM – 8:30 PM IST"))),
-      preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : ((isStudent || isWorkingProf) ? "Upcoming Batch (Date Announced in WhatsApp)" : "Every Friday Evening (5:30 PM – 8:30 PM IST)")))
+      sessionTime: sanitizeCell(data.sessionTime || (isTeacher ? "5:30 PM – 8:30 PM IST" : ((isCybersecurity || isStudent || isWorkingProf) ? "To Be Announced" : "5:30 PM – 8:30 PM IST"))),
+      preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : ((isCybersecurity || isStudent || isWorkingProf) ? "Upcoming Batch (Date Announced in WhatsApp)" : "Every Friday Evening (5:30 PM – 8:30 PM IST)")))
     }));
     SpreadsheetApp.flush();
-    return { saved: true };
   } finally {
     try { lock.releaseLock(); } catch (_) {}
   }
-}
-
-// ------------------------------------------------------------
-// FREE REGISTRATION WITH A VERIFIED COUPON (no Razorpay order, ₹0)
-// ------------------------------------------------------------
-
-// Status written for a coupon seat, e.g. "✅ FREE (COUPON AIANTONY)". It has no payment ID,
-// so the payment reconcilers and Razorpay matching never pick it up.
-const FREE_COUPON_STATUS_PREFIX = "✅ FREE (COUPON ";
-
-/** A row that holds a confirmed seat: a verified payment or a server-verified free coupon. */
-function isConfirmedSeatStatus(status) {
-  const s = String(status || "").trim();
-  return s === "✅ PAID" || s.indexOf(FREE_COUPON_STATUS_PREFIX) === 0;
-}
-
-// WhatsApp community per coupon track, for the confirmation email.
-const FREE_COUPON_WA_LINKS = {
-  ai_vision_board: "https://chat.whatsapp.com/C2D275o4Bkm0oyaccyR73J"
-};
-
-/**
- * Registers a seat at ₹0 after resolveFreeCoupon() has verified the code on this server.
- * The client never decides the price: amount and toolkit come from here, not from the request.
- * The coupon covers the live session seat only (no paid Resource Toolkit add-on), no Razorpay
- * order is created and no GST invoice is issued. The row is saved as "✅ FREE (COUPON …)" with
- * no payment ID, so the payment reconcilers and Razorpay matching never pick it up.
- */
-function registerFreeWithCoupon(body, couponCode) {
-  const regId = "free_" + Utilities.getUuid().replace(/-/g, "").slice(0, 14);
-  const data = Object.assign({}, body, {
-    amount: 0,
-    coupon: couponCode,
-    hasPdfMaterial: "NO",
-    toolkit: false,
-    leadId: body.leadId || regId
-  });
-  const track = String(body.trackId || "").trim().toLowerCase();
-  const email = String(data.email || "").trim().toLowerCase();
-  const phoneDigits = String(data.phone || "").replace(/\D/g, "");
-  const course = String(data.userType || data.course || "").trim().toLowerCase();
-
-  // One confirmed seat (paid or free) per person per course: same course + same email or phone.
-  const findExisting = function (sheet, layout) {
-    const rows = sheet.getDataRange().getValues();
-    for (let i = 1; i < rows.length; i++) {
-      const r = rows[i];
-      if (!isConfirmedSeatStatus(r[layout.status])) continue;
-      if (String(r[4] || "").replace(/^'/, "").trim().toLowerCase() !== course) continue;
-      const rEmail = String(r[2] || "").trim().toLowerCase();
-      const rPhone = String(r[3] || "").replace(/\D/g, "");
-      if ((email && rEmail === email) || (phoneDigits.length >= 7 && rPhone === phoneDigits)) {
-        return String(r[layout.orderId] || "").trim() || "existing";
-      }
-    }
-    return null;
-  };
-
-  const saved = saveToSheet(data, regId, {
-    amount: 0,
-    status: FREE_COUPON_STATUS_PREFIX + couponCode + ")",
-    emailStatus: "SENT ✅",
-    findExisting: findExisting
-  });
-  if (saved && saved.duplicateOf) {
-    writeToLogs("FREE_COUPON_DUPLICATE", "Existing reg: " + saved.duplicateOf + " | Track: " + track + " | Email: " + email, data);
-    return { success: true, free: true, amount: 0, coupon: couponCode, alreadyRegistered: true, orderId: saved.duplicateOf };
-  }
-  if (!saved || !saved.saved) {
-    return { success: false, error: "Could not save your registration. Please try again." };
-  }
-  saveRegistrationToLandingLeads(data, regId);
-  writeToLogs("FREE_COUPON_REGISTERED", "Reg: " + regId + " | Coupon: " + couponCode + " | Track: " + track + " | Email: " + (data.email || ""), data);
-
-  // Same session access as a verified paid seat: WhatsApp campaign, confirmation email,
-  // calendar invite (same rule as the paid flow), and the reminder job (see isConfirmedSeatStatus).
-  const name = String(data.name || "Learner").trim();
-  const sessionDate = String(data.sessionDate || "");
-  try {
-    triggerWhatsAppCampaign(name, email, phoneDigits);
-    sendFreeCouponConfirmationEmail(email, name, data.course || data.userType || "Live Masterclass", FREE_COUPON_WA_LINKS[track] || WHATSAPP_CONFIG.WA_GROUP_LINK);
-    if (sessionDate.toLowerCase().indexOf("tba") === -1 && sessionDate.toLowerCase().indexOf("announced") === -1) {
-      createCalendarInvite(email, name, sessionDate, data.sessionTime || "");
-    }
-  } catch (err) {
-    writeToLogs("FREE_COUPON_NOTIFY_ERROR", "Failed email/wa to " + email + ": " + err.message);
-  }
-
-  return { success: true, free: true, amount: 0, coupon: couponCode, orderId: regId, leadId: data.leadId };
-}
-
-/** Plain confirmation email for a free (coupon) seat: no invoice, since nothing was paid. */
-function sendFreeCouponConfirmationEmail(email, name, courseName, waLink) {
-  if (!email) return;
-  if (isNotificationSuppressed()) {
-    writeToLogs("NOTIFICATION_SUPPRESSED", "Free coupon confirmation email suppressed to " + email);
-    return;
-  }
-  const safe = function (s) { return String(s || "").replace(/[<>&"]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); };
-  const htmlBody =
-    "<div style='font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#0f172a;line-height:1.6'>" +
-    "<h2 style='color:#2563eb;margin-bottom:4px'>You're registered! 🎉</h2>" +
-    "<p>Hi " + safe(name) + ",</p>" +
-    "<p>Your seat for <strong>" + safe(courseName) + "</strong> is confirmed with your coupon. " +
-    "Amount paid: <strong>FREE</strong>.</p>" +
-    "<p>Join the WhatsApp community for the live session link and updates:</p>" +
-    "<p><a href='" + safe(waLink) + "' style='display:inline-block;background:#16a34a;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold'>Join the WhatsApp Community</a></p>" +
-    "<p style='color:#64748b;font-size:13px'>Questions? Call or WhatsApp us at +91 63792 09689.</p>" +
-    "<p>— Team Tech Tycoon</p></div>";
-  MailApp.sendEmail({ to: email, subject: "You're registered: " + courseName, htmlBody: htmlBody, name: "Tech Tycoon" });
 }
 
 // ------------------------------------------------------------
@@ -2699,22 +2889,6 @@ function saveLandingLead(data) {
       sanitizeCell(String(data.userAgent || "").substring(0, 300))
     ]);
     SpreadsheetApp.flush();
-    writeToLogs("LANDING_LEAD_SAVED", "Lead: " + leadId + " | Name: " + check.name + " | Page: " + (data.pageUrl || ""), data);
-    if (isAiTeacherRegistration(data, null)) {
-      try {
-        saveToSheet({
-          name: check.name,
-          email: check.email,
-          phone: check.phone,
-          userType: "AI for Teachers",
-          trackId: "teachers",
-          pageUrl: data.pageUrl || "",
-          amount: 299
-        }, leadId);
-      } catch (tErr) {
-        writeToLogs("LANDING_LEAD_TEACHER_SYNC_WARN", tErr.message, data);
-      }
-    }
     return { success: true, leadId: leadId };
   } catch (err) {
     writeToLogs("LANDING_LEAD_ERROR", err.message);
@@ -2722,409 +2896,6 @@ function saveLandingLead(data) {
   } finally {
     lock.releaseLock();
   }
-}
-
-function reconcileMissedTeacherLeads() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const teacherSheet = getOrCreateAiTeacherSheet(ss);
-  const layout = getRegSheetLayout(teacherSheet);
-  const existingRows = teacherSheet.getDataRange().getValues();
-  const seenEmails = {};
-  const seenPhones = {};
-  for (let i = 1; i < existingRows.length; i++) {
-    const em = String(existingRows[i][2] || "").trim().toLowerCase();
-    const ph = String(existingRows[i][3] || "").replace(/\D/g, "").slice(-10);
-    if (em) seenEmails[em] = true;
-    if (ph) seenPhones[ph] = true;
-  }
-
-  const added = [];
-  const normPhone = function (v) { return String(v || "").replace(/\D/g, "").slice(-10); };
-  const isTeacherUrlOrText = function (v) {
-    const s = String(v || "").toLowerCase();
-    return s.indexOf("ai_teacher") !== -1 || s.indexOf("ai-teacher") !== -1 || s.indexOf("ai-training-for-teachers") !== -1 || s.indexOf("ai for teacher") !== -1;
-  };
-
-  // 1. Scan Landing_Leads
-  const landingSheet = ss.getSheetByName(SHEET_NAME_LANDING_LEADS);
-  if (landingSheet) {
-    const lRows = landingSheet.getDataRange().getValues();
-    for (let i = 1; i < lRows.length; i++) {
-      const r = lRows[i];
-      const pageUrl = String(r[5] || "");
-      if (!isTeacherUrlOrText(pageUrl)) continue;
-      const email = String(r[4] || "").trim().toLowerCase();
-      const phone10 = normPhone(r[3]);
-      if ((email && seenEmails[email]) || (phone10 && seenPhones[phone10])) continue;
-      const leadId = String(r[1] || ("lead_backfill_" + i));
-      teacherSheet.appendRow(buildRegSheetRow(layout, {
-        timestamp: r[0] || new Date(),
-        name: sanitizeCell(r[2] || ""),
-        email: sanitizeCell(email),
-        phone: "'" + String(r[3] || "").replace(/^'/, ""),
-        profession: "AI for Teachers",
-        language: "Online Session (Live)",
-        amount: 299,
-        status: "INITIATED",
-        batch: "AI for Teachers (Live Online)",
-        sessionDate: "To Be Announced",
-        orderId: leadId,
-        paymentId: "",
-        emailStatus: "WAITING",
-        whatsappClicked: "NO",
-        reminder24h: "NO",
-        reminder2h: "NO",
-        reminder15m: "NO",
-        pageUrl: sanitizeCell(pageUrl),
-        sessionTime: "5:30 PM – 8:30 PM IST",
-        preferredSlot: "To Be Announced (5:30 PM – 8:30 PM IST)"
-      }));
-      if (email) seenEmails[email] = true;
-      if (phone10) seenPhones[phone10] = true;
-      added.push({ source: "Landing_Leads", name: r[2], phone: String(r[3] || "").replace(/^'/, ""), email: email, pageUrl: pageUrl, leadId: leadId });
-    }
-  }
-
-  // 2. Scan primary ai-business sheet in case any teacher row landed there
-  const mainSheet = getPrimaryBusinessSheet(ss);
-  if (mainSheet && mainSheet.getName() !== SHEET_NAME_AI_TEACHER) {
-    const mLayout = getRegSheetLayout(mainSheet);
-    const mRows = mainSheet.getDataRange().getValues();
-    for (let i = 1; i < mRows.length; i++) {
-      const r = mRows[i];
-      if (!isTeacherUrlOrText(r[4]) && !isTeacherUrlOrText(r[mLayout.batch]) && !isTeacherUrlOrText(r[mLayout.pageUrl])) continue;
-      const email = String(r[2] || "").trim().toLowerCase();
-      const phone10 = normPhone(r[3]);
-      if ((email && seenEmails[email]) || (phone10 && seenPhones[phone10])) continue;
-      teacherSheet.appendRow(r);
-      if (email) seenEmails[email] = true;
-      if (phone10) seenPhones[phone10] = true;
-      added.push({ source: mainSheet.getName(), name: r[1], phone: String(r[3] || "").replace(/^'/, ""), email: email, orderId: r[mLayout.orderId] || "" });
-    }
-  }
-
-  if (added.length > 0) {
-    writeToLogs("RECONCILE_TEACHER_LEADS", "Backfilled " + added.length + " missed lead(s): " + JSON.stringify(added), SHEET_NAME_AI_TEACHER);
-  }
-  SpreadsheetApp.flush();
-  return { success: true, backfilledCount: added.length, backfilled: added };
-}
-
-function checkTeacherLeadsPayments() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const teacherSheet = getOrCreateAiTeacherSheet(ss);
-  const layout = getRegSheetLayout(teacherSheet);
-  const rows = teacherSheet.getDataRange().getValues();
-
-  const keyId = getRazorpayKeyId(false);
-  const keySecret = getScriptSecret("RAZORPAY_KEY_SECRET");
-  const authHeader = "Basic " + Utilities.base64Encode(keyId + ":" + keySecret);
-  const res = UrlFetchApp.fetch("https://api.razorpay.com/v1/payments?count=100", {
-    method: "get",
-    headers: { Authorization: authHeader },
-    muteHttpExceptions: true
-  });
-  if (res.getResponseCode() !== 200) {
-    return { success: false, error: "Razorpay API error " + res.getResponseCode() };
-  }
-  const payments = (JSON.parse(res.getContentText()).items || []).filter(function (p) {
-    return p && p.status === "captured";
-  });
-
-  const byEmail = {};
-  const byPhone = {};
-  for (let p = 0; p < payments.length; p++) {
-    const pay = payments[p];
-    const em = String(pay.email || "").trim().toLowerCase();
-    const ph = String(pay.contact || "").replace(/\D/g, "").slice(-10);
-    if (em && !byEmail[em]) byEmail[em] = pay;
-    if (ph && !byPhone[ph]) byPhone[ph] = pay;
-  }
-
-  const targetNames = {
-    "karthik.periannan@gmail.com": true,
-    "pbanu30phd@gmail.com": true,
-    "saravananm180982@gmail.com": true,
-    "mudaliyarprabhu2005@gmail.com": true,
-    "devanadhen80@gmail.com": true,
-    "crcathani@gmail.com": true,
-    "gb.vicky2484@gmail.com": true,
-    "dsfdsf@gmail.com": true,
-    "mdusman@gmail.com": true
-  };
-
-  const results = [];
-  let updatedCount = 0;
-  for (let i = 1; i < rows.length; i++) {
-    const r = rows[i];
-    const em = String(r[2] || "").trim().toLowerCase();
-    const ph = String(r[3] || "").replace(/\D/g, "").slice(-10);
-    const status = String(r[layout.status] || "").trim();
-    const isTarget = Boolean(targetNames[em]);
-    if (!isTarget && status === "✅ PAID") continue;
-
-    const match = (em && byEmail[em]) || (ph && byPhone[ph]) || null;
-    if (match) {
-      const paidInr = Math.round((Number(match.amount) || 0) / 100);
-      if (status !== "✅ PAID") {
-        teacherSheet.getRange(i + 1, layout.status + 1).setValue("✅ PAID");
-        teacherSheet.getRange(i + 1, layout.paymentId + 1).setValue(sanitizeCell(match.id));
-        if (match.order_id) teacherSheet.getRange(i + 1, layout.orderId + 1).setValue(sanitizeCell(match.order_id));
-        if (paidInr > 0) teacherSheet.getRange(i + 1, 7).setValue(paidInr);
-        updatedCount++;
-      }
-      if (isTarget) {
-        results.push({ name: r[1], email: em, phone: ph, paid: true, paymentId: match.id, amountInr: paidInr });
-      }
-    } else if (isTarget) {
-      results.push({ name: r[1], email: em, phone: ph, paid: false });
-    }
-  }
-  if (updatedCount > 0) {
-    writeToLogs("CHECK_TEACHER_PAYMENTS", "Marked " + updatedCount + " ai_teacher row(s) as PAID from Razorpay", SHEET_NAME_AI_TEACHER);
-  }
-  SpreadsheetApp.flush();
-  return { success: true, razorpayCapturedChecked: payments.length, updatedCount: updatedCount, nineLeadsStatus: results };
-}
-
-function reconcileAllLandingPages() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  ensureAllLandingLogSheets(ss);
-  ensureAllRegistrationSheets(ss);
-
-  const sheetsMap = {};
-  sheetsMap[SHEET_NAME_REG] = getPrimaryBusinessSheet(ss);
-  sheetsMap[SHEET_NAME_AI_STUDENT] = getOrCreateAiStudentSheet(ss);
-  sheetsMap[SHEET_NAME_AI_WORKING_PROF] = getOrCreateAiWorkingProfSheet(ss);
-  sheetsMap[SHEET_NAME_AI_TEACHER] = getOrCreateAiTeacherSheet(ss);
-  sheetsMap[SHEET_NAME_AI_AGENT] = getOrCreateAiAgentSheet(ss);
-
-  const layouts = {};
-  const seenBySheet = {};
-  const normEmail = function (v) { return String(v || "").trim().toLowerCase(); };
-  const normPhone = function (v) { return String(v || "").replace(/\D/g, "").slice(-10); };
-
-  const sheetNames = Object.keys(sheetsMap);
-  for (let s = 0; s < sheetNames.length; s++) {
-    const sName = sheetNames[s];
-    const sh = sheetsMap[sName];
-    layouts[sName] = getRegSheetLayout(sh);
-    seenBySheet[sName] = { emails: {}, phones: {} };
-    const rows = sh.getDataRange().getValues();
-    for (let i = 1; i < rows.length; i++) {
-      const em = normEmail(rows[i][2]);
-      const ph = normPhone(rows[i][3]);
-      if (em) seenBySheet[sName].emails[em] = true;
-      if (ph) seenBySheet[sName].phones[ph] = true;
-    }
-  }
-
-  const resolveSheetForPayload = function (payload) {
-    if (isAiAgentRegistration(payload, null)) return SHEET_NAME_AI_AGENT;
-    if (isAiTeacherRegistration(payload, null)) return SHEET_NAME_AI_TEACHER;
-    if (isAiStudentRegistration(payload, null)) return SHEET_NAME_AI_STUDENT;
-    if (isAiWorkingProfessionalRegistration(payload, null)) return SHEET_NAME_AI_WORKING_PROF;
-    return SHEET_NAME_REG;
-  };
-
-  const backfilledBySheet = {};
-  const appendIfMissing = function (targetName, rec) {
-    const em = normEmail(rec.email);
-    const ph = normPhone(rec.phone);
-    if (!rec.name && !em && !ph) return false;
-    const seen = seenBySheet[targetName];
-    if ((em && seen.emails[em]) || (ph && seen.phones[ph])) return false;
-    const sh = sheetsMap[targetName];
-    const lay = layouts[targetName];
-    const trackInfo = resolveAiMasterclassTrackInfo(rec.profession || targetName, rec.sessionDate, rec.sessionTime);
-    sh.appendRow(buildRegSheetRow(lay, {
-      timestamp: rec.timestamp || new Date(),
-      name: sanitizeCell(rec.name || "Learner"),
-      email: sanitizeCell(em),
-      phone: "'" + String(rec.phone || "").replace(/^'/, ""),
-      profession: sanitizeCell(rec.profession || trackInfo.trackName),
-      language: sanitizeCell(rec.language || "Online Session (Live)"),
-      amount: rec.amount || (targetName === SHEET_NAME_AI_TEACHER ? 299 : 99),
-      status: "INITIATED",
-      batch: sanitizeCell(rec.batch || trackInfo.trackName + " (Live Online)"),
-      sessionDate: sanitizeCell(rec.sessionDate || "To Be Announced"),
-      orderId: sanitizeCell(rec.orderId || ""),
-      paymentId: "",
-      emailStatus: "WAITING",
-      whatsappClicked: "NO",
-      reminder24h: "NO",
-      reminder2h: "NO",
-      reminder15m: "NO",
-      pageUrl: sanitizeCell(rec.pageUrl || ""),
-      sessionTime: sanitizeCell(rec.sessionTime || "To Be Announced"),
-      preferredSlot: sanitizeCell(rec.preferredSlot || trackInfo.scheduleText)
-    }));
-    if (em) seen.emails[em] = true;
-    if (ph) seen.phones[ph] = true;
-    if (!backfilledBySheet[targetName]) backfilledBySheet[targetName] = [];
-    backfilledBySheet[targetName].push({ name: rec.name, email: em, phone: ph, source: rec.source });
-    return true;
-  };
-
-  // 1. Scan Landing_Leads for any missed entries across all 5 landing pages
-  const landingSheet = ss.getSheetByName(SHEET_NAME_LANDING_LEADS);
-  if (landingSheet) {
-    const lRows = landingSheet.getDataRange().getValues();
-    for (let i = 1; i < lRows.length; i++) {
-      const r = lRows[i];
-      const pageUrl = String(r[5] || "");
-      const targetName = resolveSheetForPayload({ pageUrl: pageUrl });
-      appendIfMissing(targetName, {
-        timestamp: r[0] || new Date(),
-        orderId: r[1] || ("lead_backfill_" + i),
-        name: r[2],
-        phone: r[3],
-        email: r[4],
-        pageUrl: pageUrl,
-        source: "Landing_Leads"
-      });
-    }
-  }
-
-  // 2. Scan Logs and all Logs_* tabs for any RAW_WEBHOOK / error payloads with name+email/phone
-  const logTabNames = [
-    SHEET_NAME_LOGS,
-    LOG_TABS_BY_SHEET[SHEET_NAME_REG],
-    LOG_TABS_BY_SHEET[SHEET_NAME_AI_STUDENT],
-    LOG_TABS_BY_SHEET[SHEET_NAME_AI_WORKING_PROF],
-    LOG_TABS_BY_SHEET[SHEET_NAME_AI_TEACHER],
-    LOG_TABS_BY_SHEET[SHEET_NAME_AI_AGENT]
-  ];
-  const logSummary = {};
-  for (let t = 0; t < logTabNames.length; t++) {
-    const lName = logTabNames[t];
-    const lSheet = ss.getSheetByName(lName);
-    if (!lSheet) continue;
-    const rows = lSheet.getDataRange().getValues();
-    let errorCount = 0;
-    for (let i = 1; i < rows.length; i++) {
-      const ev = String(rows[i][1] || "");
-      const details = String(rows[i][2] || "");
-      if (ev.indexOf("ERROR") !== -1 || ev.indexOf("REJECT") !== -1) errorCount++;
-      if (ev === "RAW_WEBHOOK" && details.indexOf("{") === 0) {
-        try {
-          const parsed = JSON.parse(details);
-          if (parsed && parsed.name && (parsed.email || parsed.phone) && !parsed.object) {
-            const pCheck = isAiMasterclassPayload(parsed, null);
-            if (pCheck.isMatch) {
-              const targetName = resolveSheetForPayload(parsed);
-              appendIfMissing(targetName, {
-                timestamp: rows[i][0] || new Date(),
-                orderId: parsed.leadId || ("log_backfill_" + lName + "_" + i),
-                name: parsed.name,
-                phone: parsed.phone,
-                email: parsed.email,
-                profession: parsed.userType || parsed.profession,
-                language: parsed.language,
-                amount: parsed.amount,
-                batch: parsed.batch,
-                sessionDate: parsed.sessionDate,
-                sessionTime: parsed.sessionTime,
-                preferredSlot: parsed.preferredSlot,
-                pageUrl: parsed.pageUrl,
-                source: lName
-              });
-            }
-          }
-        } catch (_) {}
-      }
-    }
-    logSummary[lName] = { rows: Math.max(0, rows.length - 1), errors: errorCount };
-  }
-
-  // 3. Reconcile last 100 captured Razorpay payments across all 5 registration sheets
-  const paidUpdatedBySheet = {};
-  let razorpayChecked = 0;
-  try {
-    const keyId = getRazorpayKeyId(false);
-    const keySecret = getScriptSecret("RAZORPAY_KEY_SECRET");
-    const authHeader = "Basic " + Utilities.base64Encode(keyId + ":" + keySecret);
-    const res = UrlFetchApp.fetch("https://api.razorpay.com/v1/payments?count=100", {
-      method: "get",
-      headers: { Authorization: authHeader },
-      muteHttpExceptions: true
-    });
-    if (res.getResponseCode() === 200) {
-      const payments = (JSON.parse(res.getContentText()).items || []).filter(function (p) {
-        return p && p.status === "captured";
-      });
-      razorpayChecked = payments.length;
-      const byOrder = {}, byEmail = {}, byPhone = {};
-      for (let p = 0; p < payments.length; p++) {
-        const pay = payments[p];
-        if (pay.order_id && !byOrder[pay.order_id]) byOrder[pay.order_id] = pay;
-        const em = normEmail(pay.email);
-        const ph = normPhone(pay.contact);
-        if (em && !byEmail[em]) byEmail[em] = pay;
-        if (ph && !byPhone[ph]) byPhone[ph] = pay;
-      }
-      for (let s = 0; s < sheetNames.length; s++) {
-        const sName = sheetNames[s];
-        const sh = sheetsMap[sName];
-        const lay = layouts[sName];
-        const rows = sh.getDataRange().getValues();
-        for (let i = 1; i < rows.length; i++) {
-          const r = rows[i];
-          const status = String(r[lay.status] || "").trim();
-          if (status.indexOf("PAID") !== -1 || status.indexOf("TEST_VERIFIED") !== -1) continue;
-          const oid = String(r[lay.orderId] || "").trim();
-          const em = normEmail(r[2]);
-          const ph = normPhone(r[3]);
-          const match = (oid && byOrder[oid]) || (em && byEmail[em]) || (ph && byPhone[ph]) || null;
-          if (match) {
-            const paidInr = Math.round((Number(match.amount) || 0) / 100);
-            const isTestTx = isAuthorizedLiveTest(em, paidInr);
-            sh.getRange(i + 1, lay.status + 1).setValue(isTestTx ? "✅ TEST_VERIFIED (₹1)" : "✅ PAID");
-            sh.getRange(i + 1, lay.paymentId + 1).setValue(sanitizeCell(match.id));
-            if (match.order_id) sh.getRange(i + 1, lay.orderId + 1).setValue(sanitizeCell(match.order_id));
-            if (paidInr > 0) sh.getRange(i + 1, 7).setValue(paidInr);
-            if (!paidUpdatedBySheet[sName]) paidUpdatedBySheet[sName] = [];
-            paidUpdatedBySheet[sName].push({ name: r[1], email: em, paymentId: match.id, amountInr: paidInr });
-          }
-        }
-      }
-    }
-  } catch (rzpErr) {
-    writeToLogs("RECONCILE_ALL_RZP_WARN", rzpErr.message);
-  }
-
-  SpreadsheetApp.flush();
-  return {
-    success: true,
-    logSummary: logSummary,
-    backfilledBySheet: backfilledBySheet,
-    razorpayChecked: razorpayChecked,
-    paidUpdatedBySheet: paidUpdatedBySheet
-  };
-}
-
-function autoReconcileAllSheets() {
-  const lock = LockService.getScriptLock();
-  if (!lock.tryLock(5000)) return;
-  try {
-    reconcileAllLandingPages();
-    reconcileAiMasterclassRows();
-  } catch (e) {
-    writeToLogs("AUTO_RECONCILE_ERROR", e.message);
-  } finally {
-    try { lock.releaseLock(); } catch (_) {}
-  }
-}
-
-function installAutoReconcileTrigger() {
-  const existing = ScriptApp.getProjectTriggers();
-  for (let i = 0; i < existing.length; i++) {
-    if (existing[i].getHandlerFunction() === "autoReconcileAllSheets") {
-      return { success: true, alreadyInstalled: true, intervalMinutes: 15 };
-    }
-  }
-  ScriptApp.newTrigger("autoReconcileAllSheets").timeBased().everyMinutes(15).create();
-  return { success: true, installed: true, intervalMinutes: 15 };
 }
 
 function getLandingLeads() {
@@ -3667,6 +3438,9 @@ function resolveLogTabName(context, dataText) {
     if (context && typeof context === "object") {
       const payload = context.body || context.data || context;
       const paymentEntity = context.paymentEntity || (payload.payload && payload.payload.payment && payload.payload.payment.entity) || null;
+      if (isRegisterFormRegistration(payload, paymentEntity)) return LOG_TABS_BY_SHEET[SHEET_NAME_REGISTER_FORM];
+      if (isAiCybersecurityRegistration(payload, paymentEntity)) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_CYBERSECURITY];
+      if (isAiVisionBoardRegistration(payload, paymentEntity)) return LOG_TABS_BY_SHEET[SHEET_NAME_VISION_BOARD];
       if (isAiAgentRegistration(payload, paymentEntity)) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_AGENT];
       if (isAiTeacherRegistration(payload, paymentEntity)) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_TEACHER];
       if (isAiStudentRegistration(payload, paymentEntity)) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_STUDENT];
@@ -3674,6 +3448,9 @@ function resolveLogTabName(context, dataText) {
       if (payload.name || payload.trackId || payload.pageUrl || paymentEntity) return LOG_TABS_BY_SHEET[SHEET_NAME_REG];
     }
     const text = String(dataText || "").toLowerCase();
+    if (text.indexOf("register_form") !== -1) return LOG_TABS_BY_SHEET[SHEET_NAME_REGISTER_FORM];
+    if (text.indexOf("cybersecurity") !== -1 || text.indexOf("cyber security") !== -1) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_CYBERSECURITY];
+    if (text.indexOf("vision_board") !== -1 || text.indexOf("vision board") !== -1) return LOG_TABS_BY_SHEET[SHEET_NAME_VISION_BOARD];
     if (text.indexOf("ai_agent") !== -1 || text.indexOf("ai-agent") !== -1) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_AGENT];
     if (text.indexOf("ai_teacher") !== -1 || text.indexOf("ai-teacher") !== -1 || text.indexOf("teachers") !== -1) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_TEACHER];
     if (text.indexOf("ai_student") !== -1 || text.indexOf("ai-student") !== -1) return LOG_TABS_BY_SHEET[SHEET_NAME_AI_STUDENT];
@@ -3707,7 +3484,13 @@ function ensureAllRegistrationSheets(ss) {
   getOrCreateAiWorkingProfSheet(ss);
   getOrCreateAiTeacherSheet(ss);
   getOrCreateAiAgentSheet(ss);
-  return [SHEET_NAME_REG, SHEET_NAME_AI_STUDENT, SHEET_NAME_AI_WORKING_PROF, SHEET_NAME_AI_TEACHER, SHEET_NAME_AI_AGENT];
+  if (typeof getOrCreateAiCybersecuritySheet === "function") getOrCreateAiCybersecuritySheet(ss);
+  if (typeof getOrCreateVisionBoardSheet === "function") getOrCreateVisionBoardSheet(ss);
+  if (typeof getOrCreateRegisterFormSheet === "function") getOrCreateRegisterFormSheet(ss);
+  return [
+    SHEET_NAME_REG, SHEET_NAME_AI_STUDENT, SHEET_NAME_AI_WORKING_PROF, SHEET_NAME_AI_TEACHER,
+    SHEET_NAME_AI_AGENT, SHEET_NAME_AI_CYBERSECURITY, SHEET_NAME_VISION_BOARD, SHEET_NAME_REGISTER_FORM
+  ];
 }
 
 function writeToLogs(event, data, context) {
@@ -3724,6 +3507,244 @@ function writeToLogs(event, data, context) {
     }
     logSheet.appendRow([new Date(), event, data]);
   } catch (e) {}
+}
+
+function reconcileAllLandingPages() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ensureAllLandingLogSheets(ss);
+  ensureAllRegistrationSheets(ss);
+
+  const sheetsMap = {};
+  sheetsMap[SHEET_NAME_REG] = getPrimaryBusinessSheet(ss);
+  sheetsMap[SHEET_NAME_AI_STUDENT] = getOrCreateAiStudentSheet(ss);
+  sheetsMap[SHEET_NAME_AI_WORKING_PROF] = getOrCreateAiWorkingProfSheet(ss);
+  sheetsMap[SHEET_NAME_AI_TEACHER] = getOrCreateAiTeacherSheet(ss);
+  sheetsMap[SHEET_NAME_AI_AGENT] = getOrCreateAiAgentSheet(ss);
+  if (typeof getOrCreateAiCybersecuritySheet === "function") sheetsMap[SHEET_NAME_AI_CYBERSECURITY] = getOrCreateAiCybersecuritySheet(ss);
+  if (typeof getOrCreateVisionBoardSheet === "function") sheetsMap[SHEET_NAME_VISION_BOARD] = getOrCreateVisionBoardSheet(ss);
+  if (typeof getOrCreateRegisterFormSheet === "function") sheetsMap[SHEET_NAME_REGISTER_FORM] = getOrCreateRegisterFormSheet(ss);
+
+  const layouts = {};
+  const seenBySheet = {};
+  const normEmail = function (v) { return String(v || "").trim().toLowerCase(); };
+  const normPhone = function (v) { return String(v || "").replace(/\D/g, "").slice(-10); };
+
+  const sheetNames = Object.keys(sheetsMap);
+  for (let s = 0; s < sheetNames.length; s++) {
+    const sName = sheetNames[s];
+    const sh = sheetsMap[sName];
+    if (!sh) continue;
+    layouts[sName] = getRegSheetLayout(sh);
+    seenBySheet[sName] = { emails: {}, phones: {} };
+    const rows = sh.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      const em = normEmail(rows[i][2]);
+      const ph = normPhone(rows[i][3]);
+      if (em) seenBySheet[sName].emails[em] = true;
+      if (ph) seenBySheet[sName].phones[ph] = true;
+    }
+  }
+
+  const resolveSheetForPayload = function (payload) {
+    if (isRegisterFormRegistration(payload, null) && sheetsMap[SHEET_NAME_REGISTER_FORM]) return SHEET_NAME_REGISTER_FORM;
+    if (isAiCybersecurityRegistration(payload, null) && sheetsMap[SHEET_NAME_AI_CYBERSECURITY]) return SHEET_NAME_AI_CYBERSECURITY;
+    if (isAiVisionBoardRegistration(payload, null) && sheetsMap[SHEET_NAME_VISION_BOARD]) return SHEET_NAME_VISION_BOARD;
+    if (isAiAgentRegistration(payload, null)) return SHEET_NAME_AI_AGENT;
+    if (isAiTeacherRegistration(payload, null)) return SHEET_NAME_AI_TEACHER;
+    if (isAiStudentRegistration(payload, null)) return SHEET_NAME_AI_STUDENT;
+    if (isAiWorkingProfessionalRegistration(payload, null)) return SHEET_NAME_AI_WORKING_PROF;
+    return SHEET_NAME_REG;
+  };
+
+  const backfilledBySheet = {};
+  const appendIfMissing = function (targetName, rec) {
+    const em = normEmail(rec.email);
+    const ph = normPhone(rec.phone);
+    if (!rec.name && !em && !ph) return false;
+    const seen = seenBySheet[targetName];
+    if (!seen || (em && seen.emails[em]) || (ph && seen.phones[ph])) return false;
+    const sh = sheetsMap[targetName];
+    const lay = layouts[targetName];
+    const trackInfo = resolveAiMasterclassTrackInfo(rec.profession || targetName, rec.sessionDate, rec.sessionTime);
+    sh.appendRow(buildRegSheetRow(lay, {
+      timestamp: rec.timestamp || new Date(),
+      name: sanitizeCell(rec.name || "Learner"),
+      email: sanitizeCell(em),
+      phone: "'" + String(rec.phone || "").replace(/^'/, ""),
+      profession: sanitizeCell(rec.profession || trackInfo.trackName),
+      language: sanitizeCell(rec.language || "Online Session (Live)"),
+      amount: rec.amount || (targetName === SHEET_NAME_AI_TEACHER ? 299 : 99),
+      status: "INITIATED",
+      batch: sanitizeCell(rec.batch || trackInfo.trackName + " (Live Online)"),
+      sessionDate: sanitizeCell(rec.sessionDate || "To Be Announced"),
+      orderId: sanitizeCell(rec.orderId || ""),
+      paymentId: "",
+      emailStatus: "WAITING",
+      whatsappClicked: "NO",
+      reminder24h: "NO",
+      reminder2h: "NO",
+      reminder15m: "NO",
+      pageUrl: sanitizeCell(rec.pageUrl || ""),
+      sessionTime: sanitizeCell(rec.sessionTime || "To Be Announced"),
+      preferredSlot: sanitizeCell(rec.preferredSlot || trackInfo.scheduleText)
+    }));
+    if (em) seen.emails[em] = true;
+    if (ph) seen.phones[ph] = true;
+    if (!backfilledBySheet[targetName]) backfilledBySheet[targetName] = [];
+    backfilledBySheet[targetName].push({ name: rec.name, email: em, phone: ph, source: rec.source });
+    return true;
+  };
+
+  const landingSheet = ss.getSheetByName(SHEET_NAME_LANDING_LEADS);
+  if (landingSheet) {
+    const lRows = landingSheet.getDataRange().getValues();
+    for (let i = 1; i < lRows.length; i++) {
+      const r = lRows[i];
+      const pageUrl = String(r[5] || "");
+      const targetName = resolveSheetForPayload({ pageUrl: pageUrl });
+      appendIfMissing(targetName, {
+        timestamp: r[0] || new Date(),
+        orderId: r[1] || ("lead_backfill_" + i),
+        name: r[2],
+        phone: r[3],
+        email: r[4],
+        pageUrl: pageUrl,
+        source: "Landing_Leads"
+      });
+    }
+  }
+
+  const logTabNames = [SHEET_NAME_LOGS].concat(Object.keys(LOG_TABS_BY_SHEET).map(function (k) { return LOG_TABS_BY_SHEET[k]; }));
+  const logSummary = {};
+  for (let t = 0; t < logTabNames.length; t++) {
+    const lName = logTabNames[t];
+    const lSheet = ss.getSheetByName(lName);
+    if (!lSheet) continue;
+    const rows = lSheet.getDataRange().getValues();
+    let errorCount = 0;
+    for (let i = 1; i < rows.length; i++) {
+      const ev = String(rows[i][1] || "");
+      const details = String(rows[i][2] || "");
+      if (ev.indexOf("ERROR") !== -1 || ev.indexOf("REJECT") !== -1) errorCount++;
+      if (ev === "RAW_WEBHOOK" && details.indexOf("{") === 0) {
+        try {
+          const parsed = JSON.parse(details);
+          if (parsed && parsed.name && (parsed.email || parsed.phone) && !parsed.object) {
+            const pCheck = isAiMasterclassPayload(parsed, null);
+            if (pCheck.isMatch) {
+              const targetName = resolveSheetForPayload(parsed);
+              appendIfMissing(targetName, {
+                timestamp: rows[i][0] || new Date(),
+                orderId: parsed.leadId || ("log_backfill_" + lName + "_" + i),
+                name: parsed.name,
+                phone: parsed.phone,
+                email: parsed.email,
+                profession: parsed.userType || parsed.profession,
+                language: parsed.language,
+                amount: parsed.amount,
+                batch: parsed.batch,
+                sessionDate: parsed.sessionDate,
+                sessionTime: parsed.sessionTime,
+                preferredSlot: parsed.preferredSlot,
+                pageUrl: parsed.pageUrl,
+                source: lName
+              });
+            }
+          }
+        } catch (_) {}
+      }
+    }
+    logSummary[lName] = { rows: Math.max(0, rows.length - 1), errors: errorCount };
+  }
+
+  const paidUpdatedBySheet = {};
+  let razorpayChecked = 0;
+  try {
+    const keyId = getRazorpayKeyId(false);
+    const keySecret = getScriptSecret("RAZORPAY_KEY_SECRET");
+    const authHeader = "Basic " + Utilities.base64Encode(keyId + ":" + keySecret);
+    const res = UrlFetchApp.fetch("https://api.razorpay.com/v1/payments?count=100", {
+      method: "get",
+      headers: { Authorization: authHeader },
+      muteHttpExceptions: true
+    });
+    if (res.getResponseCode() === 200) {
+      const payments = (JSON.parse(res.getContentText()).items || []).filter(function (p) {
+        return p && p.status === "captured";
+      });
+      razorpayChecked = payments.length;
+      const byOrder = {}, byEmail = {}, byPhone = {};
+      for (let p = 0; p < payments.length; p++) {
+        const pay = payments[p];
+        if (pay.order_id && !byOrder[pay.order_id]) byOrder[pay.order_id] = pay;
+        const em = normEmail(pay.email);
+        const ph = normPhone(pay.contact);
+        if (em && !byEmail[em]) byEmail[em] = pay;
+        if (ph && !byPhone[ph]) byPhone[ph] = pay;
+      }
+      for (let s = 0; s < sheetNames.length; s++) {
+        const sName = sheetNames[s];
+        const sh = sheetsMap[sName];
+        if (!sh) continue;
+        const lay = layouts[sName];
+        const rows = sh.getDataRange().getValues();
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const status = String(r[lay.status] || "").trim();
+          if (status.indexOf("PAID") !== -1 || status.indexOf("TEST_VERIFIED") !== -1) continue;
+          const oid = String(r[lay.orderId] || "").trim();
+          const em = normEmail(r[2]);
+          const ph = normPhone(r[3]);
+          const match = (oid && byOrder[oid]) || (em && byEmail[em]) || (ph && byPhone[ph]) || null;
+          if (match) {
+            const paidInr = Math.round((Number(match.amount) || 0) / 100);
+            const isTestTx = isAuthorizedLiveTest(em, paidInr);
+            sh.getRange(i + 1, lay.status + 1).setValue(isTestTx ? "✅ TEST_VERIFIED (₹1)" : "✅ PAID");
+            sh.getRange(i + 1, lay.paymentId + 1).setValue(sanitizeCell(match.id));
+            if (match.order_id) sh.getRange(i + 1, lay.orderId + 1).setValue(sanitizeCell(match.order_id));
+            if (paidInr > 0) sh.getRange(i + 1, 7).setValue(paidInr);
+            if (!paidUpdatedBySheet[sName]) paidUpdatedBySheet[sName] = [];
+            paidUpdatedBySheet[sName].push({ name: r[1], email: em, paymentId: match.id, amountInr: paidInr });
+          }
+        }
+      }
+    }
+  } catch (rzpErr) {
+    writeToLogs("RECONCILE_ALL_RZP_WARN", rzpErr.message);
+  }
+
+  SpreadsheetApp.flush();
+  return {
+    success: true,
+    logSummary: logSummary,
+    backfilledBySheet: backfilledBySheet,
+    razorpayChecked: razorpayChecked,
+    paidUpdatedBySheet: paidUpdatedBySheet
+  };
+}
+
+function autoReconcileAllSheets() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    reconcileAllLandingPages();
+    reconcileAiMasterclassRows();
+  } catch (e) {
+    writeToLogs("AUTO_RECONCILE_ERROR", e.message);
+  } finally {
+    try { lock.releaseLock(); } catch (_) {}
+  }
+}
+
+function installAutoReconcileTrigger() {
+  const existing = ScriptApp.getProjectTriggers();
+  for (let i = 0; i < existing.length; i++) {
+    if (existing[i].getHandlerFunction() === "autoReconcileAllSheets") {
+      return { success: true, alreadyInstalled: true, intervalMinutes: 15 };
+    }
+  }
+  ScriptApp.newTrigger("autoReconcileAllSheets").timeBased().everyMinutes(15).create();
+  return { success: true, installed: true, intervalMinutes: 15 };
 }
 
 function createJsonResponse(data) {
@@ -3889,8 +3910,8 @@ function checkAndSendReminders() {
 
     for (let i = 1; i < data.length; i++) {
       const row = data[i];
-      if (!isConfirmedSeatStatus(row[layout.status])) continue;
-
+      if (row[layout.status] !== "✅ PAID") continue;
+      
       const phone = row[3] ? row[3].toString().replace(/\D/g, '') : ""; 
       if (!phone) continue;
       const name = row[1];
