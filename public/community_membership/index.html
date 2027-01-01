@@ -651,7 +651,7 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
       <div class="big"><svg class="chk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <h3>You're in!</h3>
       <p id="successMsg"></p>
-      <a class="pay done" id="payLink" href="#" hidden>Proceed to payment →</a>
+      <a class="pay done" id="payLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Proceed to payment →</a>
       <button class="pay done" type="button" id="doneBtn" data-close>Done</button>
     </div>
   </div>
@@ -663,7 +663,7 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
                   Empty = registrations are only kept in this browser's localStorage (for testing).
    paymentLinks : optional payment page per plan (e.g. Razorpay Payment Links). When set, the success
                   screen shows a "Proceed to payment" button. */
-const CONFIG = { endpoint: "", paymentLinks: { silver: "", gold: "" } };
+const CONFIG = { endpoint: "https://script.google.com/macros/s/AKfycbwv2poRtlK6eIfDcTHF15CBSEOF0Tpzrb4Z0IThEDv7sHIS8TJbFX4oHPwjEI8uTOguLA/exec", paymentLinks: { silver: "", gold: "" } };
 /* When endpoint is set (the community_membership Apps Script web app URL), coupons are checked on the
    server, the server decides the amount, Razorpay Checkout opens with that amount, and the server
    verifies the payment with Razorpay before confirming it. Without an endpoint the page falls back
@@ -1033,7 +1033,11 @@ form.addEventListener("submit", async e => {
   catch (err) { console.error(err); }
   done();
   if (verified && verified.success) {
-    showSuccess(`Payment received, ${first}! Your ${p.name} (${inr(+verified.amount || +order.amount)}) is confirmed. Payment ID: ${payId}. We'll message you on WhatsApp at ${data.phone} with your access details.`);
+    const waUrl = verified.whatsappGroupUrl || "https://chat.whatsapp.com/C88mQXMh84j1Qub9wmBTHv";
+    $("payLink").href = waUrl;
+    $("payLink").textContent = "Join WhatsApp Community Group →";
+    $("payLink").hidden = false;
+    showSuccess(`Payment received, ${first}! Your ${p.name} (${inr(+verified.amount || +order.amount)}) is confirmed. Payment ID: ${payId}. Join our WhatsApp group below or check your email.`);
   } else {
     showSuccess(`Thanks, ${first}! We received your payment (ID: ${payId}) and are confirming it. Our team will message you on WhatsApp at ${data.phone} shortly. Please keep this payment ID for reference.`);
   }
