@@ -2083,10 +2083,10 @@ function resolveAiMasterclassTrackInfo(selectedTrack, sessionDate, sessionTime) 
   }
   return {
     trackName: "AI for Business",
-    isFixedFriday: true,
+    isFixedFriday: false,
     whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_BUSINESS,
-    scheduleText: "Every Friday Evening (5:30 PM – 8:30 PM IST) — Link Shared in WhatsApp Community",
-    subjectTag: "AI for Business — Every Friday Evening"
+    scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in WhatsApp Community",
+    subjectTag: "AI for Business"
   };
 }
 
@@ -2775,7 +2775,7 @@ function saveToSheet(data, orderId) {
       amount: validAmount,
       status: "INITIATED",
       batch: sanitizeCell(data.batch || (isRegForm ? "Register-Form (Live Online)" : (isCybersecurity ? "AI Cyber Security (Live Online)" : (isVisionBoard ? "AI Vision Board 2027 (Live Online)" : (isTeacher ? "AI for Teachers (Live Online)" : (isStudent ? "AI for Students (Live Online)" : (isWorkingProf ? "AI for Working Professionals (Live Online)" : "AI for Business (Live Online)"))))))),
-      sessionDate: sanitizeCell(data.sessionDate || ((isRegForm || isCybersecurity || isTeacher || isStudent || isWorkingProf) ? "To Be Announced" : "Every Friday Evening")),
+      sessionDate: sanitizeCell(data.sessionDate || "To Be Announced"),
       orderId: orderId,
       paymentId: "",
       emailStatus: "WAITING",
@@ -2784,8 +2784,8 @@ function saveToSheet(data, orderId) {
       reminder2h: "NO",
       reminder15m: "NO",
       pageUrl: sanitizeCell(data.pageUrl || ""),
-      sessionTime: sanitizeCell(data.sessionTime || (isTeacher ? "5:30 PM – 8:30 PM IST" : ((isCybersecurity || isStudent || isWorkingProf) ? "To Be Announced" : "5:30 PM – 8:30 PM IST"))),
-      preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : ((isCybersecurity || isStudent || isWorkingProf) ? "Upcoming Batch (Date Announced in WhatsApp)" : "Every Friday Evening (5:30 PM – 8:30 PM IST)")))
+      sessionTime: sanitizeCell(data.sessionTime || (isTeacher ? "5:30 PM – 8:30 PM IST" : "To Be Announced")),
+      preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : "Upcoming Batch (Date Announced in WhatsApp)"))
     }));
     SpreadsheetApp.flush();
   } finally {
@@ -4098,7 +4098,7 @@ function reconcileAiMasterclassRows() {
         const isUpscaleOffline = (expectedAmountInr >= 4000) || String(row[5] || "").toLowerCase().includes("offline") || String(row[5] || "").toLowerCase().includes("chennai");
         const defaultTime = getUpcomingWebinarTime();
         const sessionDate = row[layout.sessionDate] || row[17] || ((isTeacherTab || isStudentTab || isWorkingProfTab) ? "To Be Announced" : (isUpscaleOffline ? "October 2nd week 2026 (Sunday)" : defaultTime.toDateString()));
-        const sessionTime = row[layout.sessionTime] || row[18] || (isTeacherTab ? "5:30 PM – 8:30 PM IST" : ((isStudentTab || isWorkingProfTab) ? "To Be Announced" : (isUpscaleOffline ? "9:00 AM – 5:30 PM IST" : "5:30 PM – 8:30 PM IST")));
+        const sessionTime = row[layout.sessionTime] || row[18] || (isTeacherTab ? "5:30 PM – 8:30 PM IST" : (isUpscaleOffline ? "9:00 AM – 5:30 PM IST" : "To Be Announced"));
         const recTrackInfo = resolveAiMasterclassTrackInfo(row[4] || (isTeacherTab ? "AI for Teachers" : (isStudentTab ? "AI for Students" : (isWorkingProfTab ? "AI for Working Professionals" : "AI for Business"))), sessionDate, sessionTime);
         const courseTitle = isUpscaleOffline ? "UPSCALE: 1-Day Offline AI Mastery Workshop (Chennai)" : ("AI Secrets Revealed Masterclass (" + recTrackInfo.trackName + ")");
 
