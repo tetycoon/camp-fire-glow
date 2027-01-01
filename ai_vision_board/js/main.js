@@ -11,7 +11,7 @@
   ------------------------------------------------------------------ */
   var CONFIG = {
     endpoint: "https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec",
-    whatsappCommunityUrl: "https://chat.whatsapp.com/C2D275o4Bkm0oyaccyR73J"
+    whatsappCommunityUrl: "https://chat.whatsapp.com/ByGACRSPvpX03pjh1JPApt"
   };
 
   var doc = document.documentElement;
@@ -342,7 +342,7 @@
               currency: 'INR'
             }, { eventID: res.paid.razorpay_payment_id });
           }
-          return { state: 'paid', orderId: orderId };
+          return { state: 'paid', orderId: orderId, paymentId: res.paid.razorpay_payment_id };
         }).catch(function () {
           return { state: 'unconfirmed', orderId: orderId, paymentId: res.paid.razorpay_payment_id };
         });
@@ -361,6 +361,11 @@
         rgJoinWa.href = CONFIG.endpoint + '?action=whatsapp&track=ai_vision_board&orderId=' + encodeURIComponent(doneInfo.orderId);
         if (!rg.open) { doc.classList.add('rg-open'); rg.showModal(); }
         rgDoneH.focus();
+        if (doneInfo.state === 'paid' && doneInfo.paymentId) {
+          setTimeout(function () {
+            window.location.href = '/thank-you?paymentId=' + encodeURIComponent(doneInfo.paymentId) + '&orderId=' + encodeURIComponent(doneInfo.orderId) + '&track=ai_vision_board&course=' + encodeURIComponent('AI Vision Board 2027') + '&amount=' + encodeURIComponent(String(amount));
+          }, 500);
+        }
       }).catch(function (err) {
         if (!rg.open) { doc.classList.add('rg-open'); rg.showModal(); }
         if (err && err.message === 'cancelled') {
