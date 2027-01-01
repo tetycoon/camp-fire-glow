@@ -296,9 +296,51 @@ form{display:flex;flex-direction:column;gap:12px;margin-top:20px}
 .field input:focus{border-color:var(--acc);background:var(--tint);box-shadow:0 0 0 4px var(--tint),0 0 24px var(--glow)}
 .field input:focus + label,.field input:not(:placeholder-shown) + label{top:9px;transform:translateY(0) scale(.78);color:var(--acc);font-weight:700;letter-spacing:.03em}
 .field input:not(:focus):not(:placeholder-shown) + label{color:#b5b7c1}
-.field--phone input{padding-left:50px}
-.field--phone .cc{position:absolute;left:14px;top:27px;font-weight:700;color:#cfd1d9;font-size:16px;opacity:0;transition:opacity .2s}
-.field--phone input:focus ~ .cc,.field--phone input:not(:placeholder-shown) ~ .cc{opacity:1}
+/* ---------- phone: country code picker + number ---------- */
+@font-face{font-family:"Twemoji Country Flags";unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E007F;
+  src:url("https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/TwemojiCountryFlags.woff2") format("woff2");font-display:swap}
+.flag{font-family:"Twemoji Country Flags","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:20px;line-height:1;flex:none}
+.phone-row{display:flex;gap:8px;align-items:flex-start}
+.phone-row .field{flex:1;min-width:0}
+.cc-btn{flex:none;display:flex;align-items:center;gap:7px;height:56px;padding:0 10px 0 12px;border-radius:14px;cursor:pointer;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);font-weight:700;font-size:16px;color:#e6e7ec;
+  transition:border-color .25s,box-shadow .25s,background .25s;-webkit-tap-highlight-color:transparent}
+.cc-btn:hover{background:rgba(255,255,255,.07)}
+.cc-btn:focus-visible,.cc-btn[aria-expanded="true"]{outline:none;border-color:var(--acc);background:var(--tint);box-shadow:0 0 0 4px var(--tint),0 0 24px var(--glow)}
+.cc-btn .cc-dial{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc-btn svg{width:14px;height:14px;color:#8e909b;transition:transform .25s var(--ease)}
+.cc-btn[aria-expanded="true"] svg{transform:rotate(180deg);color:var(--acc)}
+.field--phone .err{margin-top:5px}
+.cc-scrim{position:fixed;inset:0;z-index:9;background:rgba(3,4,8,.55);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.cc-pop{position:fixed;z-index:10;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;
+  background:linear-gradient(170deg,#181a23,#0c0d12);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 60px -20px var(--glow);
+  opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top center;
+  transition:opacity .2s ease,transform .28s var(--ease),visibility 0s .28s}
+.cc-pop.up{transform-origin:bottom center;transform:translateY(6px) scale(.98)}
+.cc-pop.open{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .28s var(--ease),visibility 0s}
+.cc-search{position:relative;flex:none;padding:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.cc-search svg{position:absolute;left:22px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:#8e909b;pointer-events:none}
+.cc-search input{width:100%;height:44px;border-radius:11px;padding:0 12px 0 38px;font-size:16px;font-weight:600;outline:none;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);transition:border-color .2s,background .2s;-webkit-appearance:none;appearance:none}
+.cc-search input::placeholder{color:#7f818c;font-weight:500}
+.cc-search input:focus{border-color:var(--acc);background:var(--tint)}
+.cc-list{list-style:none;overflow-y:auto;overscroll-behavior:contain;padding:6px;flex:1;min-height:0;-webkit-overflow-scrolling:touch;outline:none}
+.cc-opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:15px;color:#d9dbe3;user-select:none}
+.cc-opt[hidden]{display:none}
+.cc-opt .cc-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.cc-opt .cc-code{flex:none;color:#8e909b;font-weight:700;font-variant-numeric:tabular-nums}
+.cc-opt.active{background:rgba(255,255,255,.07)}
+.cc-opt[aria-selected="true"]{background:var(--tint);color:#fff}
+.cc-opt[aria-selected="true"] .cc-code{color:var(--acc)}
+@media (hover:hover){ .cc-opt:hover{background:rgba(255,255,255,.07)} }
+.cc-empty{padding:18px 12px;text-align:center;color:#8e909b;font-size:14px}
+.cc-empty[hidden]{display:none}
+@media (max-width: 640px){
+  .cc-btn{height:54px;padding:0 8px 0 10px;gap:6px}
+  .cc-scrim.open{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
+  .cc-pop{border-radius:20px}
+  .cc-opt{min-height:48px}
+}
 .field.invalid input{border-color:rgba(255,110,110,.85);box-shadow:0 0 0 4px rgba(255,90,90,.12)}
 .err{display:block;color:#ff9a9a;font-size:12.5px;font-weight:600;margin:5px 0 0 4px}
 .err:empty{display:none}
@@ -608,10 +650,17 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
           <label for="name">Full name</label>
           <small class="err" id="name-err"></small>
         </div>
-        <div class="field field--phone">
-          <input id="phone" name="phone" type="tel" inputmode="numeric" placeholder=" " autocomplete="tel-national" required aria-describedby="phone-err">
-          <label for="phone">WhatsApp number</label>
-          <span class="cc" aria-hidden="true">+91</span>
+        <div class="field--phone">
+          <div class="phone-row">
+            <button class="cc-btn" type="button" id="ccBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ccPop" aria-label="Country code: India +91">
+              <span class="flag" id="ccFlag" aria-hidden="true">🇮🇳</span><span class="cc-dial" id="ccDial">+91</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="field">
+              <input id="phone" name="phone" type="tel" inputmode="tel" placeholder=" " autocomplete="tel-national" required aria-describedby="phone-err">
+              <label for="phone">WhatsApp number</label>
+            </div>
+          </div>
           <small class="err" id="phone-err"></small>
         </div>
         <div class="field">
@@ -654,6 +703,17 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
       <a class="pay done" id="payLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Proceed to payment →</a>
       <button class="pay done" type="button" id="doneBtn" data-close>Done</button>
     </div>
+  </div>
+  <!-- country code picker (outside .sheet so fixed positioning isn't affected by the sheet's transform) -->
+  <div class="cc-scrim" id="ccScrim" aria-hidden="true"></div>
+  <div class="cc-pop" id="ccPop">
+    <div class="cc-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="ccSearch" type="search" placeholder="Search country or code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+        role="combobox" aria-expanded="true" aria-controls="ccList" aria-autocomplete="list" aria-label="Search country or dialing code" enterkeyhint="done">
+    </div>
+    <ul class="cc-list" id="ccList" role="listbox" aria-label="Countries" tabindex="-1"></ul>
+    <p class="cc-empty" id="ccEmpty" hidden>No country matches that search.</p>
   </div>
 </div>
 
@@ -860,6 +920,7 @@ function openModal(key, from){
 }
 function closeModal(){
   if (!modal.classList.contains("open")) return;
+  closeCC(false);
   modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true");
   sheet.style.removeProperty("--drag");
   document.body.style.overflow = "";
@@ -889,15 +950,420 @@ document.addEventListener("keydown", e => {
   zone.addEventListener("pointerup", end); zone.addEventListener("pointercancel", end);
 })();
 
-/* ---------- Validation + submit ---------- */
-form.phone.addEventListener("input", () => {
-  let v = form.phone.value.replace(/\D/g, "");
-  if (v.length > 10 && v.startsWith("91")) v = v.slice(2);
-  form.phone.value = v.slice(0, 10);
+/* ---------- Country codes ----------
+   ISO|Name|dialing code (NANP islands include their area code)|min|max digits of the national number (no country code, no leading 0)
+   Optional 6th column: mobile-number pattern, used where the format is clear-cut (WhatsApp numbers are mobiles). */
+const COUNTRY_DATA = `AF|Afghanistan|93|9|9
+AX|Åland Islands|358|6|10
+AL|Albania|355|8|9
+DZ|Algeria|213|9|9
+AS|American Samoa|1684|7|7
+AD|Andorra|376|6|9
+AO|Angola|244|9|9
+AI|Anguilla|1264|7|7
+AG|Antigua and Barbuda|1268|7|7
+AR|Argentina|54|10|11
+AM|Armenia|374|8|8
+AW|Aruba|297|7|7
+AU|Australia|61|9|9|4\\d{8}
+AT|Austria|43|7|13
+AZ|Azerbaijan|994|9|9
+BS|Bahamas|1242|7|7
+BH|Bahrain|973|8|8
+BD|Bangladesh|880|10|10|1[3-9]\\d{8}
+BB|Barbados|1246|7|7
+BY|Belarus|375|9|9
+BE|Belgium|32|8|9
+BZ|Belize|501|7|7
+BJ|Benin|229|8|10
+BM|Bermuda|1441|7|7
+BT|Bhutan|975|7|8
+BO|Bolivia|591|8|8
+BA|Bosnia and Herzegovina|387|8|9
+BW|Botswana|267|7|8
+BR|Brazil|55|10|11
+IO|British Indian Ocean Territory|246|7|7
+VG|British Virgin Islands|1284|7|7
+BN|Brunei|673|7|7
+BG|Bulgaria|359|8|9
+BF|Burkina Faso|226|8|8
+BI|Burundi|257|8|8
+KH|Cambodia|855|8|9
+CM|Cameroon|237|9|9
+CA|Canada|1|10|10|[2-9]\\d{2}[2-9]\\d{6}
+CV|Cape Verde|238|7|7
+BQ|Caribbean Netherlands|599|7|7
+KY|Cayman Islands|1345|7|7
+CF|Central African Republic|236|8|8
+TD|Chad|235|8|8
+CL|Chile|56|9|9
+CN|China|86|11|11|1[3-9]\\d{9}
+CX|Christmas Island|61|9|9
+CC|Cocos (Keeling) Islands|61|9|9
+CO|Colombia|57|10|10
+KM|Comoros|269|7|7
+CG|Congo|242|9|9
+CD|Congo (DRC)|243|9|9
+CK|Cook Islands|682|5|5
+CR|Costa Rica|506|8|8
+CI|Côte d'Ivoire|225|10|10
+HR|Croatia|385|8|9
+CU|Cuba|53|8|8
+CW|Curaçao|599|7|8
+CY|Cyprus|357|8|8
+CZ|Czechia|420|9|9
+DK|Denmark|45|8|8
+DJ|Djibouti|253|8|8
+DM|Dominica|1767|7|7
+DO|Dominican Republic|1|10|10|(809|829|849)\\d{7}
+EC|Ecuador|593|8|9
+EG|Egypt|20|8|10
+SV|El Salvador|503|8|8
+GQ|Equatorial Guinea|240|9|9
+ER|Eritrea|291|7|7
+EE|Estonia|372|7|8
+SZ|Eswatini|268|8|8
+ET|Ethiopia|251|9|9
+FK|Falkland Islands|500|5|5
+FO|Faroe Islands|298|6|6
+FJ|Fiji|679|7|7
+FI|Finland|358|6|10
+FR|France|33|9|9
+GF|French Guiana|594|9|9
+PF|French Polynesia|689|8|8
+GA|Gabon|241|7|8
+GM|Gambia|220|7|7
+GE|Georgia|995|9|9
+DE|Germany|49|7|12
+GH|Ghana|233|9|9
+GI|Gibraltar|350|8|8
+GR|Greece|30|10|10
+GL|Greenland|299|6|6
+GD|Grenada|1473|7|7
+GP|Guadeloupe|590|9|9
+GU|Guam|1671|7|7
+GT|Guatemala|502|8|8
+GG|Guernsey|44|10|10
+GN|Guinea|224|9|9
+GW|Guinea-Bissau|245|9|9
+GY|Guyana|592|7|7
+HT|Haiti|509|8|8
+HN|Honduras|504|8|8
+HK|Hong Kong|852|8|8
+HU|Hungary|36|8|9
+IS|Iceland|354|7|7
+IN|India|91|10|10|[6-9]\\d{9}
+ID|Indonesia|62|9|12
+IR|Iran|98|10|10
+IQ|Iraq|964|8|10
+IE|Ireland|353|7|9
+IM|Isle of Man|44|10|10
+IL|Israel|972|8|9
+IT|Italy|39|6|11
+JM|Jamaica|1876|7|7
+JP|Japan|81|9|10
+JE|Jersey|44|10|10
+JO|Jordan|962|8|9
+KZ|Kazakhstan|7|10|10
+KE|Kenya|254|9|9
+KI|Kiribati|686|5|8
+XK|Kosovo|383|8|9
+KW|Kuwait|965|8|8
+KG|Kyrgyzstan|996|9|9
+LA|Laos|856|8|10
+LV|Latvia|371|8|8
+LB|Lebanon|961|7|8
+LS|Lesotho|266|8|8
+LR|Liberia|231|7|9
+LY|Libya|218|9|9
+LI|Liechtenstein|423|7|9
+LT|Lithuania|370|8|8
+LU|Luxembourg|352|6|11
+MO|Macao|853|8|8
+MG|Madagascar|261|9|9
+MW|Malawi|265|7|9
+MY|Malaysia|60|9|10
+MV|Maldives|960|7|7
+ML|Mali|223|8|8
+MT|Malta|356|8|8
+MH|Marshall Islands|692|7|7
+MQ|Martinique|596|9|9
+MR|Mauritania|222|8|8
+MU|Mauritius|230|7|8
+YT|Mayotte|262|9|9
+MX|Mexico|52|10|10
+FM|Micronesia|691|7|7
+MD|Moldova|373|8|8
+MC|Monaco|377|8|9
+MN|Mongolia|976|8|8
+ME|Montenegro|382|8|8
+MS|Montserrat|1664|7|7
+MA|Morocco|212|9|9
+MZ|Mozambique|258|8|9
+MM|Myanmar|95|7|10
+NA|Namibia|264|8|9
+NR|Nauru|674|7|7
+NP|Nepal|977|8|10
+NL|Netherlands|31|9|9
+NC|New Caledonia|687|6|6
+NZ|New Zealand|64|8|10
+NI|Nicaragua|505|8|8
+NE|Niger|227|8|8
+NG|Nigeria|234|8|10
+NU|Niue|683|4|7
+NF|Norfolk Island|672|6|6
+KP|North Korea|850|8|10
+MK|North Macedonia|389|8|8
+MP|Northern Mariana Islands|1670|7|7
+NO|Norway|47|8|8
+OM|Oman|968|8|8|[79]\\d{7}
+PK|Pakistan|92|10|10|3\\d{9}
+PW|Palau|680|7|7
+PS|Palestine|970|8|9
+PA|Panama|507|7|8
+PG|Papua New Guinea|675|7|8
+PY|Paraguay|595|9|9
+PE|Peru|51|8|9
+PH|Philippines|63|8|10
+PL|Poland|48|9|9
+PT|Portugal|351|9|9
+PR|Puerto Rico|1|10|10|(787|939)\\d{7}
+QA|Qatar|974|8|8|[3-7]\\d{7}
+RE|Réunion|262|9|9
+RO|Romania|40|9|9
+RU|Russia|7|10|10
+RW|Rwanda|250|9|9
+BL|Saint Barthélemy|590|9|9
+SH|Saint Helena|290|4|5
+KN|Saint Kitts and Nevis|1869|7|7
+LC|Saint Lucia|1758|7|7
+MF|Saint Martin|590|9|9
+PM|Saint Pierre and Miquelon|508|6|6
+VC|Saint Vincent and the Grenadines|1784|7|7
+WS|Samoa|685|5|7
+SM|San Marino|378|6|10
+ST|São Tomé and Príncipe|239|7|7
+SA|Saudi Arabia|966|9|9|5\\d{8}
+SN|Senegal|221|9|9
+RS|Serbia|381|8|10
+SC|Seychelles|248|7|7
+SL|Sierra Leone|232|8|8
+SG|Singapore|65|8|8|[3689]\\d{7}
+SX|Sint Maarten|1721|7|7
+SK|Slovakia|421|9|9
+SI|Slovenia|386|8|8
+SB|Solomon Islands|677|5|7
+SO|Somalia|252|7|9
+ZA|South Africa|27|9|9
+KR|South Korea|82|9|10
+SS|South Sudan|211|9|9
+ES|Spain|34|9|9
+LK|Sri Lanka|94|9|9|7\\d{8}
+SD|Sudan|249|9|9
+SR|Suriname|597|6|7
+SJ|Svalbard and Jan Mayen|47|8|8
+SE|Sweden|46|7|10
+CH|Switzerland|41|9|9
+SY|Syria|963|8|9
+TW|Taiwan|886|8|9
+TJ|Tajikistan|992|9|9
+TZ|Tanzania|255|9|9
+TH|Thailand|66|8|9
+TL|Timor-Leste|670|7|8
+TG|Togo|228|8|8
+TK|Tokelau|690|4|7
+TO|Tonga|676|5|7
+TT|Trinidad and Tobago|1868|7|7
+TN|Tunisia|216|8|8
+TR|Türkiye|90|10|10
+TM|Turkmenistan|993|8|8
+TC|Turks and Caicos Islands|1649|7|7
+TV|Tuvalu|688|5|7
+VI|U.S. Virgin Islands|1340|7|7
+UG|Uganda|256|9|9
+UA|Ukraine|380|9|9
+AE|United Arab Emirates|971|9|9|5\\d{8}
+GB|United Kingdom|44|10|10|7\\d{9}
+US|United States|1|10|10|[2-9]\\d{2}[2-9]\\d{6}
+UY|Uruguay|598|8|8
+UZ|Uzbekistan|998|9|9
+VU|Vanuatu|678|5|7
+VA|Vatican City|39|6|11
+VE|Venezuela|58|10|10
+VN|Vietnam|84|9|10
+WF|Wallis and Futuna|681|6|6
+EH|Western Sahara|212|9|9
+YE|Yemen|967|7|9
+ZM|Zambia|260|9|9
+ZW|Zimbabwe|263|8|10`;
+const CC_ALIASES = { US: "usa america united states of america", GB: "uk britain great britain england scotland wales", AE: "uae emirates dubai abu dhabi",
+  KR: "korea", KP: "dprk", RU: "russian federation", CZ: "czech republic", TR: "turkey", CI: "ivory coast", CD: "drc democratic republic",
+  CG: "republic of the congo", MK: "macedonia", SZ: "swaziland", MM: "burma", NL: "holland", VA: "holy see", TL: "east timor", CV: "cabo verde",
+  HK: "hongkong", LK: "ceylon", IR: "persia", SA: "ksa" };
+const KEEP_ZERO = new Set(["IT", "VA", "SM", "CI", "BJ"]);                 // leading 0 is part of the number here
+const PRIMARY_FOR_DIAL = { 1: "US", 7: "RU", 44: "GB", 61: "AU", 39: "IT", 47: "NO", 212: "MA", 262: "RE", 358: "FI", 590: "GP", 599: "CW" };
+const flagOf = iso => String.fromCodePoint(...[...iso].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
+const dialLabel = d => "+" + (d.length === 4 && d[0] === "1" ? "1 " + d.slice(1) : d);
+const fold = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const COUNTRIES = COUNTRY_DATA.split("\n").map(line => {
+  const [iso, name, dial, min, max, ...rest] = line.split("|"), pat = rest.join("|");   // a pattern may itself contain "|"
+  return { iso, name, dial, min: +min, max: +max, re: pat ? new RegExp("^(?:" + pat + ")$") : null, flag: flagOf(iso), label: dialLabel(dial),
+    hay: fold(`${name} ${iso} ${CC_ALIASES[iso] || ""}`) };
 });
+const BY_ISO = Object.fromEntries(COUNTRIES.map(c => [c.iso, c]));
+const DEFAULT_COUNTRY = "IN";
+let country = BY_ISO[DEFAULT_COUNTRY];
+
+/* national number as it will be stored: digits only, trunk 0 dropped (except where the 0 belongs to the number) */
+const nationalOf = (v, c = country) => { let d = String(v).replace(/\D/g, ""); if (!KEEP_ZERO.has(c.iso)) d = d.replace(/^0+/, ""); return d; };
+const fullPhone = () => "+" + country.dial + nationalOf(fields.phone.value);
+/* a pasted/autofilled international number: "+44…" or "0044…" → pick the country by its longest dialing-code prefix */
+function matchDial(digits){
+  for (let n = 4; n >= 1; n--){
+    const d = digits.slice(0, n);
+    const hits = COUNTRIES.filter(c => c.dial === d);
+    if (!hits.length) continue;
+    const pick = hits.find(c => c.iso === country.iso) || hits.find(c => c.iso === PRIMARY_FOR_DIAL[d]) || hits[0];
+    return { c: pick, rest: digits.slice(n) };
+  }
+  return null;
+}
+
+/* ---------- Country picker ---------- */
+const ccBtn = $("ccBtn"), ccPop = $("ccPop"), ccScrim = $("ccScrim"), ccSearch = $("ccSearch"), ccList = $("ccList"), ccEmpty = $("ccEmpty");
+const mobileCC = () => matchMedia("(max-width: 640px)").matches;
+ccList.innerHTML = COUNTRIES.map(c => `<li class="cc-opt" role="option" id="cc-${c.iso}" data-iso="${c.iso}" aria-selected="false">` +
+  `<span class="flag" aria-hidden="true">${c.flag}</span><span class="cc-name">${c.name}</span><span class="cc-code">${c.label}</span></li>`).join("");
+const ccOpts = [...ccList.children];
+let ccActive = null;
+
+function setCountry(iso, { revalidate = true } = {}){
+  const c = BY_ISO[iso] || BY_ISO[DEFAULT_COUNTRY], changed = c !== country;
+  country = c;
+  $("ccFlag").textContent = c.flag; $("ccDial").textContent = c.label;
+  ccBtn.setAttribute("aria-label", `Country code: ${c.name} ${c.label}. Change country`);
+  ccOpts.forEach(o => o.setAttribute("aria-selected", o.dataset.iso === c.iso));
+  if (changed && revalidate && fields.phone.value) { clampPhone(); check("phone"); }
+}
+function visibleOpts(){ return ccOpts.filter(o => !o.hidden); }
+function setActive(o, scroll = true){
+  if (ccActive) ccActive.classList.remove("active");
+  ccActive = o || null;
+  if (o) { o.classList.add("active"); ccSearch.setAttribute("aria-activedescendant", o.id); if (scroll) o.scrollIntoView({ block: "nearest" }); }
+  else ccSearch.removeAttribute("aria-activedescendant");
+}
+/* lower score = better match; -1 = no match */
+function scoreCC(c, t, digits, byDial){
+  if (!t) return 0;
+  if (byDial) return c.dial === digits ? (PRIMARY_FOR_DIAL[digits] === c.iso ? 0 : 1) : c.dial.startsWith(digits) ? 2 : -1;
+  const name = fold(c.name), words = c.hay.split(" ");
+  if (name === t || c.iso.toLowerCase() === t || fold(CC_ALIASES[c.iso] || "").split(" ").includes(t)) return 0;
+  if (name.startsWith(t)) return 1;
+  if (words.some(w => w.startsWith(t))) return 2;
+  return c.hay.includes(t) ? 3 : -1;
+}
+function filterCC(q){
+  const t = fold(q.trim()).replace(/\s+/g, " "), digits = t.replace(/^(\+|00)/, "").replace(/[\s-]/g, "");
+  const byDial = /^\d+$/.test(digits);
+  const ranked = ccOpts.map((o, i) => ({ o, i, s: scoreCC(BY_ISO[o.dataset.iso], t, digits, byDial) }));
+  ranked.forEach(r => { r.o.hidden = r.s < 0; });
+  const shown = ranked.filter(r => r.s >= 0).sort((a, b) => a.s - b.s || a.i - b.i);
+  // best matches first while searching; original A–Z order when the box is empty
+  (t ? shown.concat(ranked.filter(r => r.s < 0)) : ranked).forEach(r => ccList.appendChild(r.o));
+  ccEmpty.hidden = shown.length > 0;
+  ccList.scrollTop = 0;
+  setActive(shown.length ? shown[0].o : null);
+}
+function placeCC(){
+  if (!ccPop.classList.contains("open")) return;
+  const vv = window.visualViewport, vh = vv ? vv.height : innerHeight, top0 = vv ? vv.offsetTop : 0;
+  if (mobileCC()) {
+    Object.assign(ccPop.style, { left: "10px", right: "10px", width: "auto", top: (top0 + Math.max(12, (vh - Math.min(520, vh - 24)) / 2)) + "px", bottom: "auto",
+      maxHeight: Math.min(520, vh - 24) + "px", height: Math.min(520, vh - 24) + "px" });
+    ccPop.classList.remove("up");
+    return;
+  }
+  const r = ccBtn.closest(".phone-row").getBoundingClientRect(), gap = 8, want = 340;
+  const below = innerHeight - r.bottom - gap - 12, above = r.top - gap - 12, up = below < 240 && above > below;
+  const h = Math.max(180, Math.min(want, up ? above : below));
+  Object.assign(ccPop.style, { left: r.left + "px", right: "auto", width: r.width + "px", height: "auto", maxHeight: h + "px",
+    top: up ? "auto" : (r.bottom + gap) + "px", bottom: up ? (innerHeight - r.top + gap) + "px" : "auto" });
+  ccPop.classList.toggle("up", up);
+}
+function openCC(){
+  if (ccPop.classList.contains("open")) return;
+  ccSearch.value = ""; filterCC("");
+  ccPop.classList.add("open"); ccScrim.classList.add("open"); ccBtn.setAttribute("aria-expanded", "true");
+  placeCC();
+  const sel = $("cc-" + country.iso); setActive(sel, false);
+  ccList.scrollTop = Math.max(0, sel.offsetTop - ccList.clientHeight / 2 + sel.offsetHeight / 2);
+  // touch screens: don't pop the keyboard straight away; the search box is one tap away
+  if (matchMedia("(pointer: coarse)").matches) ccList.focus({ preventScroll: true }); else ccSearch.focus({ preventScroll: true });
+}
+function closeCC(focusBack = true){
+  if (!ccPop.classList.contains("open")) return;
+  ccPop.classList.remove("open"); ccScrim.classList.remove("open"); ccBtn.setAttribute("aria-expanded", "false");
+  if (focusBack) ccBtn.focus({ preventScroll: true });
+}
+function chooseCC(iso){
+  setCountry(iso); closeCC(false);
+  fields.phone.focus({ preventScroll: true });
+}
+ccBtn.addEventListener("click", () => ccPop.classList.contains("open") ? closeCC() : openCC());
+ccScrim.addEventListener("click", () => closeCC());
+ccList.addEventListener("click", e => { const o = e.target.closest(".cc-opt"); if (o) chooseCC(o.dataset.iso); });
+ccList.addEventListener("pointermove", e => { const o = e.target.closest(".cc-opt"); if (o && o !== ccActive && e.pointerType === "mouse") setActive(o, false); });
+ccSearch.addEventListener("input", () => filterCC(ccSearch.value));
+ccPop.addEventListener("keydown", e => {
+  const vis = visibleOpts(), i = vis.indexOf(ccActive);
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const n = e.key === "ArrowDown" ? Math.min(vis.length - 1, i + 1) : Math.max(0, i - 1);
+    setActive(vis[n]);
+    if (document.activeElement !== ccSearch && !matchMedia("(pointer: coarse)").matches) ccSearch.focus({ preventScroll: true });
+  } else if (e.key === "Home" && document.activeElement !== ccSearch) { e.preventDefault(); setActive(vis[0]); }
+  else if (e.key === "End" && document.activeElement !== ccSearch) { e.preventDefault(); setActive(vis[vis.length - 1]); }
+  else if (e.key === "Enter") { e.preventDefault(); if (ccActive) chooseCC(ccActive.dataset.iso); }
+  else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeCC(); }   // don't also close the whole popup
+  else if (e.key === "Tab") { e.preventDefault(); e.stopPropagation(); closeCC(); }
+});
+document.addEventListener("pointerdown", e => {
+  if (ccPop.classList.contains("open") && !ccPop.contains(e.target) && !ccBtn.contains(e.target) && e.target !== ccScrim) closeCC(false);
+}, true);
+addEventListener("resize", placeCC);
+if (window.visualViewport) { visualViewport.addEventListener("resize", placeCC); visualViewport.addEventListener("scroll", placeCC); }
+sheet.addEventListener("scroll", () => { if (!mobileCC()) placeCC(); }, { passive: true });
+setCountry(DEFAULT_COUNTRY, { revalidate: false });
+
+/* ---------- Validation + submit ---------- */
+function clampPhone(){
+  const el = fields.phone, raw = el.value.trim();
+  let d = raw.replace(/\D/g, "");
+  if (/^(\+|00)/.test(raw)) {                          // typed/pasted with a country code
+    const m = matchDial(raw.startsWith("+") ? d : d.slice(2));
+    if (m && m.rest.length >= 4) { if (m.c !== country) setCountry(m.c.iso, { revalidate: false }); d = m.rest; }
+    else if (raw === "+" || raw === "00" || (m && m.rest.length < 4)) return;   // still typing the code
+  } else if (d.length > country.max && d.startsWith(country.dial) && d.length - country.dial.length >= country.min) {
+    d = d.slice(country.dial.length);                 // e.g. 91 9876543210 with India selected
+  }
+  const lead0 = !KEEP_ZERO.has(country.iso) && d.startsWith("0") ? d.match(/^0+/)[0].length : 0;
+  // leave room while someone types the country code in front (e.g. 91…); it's stripped once the full number is in
+  const room = d.startsWith(country.dial) ? country.dial.length : 0;
+  el.value = d.slice(0, country.max + lead0 + room);
+}
+fields.phone.addEventListener("input", clampPhone);
+const phoneRule = v => {
+  const c = country, d = nationalOf(v, c);
+  const len = c.min === c.max ? `${c.min}-digit` : `${c.min}–${c.max} digit`;
+  if (c.iso === "IN" && !/^[6-9]\d{9}$/.test(d)) return "Enter your 10-digit WhatsApp number (e.g. 98765 43210)";
+  if (!d) return `Enter your WhatsApp number`;
+  if (d.length < c.min || d.length > c.max) return `Enter a valid ${len} ${c.name} number (without ${c.label})`;
+  if (c.re && !c.re.test(d)) return `That doesn't look like a ${c.name} mobile number — please check it`;
+  return true;
+};
 const rules = {
   name:  v => v.trim().length >= 2 || "Please tell us your full name 🙂",
-  phone: v => /^[6-9]\d{9}$/.test(v) || "Enter your 10-digit WhatsApp number (e.g. 98765 43210)",
+  phone: phoneRule,
   email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "That email doesn't look right — please check it"
 };
 function check(k){
@@ -954,6 +1420,7 @@ function resetForm(){
   form.reset();
   Object.keys(fields).forEach(k => { fields[k].parentElement.classList.remove("invalid"); fields[k].removeAttribute("aria-invalid"); $(k + "-err").textContent = ""; });
   clearCoupon(); applyBtn.disabled = false;
+  closeCC(false); setCountry(DEFAULT_COUNTRY, { revalidate: false });
   $("formView").hidden = false; $("success").hidden = true; $("success").classList.remove("show"); $("confetti").innerHTML = "";
 }
 
@@ -999,7 +1466,9 @@ form.addEventListener("submit", async e => {
   // a code typed but not applied yet is applied now; an invalid one stops the submit
   if (couponInput.value.trim() && !coupon.prices && !(await applyCoupon())) { couponInput.focus(); return; }
   const p = PLANS[current], plan = current, first = fields.name.value.trim().split(" ")[0];
-  const data = { name: fields.name.value.trim(), phone: "+91" + fields.phone.value, email: fields.email.value.trim(),
+  // phone stays the full international number (e.g. +919876543210) as before; the country fields are sent alongside it
+  const data = { name: fields.name.value.trim(), phone: fullPhone(), email: fields.email.value.trim(),
+    countryCode: "+" + country.dial, country: country.iso, countryName: country.name, phoneNational: nationalOf(fields.phone.value),
     plan, coupon: coupon.code, page: location.href };
   const btn = $("pay"); btn.disabled = true; applyBtn.disabled = true;
   const done = (msg) => { btn.disabled = false; applyBtn.disabled = false; if (msg) { $("payText").textContent = msg; setTimeout(() => renderPrice(false), 2800); } else renderPrice(false); };

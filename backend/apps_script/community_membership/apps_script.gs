@@ -133,7 +133,7 @@ function createOrder(body) {
   const phone = normalizePhone(body.phone);
   if (name.length < 2) throw new UserError("Please enter your full name.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new UserError("Please enter a valid email address.");
-  if (!phone) throw new UserError("Please enter a valid 10-digit WhatsApp number.");
+  if (!phone) throw new UserError("Please enter a valid WhatsApp number.");
 
   const pricing = resolvePricing(body.plan, body.coupon);
   const keyId = requiredProp("RAZORPAY_KEY_ID");   // fail before saving anything if payments aren't configured
@@ -293,9 +293,18 @@ function cell(v) {
   return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
 
-/** Accepts 10 digits, optionally prefixed with +91 / 91; returns +91XXXXXXXXXX or "". */
+/** Returns the number in international form (+<country code><number>) or "".
+ *  - 10 digits, or 91 + 10 digits without "+": an Indian mobile, as before -> +91XXXXXXXXXX
+ *  - "+91...": must be a valid Indian mobile
+ *  - "+<other country code>...": the page picks the country and checks its length; here 8-15 digits in all (E.164). */
 function normalizePhone(v) {
-  let d = String(v || "").replace(/\D/g, "");
+  const raw = String(v || "").trim();
+  let d = raw.replace(/\D/g, "");
+  if (raw.charAt(0) === "+" || raw.indexOf("00") === 0) {
+    if (raw.charAt(0) !== "+") d = d.substring(2);
+    if (d.indexOf("91") === 0) return /^[6-9]\d{9}$/.test(d.substring(2)) ? "+" + d : "";
+    return /^[1-9]\d{7,14}$/.test(d) ? "+" + d : "";
+  }
   if (d.length === 12 && d.indexOf("91") === 0) d = d.substring(2);
   return /^[6-9]\d{9}$/.test(d) ? "+91" + d : "";
 }

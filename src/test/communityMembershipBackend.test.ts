@@ -128,6 +128,22 @@ describe("community membership: server-side pricing in createOrder", () => {
     expect(post({ action: "createOrder", ...person, plan: "gold", name: "" }).success).toBe(false);
   });
 
+  it("stores Indian and international WhatsApp numbers in +<country code> form", () => {
+    const { post, regRows } = createSandbox();
+    const cases: [string, string | null][] = [
+      ["+919876543210", "+919876543210"], ["9876543210", "+919876543210"], ["919876543210", "+919876543210"],
+      ["+447700900123", "+447700900123"], ["+12125550123", "+12125550123"], ["+6581234567", "+6581234567"],
+      ["+915123456789", null], ["+4412", null], ["+0123456789", null], ["5123456789", null]
+    ];
+    for (const [phone, stored] of cases) {
+      const before = regRows().length;
+      const r = post({ action: "createOrder", ...person, plan: "gold", phone, countryCode: "+44", country: "GB" });
+      expect(r.success, phone).toBe(stored !== null);
+      if (stored) expect(String(regRows()[before][4]).replace(/^'/, ""), phone).toBe(stored);
+      else expect(regRows(), phone).toHaveLength(before);
+    }
+  });
+
   it("fails closed when the Razorpay key is not configured", () => {
     const { post } = createSandbox({});
     expect(post({ action: "createOrder", ...person, plan: "gold" })).toMatchObject({ success: false });
