@@ -428,6 +428,10 @@ function doGet(e) {
   if (params.action === 'installAutoSync') {
     return createJsonResponse(installAutoReconcileTrigger());
   }
+
+  if (params.action === 'cleanupScriptProperties') {
+    return createJsonResponse(cleanupInvoiceScriptProperties());
+  }
   
   if (params.action === 'whatsapp') {
     markWhatsappClicked(params.orderId);
@@ -3806,10 +3810,30 @@ function reconcileAllLandingPages() {
   };
 }
 
+function cleanupInvoiceScriptProperties() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props) return { success: false, error: "PropertiesService unavailable" };
+  const keys = props.getKeys();
+  let deletedCount = 0;
+  const remainingKeys = [];
+  for (let i = 0; i < keys.length; i++) {
+    const k = String(keys[i] || "");
+    if (k.indexOf("INVOICE_STATE_") === 0 || k.indexOf("VERIFIED_INV_") === 0) {
+      props.deleteProperty(k);
+      deletedCount++;
+    } else {
+      remainingKeys.push(k);
+    }
+  }
+  Logger.log("Deleted " + deletedCount + " invoice properties. Remaining keys: " + remainingKeys.join(", "));
+  return { success: true, deletedCount: deletedCount, remainingKeys: remainingKeys };
+}
+
 function autoReconcileAllSheets() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return;
   try {
+    cleanupInvoiceScriptProperties();
     reconcileAllLandingPages();
     reconcileAiMasterclassRows();
   } catch (e) {
