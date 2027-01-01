@@ -284,16 +284,12 @@ const ThankYou = () => {
                         <strong>
                             {isClaude
                                 ? `${claudeActiveBatch.fullDisplay} (5:30 PM - 8:30 PM IST)`
-                                : (isVisionBoardTrack || isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
-                                ? "Upcoming Batch — Date Announced in WhatsApp Community"
-                                : "Every Friday Evening (5:30 PM - 8:30 PM IST)"}
+                                : "Upcoming Batch — Session Date Will Be Announced on This Community"}
                         </strong><br />
                         <span className="text-emerald-800 font-semibold block mt-1">
                             {isClaude
                                 ? "👉 Date is tentative — join our official WhatsApp group below to receive the final confirmed session date & Live Zoom link!"
-                                : (isVisionBoardTrack || isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
-                                ? "Please join the WhatsApp community — we will update the session date and timing in that group."
-                                : "Meeting link and session updates will be shared inside the community group."}
+                                : "Please join the WhatsApp community — we will update the session date and timing in that group."}
                         </span>
                     </p>
                     <a
