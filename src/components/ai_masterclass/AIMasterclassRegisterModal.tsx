@@ -187,6 +187,10 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN || AI_MASTERCLASS_CONFIG.PAUSED_TRACKS.includes(activeTrack.id)) {
+            setErrorMsg("Admissions for this session are currently paused.");
+            return;
+        }
 
         if (!form.name.trim()) {
             alert("Please enter your full name.");
@@ -664,7 +668,7 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                             )}
 
                             {/* Dynamic Live Session Schedule Information Card (hidden for business track) */}
-                            {AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN ? (
+                            {AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN && !AI_MASTERCLASS_CONFIG.PAUSED_TRACKS.includes(activeTrack.id) ? (
                                 activeTrack.id !== "business" && (
                                     <div
                                         className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 ${
@@ -884,7 +888,7 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                                 </label>
                             </div>
 
-                            {AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN ? (
+                            {AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN && !AI_MASTERCLASS_CONFIG.PAUSED_TRACKS.includes(activeTrack.id) ? (
                                 <button
                                     type="submit"
                                     disabled={loading}

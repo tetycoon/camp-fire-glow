@@ -329,6 +329,7 @@ export function getMasterclassTrack(id?: string | null): MasterclassTrack {
 
 export const AI_MASTERCLASS_CONFIG = {
     ADMISSIONS_OPEN: true,
+    PAUSED_TRACKS: ["teachers"] as MasterclassTrackId[],
 
     PROGRAM_NAME: "AI Secrets Revealed Masterclass",
     PROGRAM_FULL_NAME: "AI Secrets Revealed — Live Masterclasses for Business, Professionals, Teachers & Students",
