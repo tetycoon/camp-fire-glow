@@ -859,22 +859,26 @@ function generateOurGstInvoicePdfBlob(customerName, customerEmail, customerPhone
 
 function syncInvoiceWithFunnelsDone(customerName, customerEmail, customerPhone, courseName, totalAmount, paymentId, orderId) {
   const cleanPayId = String(paymentId || "").trim();
-  const props = PropertiesService.getScriptProperties();
+  const cache = (typeof CacheService !== "undefined") ? CacheService.getScriptCache() : null;
 
   if (isMockInvoiceAdapterEnabled()) {
     const mockInvNum = "STAGE-INV-" + (cleanPayId.replace(/\D/g, "").slice(-4) || "1001");
-    if (props && cleanPayId) {
-      props.setProperty("INVOICE_STATE_" + cleanPayId, "RESOLVED");
-      props.setProperty("VERIFIED_INV_" + cleanPayId, mockInvNum);
+    if (cache && cleanPayId) {
+      try {
+        cache.put("INVOICE_STATE_" + cleanPayId, "RESOLVED", 21600);
+        cache.put("VERIFIED_INV_" + cleanPayId, mockInvNum, 21600);
+      } catch (e) {}
     }
     return mockInvNum;
   }
 
   if (isAuthorizedLiveTest(customerEmail, totalAmount)) {
     const mockInvNum = "TEST-TT/26-27/" + (cleanPayId.replace(/\D/g, "").slice(-4) || "1001");
-    if (props && cleanPayId) {
-      props.setProperty("INVOICE_STATE_" + cleanPayId, "RESOLVED");
-      props.setProperty("VERIFIED_INV_" + cleanPayId, mockInvNum);
+    if (cache && cleanPayId) {
+      try {
+        cache.put("INVOICE_STATE_" + cleanPayId, "RESOLVED", 21600);
+        cache.put("VERIFIED_INV_" + cleanPayId, mockInvNum, 21600);
+      } catch (e) {}
     }
     return mockInvNum;
   }
@@ -883,8 +887,8 @@ function syncInvoiceWithFunnelsDone(customerName, customerEmail, customerPhone, 
   const pitToken = getOptionalScriptSecret("FUNNELSDONE_PIT_TOKEN");
   if (!pitToken) {
     const localInv = "TT/26-27/AIF-" + (cleanPayId.replace(/\D/g, "").slice(-5) || "1001");
-    if (props && cleanPayId) {
-      props.setProperty("INVOICE_STATE_" + cleanPayId, "RESOLVED");
+    if (cache && cleanPayId) {
+      try { cache.put("INVOICE_STATE_" + cleanPayId, "RESOLVED", 21600); } catch (e) {}
     }
     return localInv;
   }
@@ -1011,8 +1015,8 @@ function syncInvoiceWithFunnelsDone(customerName, customerEmail, customerPhone, 
       });
     }
 
-    if (props && cleanPayId) {
-      props.setProperty("INVOICE_STATE_" + cleanPayId, "RESOLVED");
+    if (cache && cleanPayId) {
+      try { cache.put("INVOICE_STATE_" + cleanPayId, "RESOLVED", 21600); } catch (e) {}
     }
     return "TT/26-27/" + nextInvoiceNumber;
   } catch (err) {
@@ -2171,8 +2175,8 @@ function processVerifiedFilmmakingPayment(orderId, paymentId, isInternational, c
     sheet.getRange(targetRowIndex + 1, layout.emailStatus + 1).setValue("SENT ✅");
     SpreadsheetApp.flush();
 
-    if (props && cleanPaymentId) {
-      props.setProperty("PROCESSED_PAY_" + cleanPaymentId, new Date().toISOString());
+    if (typeof CacheService !== "undefined" && cleanPaymentId) {
+      try { CacheService.getScriptCache().put("PROCESSED_PAY_" + cleanPaymentId, new Date().toISOString(), 21600); } catch (e) {}
     }
 
     return {
@@ -2501,4 +2505,42 @@ function writeToLogs(event, data) {
 
 function createJsonResponse(data) {
   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * Run this once from the Apps Script Editor to remove all bloated INVOICE_STATE_pay_*
+ * and PROCESSED_PAY_* properties and unlock the Project Settings UI!
+ */
+function cleanupScriptProperties() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props) return "ScriptProperties not accessible";
+  const all = props.getProperties();
+  const keepKeys = [
+    "APP_ENVIRONMENT",
+    "WEBHOOK_VERIFY_TOKEN",
+    "RAZORPAY_KEY_ID",
+    "RAZORPAY_KEY_SECRET",
+    "RAZORPAY_KEY_ID_INTL",
+    "RAZORPAY_KEY_SECRET_INTL",
+    "FUNNELSDONE_LOCATION_ID",
+    "FUNNELSDONE_PIT_TOKEN",
+    "WHATSAPP_PHONE_NUMBER_ID",
+    "WHATSAPP_ACCESS_TOKEN",
+    "WA_GROUP_LINK_FILMMAKING",
+    "POSTER_URL_FILMMAKING"
+  ];
+  const cleanConfig = {};
+  for (let i = 0; i < keepKeys.length; i++) {
+    const k = keepKeys[i];
+    if (all[k] && String(all[k]).trim()) {
+      cleanConfig[k] = String(all[k]).trim();
+    }
+  }
+  props.deleteAllProperties();
+  if (Object.keys(cleanConfig).length > 0) {
+    props.setProperties(cleanConfig);
+  }
+  const remaining = Object.keys(props.getProperties()).length;
+  Logger.log("SUCCESS! Cleaned Script Properties. Remaining keys: " + remaining + ". Settings UI is UNLOCKED!");
+  return "Cleaned! Remaining properties: " + remaining;
 }
