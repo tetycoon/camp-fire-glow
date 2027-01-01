@@ -146,6 +146,7 @@ const ThankYou = () => {
     const waChatLink = `https://wa.me/917010340494?text=${encodeURIComponent(prefilledMessage)}`;
     const trackParam = String(stateData.trackId || searchParams.get("track") || "").toLowerCase();
     const courseLower = String(course).toLowerCase();
+    const isVisionBoardTrack = trackParam === "ai_vision_board" || trackParam === "vision_board" || courseLower.includes("vision board");
     const isAiAgentTrack = trackParam === "ai_agent" || trackParam === "ai-agent" || trackParam === "agent" || courseLower.includes("ai agent");
     const isTeacherTrack = trackParam === "teachers" || courseLower.includes("teacher");
     const isStudentTrack = trackParam === "students" || courseLower.includes("student") || courseLower.includes("career guidance");
@@ -157,6 +158,7 @@ const ThankYou = () => {
     // 3. Student -> https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k
     // 4. Teachers -> https://chat.whatsapp.com/Hl9WXMEnMgV1OHQFLWlMv7
     // 5. AI-Agent Batch-101 -> https://chat.whatsapp.com/HSa8XENfJr7A9ShVY8wi3x
+    // 6. AI Vision Board 2027 -> https://chat.whatsapp.com/ByGACRSPvpX03pjh1JPApt
     const claudeActiveBatch = getActiveClaudeOnlineBatch();
     const WA_COMMUNITY_LINK = stateData.whatsappCommunity
         ? String(stateData.whatsappCommunity)
@@ -164,6 +166,8 @@ const ThankYou = () => {
         ? claudeActiveBatch.whatsappCommunityLink
         : isFilmmaking
         ? getAiFilmmakingSessionInfo().whatsappCommunityLink
+        : isVisionBoardTrack
+        ? "https://chat.whatsapp.com/ByGACRSPvpX03pjh1JPApt"
         : isAiAgentTrack
         ? "https://chat.whatsapp.com/HSa8XENfJr7A9ShVY8wi3x"
         : isTeacherTrack
@@ -184,6 +188,8 @@ const ThankYou = () => {
                 ? "claude_masterclass"
                 : isFilmmaking
                 ? "ai_filmmaking"
+                : isVisionBoardTrack
+                ? "ai_vision_board"
                 : isAiAgentTrack
                 ? "ai_agent"
                 : isTeacherTrack
@@ -278,14 +284,14 @@ const ThankYou = () => {
                         <strong>
                             {isClaude
                                 ? `${claudeActiveBatch.fullDisplay} (5:30 PM - 8:30 PM IST)`
-                                : (isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
+                                : (isVisionBoardTrack || isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
                                 ? "Upcoming Batch — Date Announced in WhatsApp Community"
                                 : "Every Friday Evening (5:30 PM - 8:30 PM IST)"}
                         </strong><br />
                         <span className="text-emerald-800 font-semibold block mt-1">
                             {isClaude
                                 ? "👉 Date is tentative — join our official WhatsApp group below to receive the final confirmed session date & Live Zoom link!"
-                                : (isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
+                                : (isVisionBoardTrack || isAiAgentTrack || isTeacherTrack || isStudentTrack || isWorkingProfTrack)
                                 ? "Please join the WhatsApp community — we will update the session date and timing in that group."
                                 : "Meeting link and session updates will be shared inside the community group."}
                         </span>
