@@ -3818,7 +3818,7 @@ function cleanupInvoiceScriptProperties() {
   const remainingKeys = [];
   for (let i = 0; i < keys.length; i++) {
     const k = String(keys[i] || "");
-    if (k.indexOf("INVOICE_STATE_") === 0 || k.indexOf("VERIFIED_INV_") === 0) {
+    if (k.indexOf("INVOICE_STATE_") === 0 || k.indexOf("VERIFIED_INV_") === 0 || k.indexOf("PROCESSED_PAY_") === 0) {
       props.deleteProperty(k);
       deletedCount++;
     } else {
