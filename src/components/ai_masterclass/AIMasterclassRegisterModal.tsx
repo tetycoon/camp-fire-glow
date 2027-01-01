@@ -663,32 +663,34 @@ const AIMasterclassRegisterModal: React.FC<AIMasterclassRegisterModalProps> = ({
                             </div>
                             )}
 
-                            {/* Dynamic Live Session Schedule Information Card */}
+                            {/* Dynamic Live Session Schedule Information Card (hidden for business track) */}
                             {AI_MASTERCLASS_CONFIG.ADMISSIONS_OPEN ? (
-                                <div
-                                    className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 ${
-                                        activeTrack.scheduleFixed
-                                            ? "bg-blue-50/90 border-blue-200 text-slate-800"
-                                            : "bg-amber-50/80 border-amber-200 text-amber-950"
-                                    }`}
-                                >
-                                    {activeTrack.scheduleFixed ? (
-                                        <Calendar className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                                    ) : (
-                                        <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                                    )}
-                                    <div>
-                                        <p className="font-bold text-slate-900">
-                                            Live Session Schedule:{" "}
-                                            {activeTrack.scheduleFixed
-                                                ? `${activeTrack.scheduleDay} (${activeTrack.scheduleTime})`
-                                                : `${activeTrack.scheduleDay} • ${activeTrack.scheduleTime}`}
-                                        </p>
-                                        <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed font-medium">
-                                            {activeTrack.scheduleNote}
-                                        </p>
+                                activeTrack.id !== "business" && (
+                                    <div
+                                        className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 ${
+                                            activeTrack.scheduleFixed
+                                                ? "bg-blue-50/90 border-blue-200 text-slate-800"
+                                                : "bg-amber-50/80 border-amber-200 text-amber-950"
+                                        }`}
+                                    >
+                                        {activeTrack.scheduleFixed ? (
+                                            <Calendar className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                                        ) : (
+                                            <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                                        )}
+                                        <div>
+                                            <p className="font-bold text-slate-900">
+                                                Live Session Schedule:{" "}
+                                                {activeTrack.scheduleFixed
+                                                    ? `${activeTrack.scheduleDay} (${activeTrack.scheduleTime})`
+                                                    : `${activeTrack.scheduleDay} • ${activeTrack.scheduleTime}`}
+                                            </p>
+                                            <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed font-medium">
+                                                {activeTrack.scheduleNote}
+                                            </p>
+                                        </div>
                                     </div>
-                                </div>
+                                )
                             ) : (
                                 <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs flex items-start gap-2.5">
                                     <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />

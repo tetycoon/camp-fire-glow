@@ -1,7 +1,7 @@
 /**
  * Centralized Configuration for AI Secrets Revealed Masterclasses
  * Supports 4 Specialized Tracks:
- *  1. AI for Business (Every Friday Evening 5:30 PM – 8:30 PM IST)
+ *  1. AI for Business (3-Hour Live Interactive Masterclass — No fixed Friday schedule)
  *  2. AI for Working Professionals (Upcoming Batch — Date Announced Soon)
  *  3. AI for Teachers (Upcoming Batch — Date Announced Soon)
  *  4. AI for Students — Career Guidance with AI (Upcoming Batch — Date Announced Soon)
@@ -47,12 +47,12 @@ export const MASTERCLASS_TRACKS: MasterclassTrack[] = [
         shortName: "Business",
         subtitle: "Business Automation, Marketing & Growth Systems",
         audienceLabel: "Business Owners, Founders & Entrepreneurs",
-        badgeText: "Every Friday • 5:30 PM – 8:30 PM IST",
-        scheduleFixed: true,
-        scheduleDay: "Every Friday Evening",
-        scheduleTime: "5:30 PM – 8:30 PM IST",
-        scheduleShort: "Every Friday • 5:30 PM – 8:30 PM IST",
-        scheduleNote: "Weekly live cohort every Friday evening (5:30 PM – 8:30 PM IST). Joining link & reminders shared in our Official WhatsApp Community.",
+        badgeText: "3-Hour Live Interactive Masterclass",
+        scheduleFixed: false,
+        scheduleDay: "Live Interactive Session",
+        scheduleTime: "3-Hour Live Session",
+        scheduleShort: "3-Hour Live Interactive Session",
+        scheduleNote: "Joining link & session updates will be shared in our Official WhatsApp Community after registration.",
         outcomeHeadline: "Learn AI basics, prompt engineering, business generative model & chatbot creation",
         description: "Learn basics of AI, prompt engineering tactics, business generative model (generate company name, logo, poster, website, video & song), chatbot creation, and AI tools from a business perspective.",
         whatsappCommunity: "https://chat.whatsapp.com/EIxqrADitiiI9qkCGrBy4r",
