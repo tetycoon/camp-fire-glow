@@ -2032,7 +2032,7 @@ function resolveAiMasterclassTrackInfo(selectedTrack, sessionDate, sessionTime) 
       subjectTag: "AI Vision Board 2027 (Live Hands-on Masterclass)"
     };
   }
-  if (lower.indexOf("ai agent") !== -1 || lower.indexOf("ai_agent") !== -1 || lower.indexOf("build your first ai agent") !== -1) {
+  if (lower.indexOf("ai agent") !== -1 || lower.indexOf("ai_agent") !== -1 || lower.indexOf("ai-agent") !== -1 || lower.indexOf("build your first ai agent") !== -1) {
     return {
       trackName: "Build Your First AI Agent",
       isFixedFriday: false,
@@ -2153,9 +2153,24 @@ function sendMasterclassEmail(email, name, sessionDate, sessionTime, totalAmount
           <tr>
             <td style="padding:40px 36px;">
               <h2 style="color:#0f172a;font-size:22px;margin:0 0 12px;font-weight:800;">Welcome, ${name}!</h2>
-              <p style="color:#475569;font-size:15px;line-height:1.6;margin:0 0 24px;">
+              <p style="color:#475569;font-size:15px;line-height:1.6;margin:0 0 20px;">
                 Your payment was successful and your seat is officially confirmed. Your official <strong>GST Tax Invoice (PDF)</strong> is attached to this email for your records!
               </p>
+
+              <!-- HIGHLIGHTED WHATSAPP COMMUNITY BOX (ABOVE DETAILS) -->
+              <div style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:2px solid #10b981;border-radius:16px;padding:22px 20px;margin:0 0 24px;text-align:center;">
+                <div style="display:inline-block;background-color:#059669;color:#ffffff;font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:10px;">Important Next Step</div>
+                <h3 style="color:#064e3b;font-size:18px;margin:0 0 8px;font-weight:800;">Join Official WhatsApp Community</h3>
+                <p style="color:#065f46;font-size:13.5px;line-height:1.5;margin:0 0 16px;">
+                  Session updates, confirmed date &amp; timing, and the Live joining link will be shared in this group:
+                </p>
+                <a href="${waGroupLink}" target="_blank" style="display:inline-block;background-color:#16a34a;color:#ffffff;text-decoration:none;padding:14px 30px;border-radius:100px;font-size:15px;font-weight:800;box-shadow:0 4px 10px rgba(22,163,74,0.3);">
+                  📱 Join Official WhatsApp Community →
+                </a>
+                <p style="color:#047857;font-size:11.5px;margin:12px 0 0;word-break:break-all;">
+                  Group Link: <a href="${waGroupLink}" target="_blank" style="color:#047857;font-weight:700;">${waGroupLink}</a>
+                </p>
+              </div>
               
               ${hasChatGptAddon ? `
               <!-- CHATGPT HACKS DOWNLOAD SECTION -->
