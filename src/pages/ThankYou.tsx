@@ -156,7 +156,7 @@ const ThankYou = () => {
     // 2. Working Professional -> https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N
     // 3. Student -> https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k
     // 4. Teachers -> https://chat.whatsapp.com/Hl9WXMEnMgV1OHQFLWlMv7
-    // 5. AI-Agent Batch-101 -> https://chat.whatsapp.com/G4HL4rpiKCgDvXgNn2gWXx
+    // 5. AI-Agent Batch-101 -> https://chat.whatsapp.com/HSa8XENfJr7A9ShVY8wi3x
     const claudeActiveBatch = getActiveClaudeOnlineBatch();
     const WA_COMMUNITY_LINK = stateData.whatsappCommunity
         ? String(stateData.whatsappCommunity)
@@ -165,7 +165,7 @@ const ThankYou = () => {
         : isFilmmaking
         ? getAiFilmmakingSessionInfo().whatsappCommunityLink
         : isAiAgentTrack
-        ? "https://chat.whatsapp.com/G4HL4rpiKCgDvXgNn2gWXx"
+        ? "https://chat.whatsapp.com/HSa8XENfJr7A9ShVY8wi3x"
         : isTeacherTrack
         ? "https://chat.whatsapp.com/Hl9WXMEnMgV1OHQFLWlMv7"
         : isStudentTrack

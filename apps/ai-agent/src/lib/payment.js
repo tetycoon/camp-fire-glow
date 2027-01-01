@@ -6,7 +6,7 @@ const APPS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycby0fX7tjbOciJbg0Mw1SRMhlazBe4FG1Ko-f5mIFCW6Y7zGKHGZjdUZQKXclfye1FzegA/exec';
 const CHECKOUT = 'https://checkout.razorpay.com/v1/checkout.js';
 const TEST_EMAILS = ['ambroseselva001@gmail.com', 'techtycoondigitalsolutions@gmail.com'];
-const WA_COMMUNITY_URL = 'https://chat.whatsapp.com/G4HL4rpiKCgDvXgNn2gWXx';
+const WA_COMMUNITY_URL = 'https://chat.whatsapp.com/HSa8XENfJr7A9ShVY8wi3x';
 
 function getAttribution() {
   const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid'];

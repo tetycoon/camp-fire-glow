@@ -243,7 +243,7 @@ const WHATSAPP_CONFIG = {
   WA_GROUP_LINK_PROFESSIONALS: "https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N", // 2. AI Working Professional
   WA_GROUP_LINK_STUDENTS: "https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k", // 3. AI Student
   WA_GROUP_LINK_TEACHERS: "https://chat.whatsapp.com/Hl9WXMEnMgV1OHQFLWlMv7", // 4. AI-Teacher
-  WA_GROUP_LINK_AI_AGENT: "https://chat.whatsapp.com/G4HL4rpiKCgDvXgNn2gWXx", // 5. AI-Agent Batch-101 (/ai-agent)
+  WA_GROUP_LINK_AI_AGENT: "https://chat.whatsapp.com/HSa8XENfJr7A9ShVY8wi3x", // 5. AI-Agent Batch-101 (/ai-agent)
   WA_GROUP_LINK_CYBERSECURITY: "https://chat.whatsapp.com/F24zl5bKzSnJklHj8KDdAr", // 6. AI Cyber Security (/ai-cybersecurity)
   WA_GROUP_LINK_VISION_BOARD: getOptionalScriptSecret("WA_GROUP_LINK_VISION_BOARD") || "https://chat.whatsapp.com/C2D275o4Bkm0oyaccyR73J", // 8. Vision Board 2027 (/ai_vision_board)
   WA_GROUP_LINK_CLAUDE_ONLINE: "https://chat.whatsapp.com/GgMP8b9Z5HIKn5duwqgnwU", // Claude Online Group
