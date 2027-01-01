@@ -967,7 +967,7 @@ const loadRazorpay = () => rzpLoading || (rzpLoading = new Promise((ok, fail) =>
 }));
 function openCheckout(order, data){
   return new Promise(resolve => {
-    const rzp = new Razorpay({
+    const rzpOpts = {
       key: order.keyId, amount: Math.round(order.amount * 100), currency: order.currency || "INR",
       name: "TechTycoon", description: order.description || PLANS[data.plan].name,
       image: new URL(LOGO, location.href).href,
@@ -976,7 +976,11 @@ function openCheckout(order, data){
       theme: { color: data.plan === "gold" ? "#e0a52a" : "#9aa6b6" },
       handler: resp => resolve({ status: "paid", resp }),
       modal: { ondismiss: () => resolve({ status: "dismissed" }), confirm_close: true }
-    });
+    };
+    if (order.orderId && String(order.orderId).startsWith("order_")) {
+      rzpOpts.order_id = order.orderId;
+    }
+    const rzp = new Razorpay(rzpOpts);
     rzp.on("payment.failed", r => console.warn("Razorpay payment failed", r && r.error));
     rzp.open();
   });
