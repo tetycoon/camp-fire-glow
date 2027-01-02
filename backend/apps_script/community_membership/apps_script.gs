@@ -158,6 +158,7 @@ function doPost(e) {
       case "validateCoupon": return json(validateCoupon(body));
       case "createOrder": return json(createOrder(body));
       case "verifyPayment": return json(verifyPayment(body));
+      case "quote": return json(quote(body));
       default: return json({ success: false, message: "Unknown action." });
     }
   } catch (err) {
@@ -182,6 +183,38 @@ function validateCoupon(body) {
     offers: { silver: PLANS.silver.offer, gold: PLANS.gold.offer },
     message: "Coupon applied successfully!"
   };
+}
+
+/** Read-only price check: what createOrder would charge for a plan, coupon and payment option.
+ *  Writes nothing and creates no Razorpay order, so the live prices can be tested safely. */
+function quote(body) {
+  const pricing = resolvePricing(body.plan, body.coupon);
+  const pay = resolvePayment(pricing, body);
+  return {
+    success: true, plan: pricing.plan, couponCode: pricing.couponCode, regular: pricing.regular, offer: pricing.offer,
+    fullPrice: pricing.payable, paymentMode: pay.mode, emiMonths: pay.months, emiMonthly: pay.monthly,
+    amount: pay.amount, amountPaise: Math.round(pay.amount * 100), total: pay.total
+  };
+}
+
+/** Run from the Apps Script editor (select cmSelfTest, click Run) after pasting the pricing changes.
+ *  Checks every plan / coupon / payment option; writes nothing. Throws if any amount is wrong. */
+function cmSelfTest() {
+  const cases = [
+    ["silver", "", "full", 0, 40000, 40000], ["silver", "", "emi", 12, 3666.67, 44000],
+    ["silver", "AIANTONY", "full", 0, 20000, 20000], ["silver", "AIANTONY", "emi", 12, 2000, 24000],
+    ["gold", "", "full", 0, 80000, 80000], ["gold", "", "emi", 12, 7000, 84000], ["gold", "", "emi", 24, 3666.67, 88000],
+    ["gold", "AIANTONY", "full", 0, 40000, 40000], ["gold", "AIANTONY", "emi", 12, 3700, 44400], ["gold", "AIANTONY", "emi", 24, 2000, 48000]
+  ];
+  const bad = [];
+  cases.forEach(function (c) {
+    const q = quote({ plan: c[0], coupon: c[1], paymentMode: c[2], emiMonths: c[3], emiTermsAccepted: true });
+    const line = c[0] + " " + (c[1] || "no coupon") + " " + c[2] + (c[3] ? " " + c[3] : "") + ": charge now ₹" + q.amount + " (" + q.amountPaise + " paise), total ₹" + q.total;
+    Logger.log((q.amount === c[4] && q.total === c[5] ? "OK   " : "WRONG ") + line);
+    if (q.amount !== c[4] || q.total !== c[5]) bad.push(line);
+  });
+  if (bad.length) throw new Error("Pricing is wrong for: " + bad.join(" | "));
+  Logger.log("All 10 pricing checks passed.");
 }
 
 function createOrder(body) {

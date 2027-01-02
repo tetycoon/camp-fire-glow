@@ -131,6 +131,17 @@ describe("community membership: server-side pricing in createOrder", () => {
     expect(row.slice(16, 20)).toEqual(["emi", months, monthly, total]);
   });
 
+  it("quote returns the same amounts as createOrder and writes nothing", () => {
+    const { post, regRows } = createSandbox();
+    for (const [plan, coupon, months, total, amount] of emi) {
+      const q = post({ action: "quote", plan, coupon, paymentMode: "emi", emiMonths: months, emiTermsAccepted: true, amount: 1 });
+      expect(q).toMatchObject({ success: true, paymentMode: "emi", amount, total, amountPaise: Math.round(amount * 100) });
+    }
+    expect(post({ action: "quote", plan: "gold", coupon: "AIANTONY" })).toMatchObject({ paymentMode: "full", amount: 40000, amountPaise: 4000000 });
+    expect(post({ action: "quote", plan: "gold", coupon: "BOGUS" }).success).toBe(false);
+    expect(regRows()).toHaveLength(0);
+  });
+
   it("refuses EMI without accepted terms or with a duration the plan does not offer", () => {
     const { post, regRows } = createSandbox();
     expect(post({ action: "createOrder", ...person, plan: "gold", paymentMode: "emi", emiMonths: 12 }).success).toBe(false);
