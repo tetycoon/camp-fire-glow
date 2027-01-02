@@ -23,10 +23,12 @@ function createSandbox(props: Record<string, string> = { RAZORPAY_KEY_ID: "rzp_t
     const rows = sheets.get(name)!;
     const sh: Record<string, unknown> = {
       getLastRow: () => rows.length,
+      getLastColumn: () => rows.reduce((n, r) => Math.max(n, r.length), 0),
       appendRow: (r: Row) => { rows.push([...r]); return sh; },
       getDataRange: () => ({ getValues: () => rows.map((r) => [...r]) }),
       getRange: (row: number, col: number) => ({
         setValue: (v: unknown) => { (rows[row - 1] = rows[row - 1] || [])[col - 1] = v; },
+        setValues: (vals: unknown[][]) => { vals.forEach((vr, i) => vr.forEach((v, j) => { (rows[row - 1 + i] = rows[row - 1 + i] || [])[col - 1 + j] = v; })); return { setFontWeight: () => ({}) }; },
         setFontWeight: () => ({}),
       }),
       setFrozenRows: () => {},
@@ -67,7 +69,7 @@ function createSandbox(props: Record<string, string> = { RAZORPAY_KEY_ID: "rzp_t
   };
   const regRows = () => (sheets.get("Registrations") || []).slice(1);
   const pay = (id: string, ref: string, rupees: number, extra: Partial<Payment> = {}) =>
-    payments.set(id, { id, amount: rupees * 100, currency: "INR", status: "captured", notes: { ref_id: ref }, ...extra });
+    payments.set(id, { id, amount: Math.round(rupees * 100), currency: "INR", status: "captured", notes: { ref_id: ref }, ...extra });
   return { post, regRows, pay, captured };
 }
 
@@ -78,7 +80,7 @@ describe("community membership: coupon validation", () => {
     const { post } = createSandbox();
     for (const code of ["AIANTONY", "aiantony", "  AiAnTony "]) {
       const r = post({ action: "validateCoupon", coupon: code });
-      expect(r).toMatchObject({ success: true, valid: true, code: "AIANTONY", prices: { silver: 15000, gold: 35000 } });
+      expect(r).toMatchObject({ success: true, valid: true, code: "AIANTONY", prices: { silver: 20000, gold: 40000 } });
     }
   });
 
@@ -92,14 +94,14 @@ describe("community membership: coupon validation", () => {
 });
 
 describe("community membership: server-side pricing in createOrder", () => {
-  const cases: [string, string, number][] = [
-    ["silver", "", 30000], ["silver", "aiantony", 15000],
-    ["gold", "", 70000], ["gold", "AIANTONY", 35000],
+  const cases: [string, string, number, number][] = [
+    ["silver", "", 40000, 100000], ["silver", "aiantony", 20000, 100000],
+    ["gold", "", 80000, 150000], ["gold", "AIANTONY", 40000, 150000],
   ];
-  it.each(cases)("%s with coupon '%s' charges ₹%i", (plan, coupon, amount) => {
+  it.each(cases)("%s with coupon '%s' charges ₹%i", (plan, coupon, amount, regular) => {
     const { post, regRows } = createSandbox();
     const r = post({ action: "createOrder", ...person, plan, coupon });
-    expect(r).toMatchObject({ success: true, amount, currency: "INR", keyId: "rzp_test_cm", regular: 100000 });
+    expect(r).toMatchObject({ success: true, amount, currency: "INR", keyId: "rzp_test_cm", regular, paymentMode: "full" });
     expect(r.orderId).toMatch(/^ref_cm_/);
     const row = regRows()[0];
     expect(row[1]).toBe(r.orderId);
@@ -111,7 +113,30 @@ describe("community membership: server-side pricing in createOrder", () => {
   it("ignores any amount sent by the browser", () => {
     const { post } = createSandbox();
     const r = post({ action: "createOrder", ...person, plan: "gold", coupon: "", amount: 1, price: 1, final_price: 1 });
-    expect(r.amount).toBe(70000);
+    expect(r.amount).toBe(80000);
+  });
+
+  // EMI: the server decides the EMI total and the first instalment; full payment and EMI prices are separate
+  const emi: [string, string, number, number, number, number][] = [
+    ["silver", "", 12, 44000, 3666.67, 40000], ["silver", "AIANTONY", 12, 24000, 2000, 20000],
+    ["gold", "", 12, 84000, 7000, 80000], ["gold", "", 24, 88000, 3666.67, 80000],
+    ["gold", "AIANTONY", 12, 44400, 3700, 40000], ["gold", "AIANTONY", 24, 48000, 2000, 40000],
+  ];
+  it.each(emi)("%s coupon '%s' EMI %i months: total ₹%i, charges ₹%f now", (plan, coupon, months, total, monthly, fullPrice) => {
+    const { post, regRows } = createSandbox();
+    const r = post({ action: "createOrder", ...person, plan, coupon, paymentMode: "emi", emiMonths: months, emiTermsAccepted: true, emiMonthly: 1, total: 1, amount: 1 });
+    expect(r).toMatchObject({ success: true, paymentMode: "emi", emiMonths: months, emiMonthly: monthly, amount: monthly, total, fullPrice });
+    const row = regRows()[0];
+    expect(row[10]).toBe(monthly);
+    expect(row.slice(16, 20)).toEqual(["emi", months, monthly, total]);
+  });
+
+  it("refuses EMI without accepted terms or with a duration the plan does not offer", () => {
+    const { post, regRows } = createSandbox();
+    expect(post({ action: "createOrder", ...person, plan: "gold", paymentMode: "emi", emiMonths: 12 }).success).toBe(false);
+    expect(post({ action: "createOrder", ...person, plan: "silver", paymentMode: "emi", emiMonths: 24, emiTermsAccepted: true }).success).toBe(false);
+    expect(post({ action: "createOrder", ...person, plan: "gold", paymentMode: "emi", emiMonths: 18, emiTermsAccepted: true }).success).toBe(false);
+    expect(regRows()).toHaveLength(0);
   });
 
   it("refuses an invalid coupon instead of silently charging", () => {
@@ -154,8 +179,8 @@ describe("community membership: payment verification", () => {
   it("marks the row PAID when Razorpay shows the exact discounted amount", () => {
     const { post, regRows, pay } = createSandbox();
     const order = post({ action: "createOrder", ...person, plan: "silver", coupon: "AIANTONY" });
-    pay("pay_ok1", order.orderId, 15000);
-    expect(post({ action: "verifyPayment", orderId: order.orderId, razorpay_payment_id: "pay_ok1" })).toMatchObject({ success: true, amount: 15000 });
+    pay("pay_ok1", order.orderId, 20000);
+    expect(post({ action: "verifyPayment", orderId: order.orderId, razorpay_payment_id: "pay_ok1" })).toMatchObject({ success: true, amount: 20000 });
     expect(regRows()[0][11]).toBe("PAID");
     expect(regRows()[0][12]).toBe("'pay_ok1");
     // repeating the same confirmation is harmless
@@ -165,7 +190,7 @@ describe("community membership: payment verification", () => {
   it("captures an authorized payment of the right amount", () => {
     const { post, pay, captured } = createSandbox();
     const order = post({ action: "createOrder", ...person, plan: "gold", coupon: "AIANTONY" });
-    pay("pay_auth", order.orderId, 35000, { status: "authorized" });
+    pay("pay_auth", order.orderId, 40000, { status: "authorized" });
     expect(post({ action: "verifyPayment", orderId: order.orderId, razorpay_payment_id: "pay_auth" }).success).toBe(true);
     expect(captured).toEqual(["pay_auth"]);
   });
@@ -173,7 +198,7 @@ describe("community membership: payment verification", () => {
   it("does not confirm an underpayment (e.g. coupon price paid for a full-price order)", () => {
     const { post, regRows, pay, captured } = createSandbox();
     const order = post({ action: "createOrder", ...person, plan: "gold", coupon: "" });
-    pay("pay_low", order.orderId, 35000, { status: "authorized" });
+    pay("pay_low", order.orderId, 40000, { status: "authorized" });
     expect(post({ action: "verifyPayment", orderId: order.orderId, razorpay_payment_id: "pay_low" }).success).toBe(false);
     expect(regRows()[0][11]).toBe("MISMATCH");
     expect(captured).toEqual([]);
@@ -183,7 +208,7 @@ describe("community membership: payment verification", () => {
     const { post, regRows, pay } = createSandbox();
     const a = post({ action: "createOrder", ...person, plan: "silver", coupon: "AIANTONY" });
     const b = post({ action: "createOrder", ...person, plan: "silver", coupon: "AIANTONY" });
-    pay("pay_a", a.orderId, 15000);
+    pay("pay_a", a.orderId, 20000);
     expect(post({ action: "verifyPayment", orderId: b.orderId, razorpay_payment_id: "pay_a" }).success).toBe(false);
     expect(regRows()[1][11]).toBe("MISMATCH");
   });
@@ -192,7 +217,7 @@ describe("community membership: payment verification", () => {
     const { post, pay } = createSandbox();
     const a = post({ action: "createOrder", ...person, plan: "silver" });
     const b = post({ action: "createOrder", ...person, plan: "silver" });
-    pay("pay_once", a.orderId, 30000);
+    pay("pay_once", a.orderId, 40000);
     expect(post({ action: "verifyPayment", orderId: a.orderId, razorpay_payment_id: "pay_once" }).success).toBe(true);
     expect(post({ action: "verifyPayment", orderId: b.orderId, razorpay_payment_id: "pay_once" }).success).toBe(false);
   });
@@ -201,9 +226,21 @@ describe("community membership: payment verification", () => {
     const { post, pay } = createSandbox();
     const order = post({ action: "createOrder", ...person, plan: "gold" });
     expect(post({ action: "verifyPayment", orderId: order.orderId, razorpay_payment_id: "pay_missing" }).success).toBe(false);
-    pay("pay_fail", order.orderId, 70000, { status: "failed" });
+    pay("pay_fail", order.orderId, 80000, { status: "failed" });
     expect(post({ action: "verifyPayment", orderId: order.orderId, razorpay_payment_id: "pay_fail" }).success).toBe(false);
     expect(post({ action: "verifyPayment", orderId: "ref_cm_nope", razorpay_payment_id: "pay_x" }).success).toBe(false);
     expect(post({ action: "verifyPayment", orderId: order.orderId, razorpay_payment_id: "not-a-payment" }).success).toBe(false);
+  });
+
+  it("confirms an EMI order only for the first-instalment amount", () => {
+    const { post, regRows, pay } = createSandbox();
+    const order = post({ action: "createOrder", ...person, plan: "silver", paymentMode: "emi", emiMonths: 12, emiTermsAccepted: true });
+    pay("pay_emifull", order.orderId, 44000);
+    expect(post({ action: "verifyPayment", orderId: order.orderId, razorpay_payment_id: "pay_emifull" }).success).toBe(false);
+    expect(regRows()[0][11]).toBe("MISMATCH");
+    const order2 = post({ action: "createOrder", ...person, plan: "silver", paymentMode: "emi", emiMonths: 12, emiTermsAccepted: true });
+    pay("pay_emiok", order2.orderId, 3666.67);
+    expect(post({ action: "verifyPayment", orderId: order2.orderId, razorpay_payment_id: "pay_emiok" }).success).toBe(true);
+    expect(regRows()[1][11]).toBe("PAID");
   });
 });
