@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TechTycoon Community Memberships — 70% OFF</title>
-<meta name="description" content="Join the TechTycoon Community. Silver (1 year) at ₹30,000 or Gold (lifetime) at ₹70,000 — regular price ₹1,00,000.">
+<title>TechTycoon Community Memberships — Up to 80% OFF</title>
+<meta name="description" content="Join the TechTycoon Community. Silver (1 year) ₹40,000 (actual ₹1,00,000) or Gold (lifetime) ₹80,000 (actual ₹1,50,000). Coupon AIANTONY halves it. EMI from ₹2,000/month.">
 <meta name="theme-color" content="#05060a">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
   --silv-grad:linear-gradient(135deg,#ffffff 0%,#dfe6ef 30%,#9aa6b6 65%,#eef2f7 100%);
   --ease:cubic-bezier(.2,.8,.2,1);
   --spring:cubic-bezier(.34,1.56,.64,1);
-  --u:clamp(9px, min(1vw, 1.75vh), 16px);
+  --u:clamp(9px, min(1vw, 1.4vh), 16px);
   --radius:calc(var(--u) * 1.8);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -196,6 +196,18 @@ s{text-decoration-thickness:1.5px;text-decoration-color:rgba(255,120,120,.85)}
 .card--gold .now{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(246,190,60,.35))}
 .save{display:inline-block;font-size:calc(var(--u)*.9);font-weight:700;color:#7ee2a8;
   padding:calc(var(--u)*.2) calc(var(--u)*.8);border-radius:999px;background:rgba(80,220,140,.1);border:1px solid rgba(80,220,140,.25)}
+.save b{letter-spacing:.06em;color:#a8f0c6}
+.pnow{display:flex;flex-direction:column;align-items:flex-end;gap:calc(var(--u)*.35)}
+.emi-note{font-size:calc(var(--u)*.88);font-weight:600;color:#b9bcc7;white-space:nowrap}
+.emi-note b{font-weight:800;color:#fff}
+.card--gold .emi-note b{color:var(--gold-1)}
+.have{align-self:center;margin-top:calc(var(--u)*-.35);background:none;border:0;cursor:pointer;font-size:calc(var(--u)*.9);font-weight:600;color:#9a9ca7;
+  padding:2px 6px;border-radius:6px;animation:fadeUp .6s 1.5s var(--spring) both;transition:color .2s}
+.have u{text-underline-offset:3px;text-decoration-thickness:1px;font-weight:800}
+.card--silver .have u{color:#e6ecf5}
+.card--gold .have u{color:var(--gold-2)}
+.have:hover{color:#fff}
+.have:focus-visible{outline:2px solid #8fd8ff;outline-offset:2px}
 .trow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:calc(var(--u)*.4) calc(var(--u)*1.1);
   font-size:calc(var(--u)*.85);font-weight:600;color:#9a9ca7;letter-spacing:.02em;animation:fadeUp .6s 1.35s var(--spring) both}
 .trow span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
@@ -377,6 +389,7 @@ form{display:flex;flex-direction:column;gap:12px;margin-top:20px}
 .coupon-field label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 26px)}
 .coupon-field input:focus + label,.coupon-field input:not(:placeholder-shown) + label{max-width:calc((100% - 26px) / .78)}
 @media (max-width: 360px){ .apply{min-width:74px;padding:0 10px;font-size:13px} }
+@media (max-width: 340px){ .emi-months .emi-opt{height:auto;min-height:50px;padding:6px 10px} .emi-months .emi-opt span{flex-direction:column;align-items:flex-start;gap:0} .emi-months .emi-opt b{font-size:14px} }
 .coupon-field input:placeholder-shown{text-transform:none;letter-spacing:0}
 .apply{flex:none;min-width:92px;height:56px;padding:0 18px;border-radius:14px;cursor:pointer;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;
   color:var(--acc);background:var(--tint);border:1px solid var(--line);transition:background .2s,transform .2s,opacity .2s}
@@ -384,6 +397,9 @@ form{display:flex;flex-direction:column;gap:12px;margin-top:20px}
 .apply:active{transform:scale(.97)}
 .apply:focus-visible{outline:2px solid #8fd8ff;outline-offset:2px}
 .apply[disabled]{opacity:.6;cursor:wait}
+.apply.is-applied[disabled]{opacity:1;cursor:default}
+.m-was{font-family:"Manrope",sans-serif;font-size:.78em;font-weight:600;color:#8e909b;margin-right:2px}
+.m-was[hidden]{display:none}
 .coupon.ok .coupon-field input{border-color:rgba(80,220,140,.7);background:rgba(80,220,140,.06)}
 .coupon.ok .apply{color:#7ee2a8;border-color:rgba(80,220,140,.45);background:rgba(80,220,140,.08)}
 .coupon.bad .coupon-field input{border-color:rgba(255,110,110,.85);box-shadow:0 0 0 4px rgba(255,90,90,.12)}
@@ -395,12 +411,49 @@ form{display:flex;flex-direction:column;gap:12px;margin-top:20px}
 .sum-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:#b5b7c1}
 .sum-row[hidden]{display:none}
 .sum-row s{color:#8e909b}
-.sum-row.struck span:last-child{text-decoration:line-through;text-decoration-color:rgba(255,120,120,.85);color:#8e909b}
 .sum-disc{color:#7ee2a8;font-weight:700}
 .sum-row b{color:var(--acc);letter-spacing:.06em}
 .sum-total{padding-top:8px;margin-top:2px;border-top:1px dashed rgba(255,255,255,.12);color:#fff;font-weight:800;font-size:15px}
 .sum-total span:last-child{font-size:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
 .sum-total.flash span:last-child{animation:pop .5s var(--ease)}
+.sum-row.struck span:last-child{text-decoration:line-through;text-decoration-color:rgba(255,120,120,.85);color:#8e909b}
+.sum-note{font-size:11.5px;font-weight:600;color:#7ee2a8;text-align:right;letter-spacing:.02em}
+.m-off[hidden],.m-hint[hidden]{display:none}
+.m-hint{font-size:11.5px;font-weight:700;color:#7ee2a8;padding:2px 8px;border-radius:999px;background:rgba(80,220,140,.1);border:1px solid rgba(80,220,140,.25)}
+.m-meta s[hidden]{display:none}
+
+/* payment mode + EMI */
+.emi[hidden],.terms[hidden]{display:none}
+.emi-months{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.emi-opt{display:flex;align-items:center;justify-content:space-between;gap:6px;height:48px;padding:0 11px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);font-weight:700;font-size:13.5px;color:#c9ccd6;transition:all .25s}
+.emi-opt span,.emi-opt b{white-space:nowrap}
+.emi-opt span{display:flex;flex-direction:column;line-height:1.2}
+.emi-opt b{font-size:14.5px;color:#fff;font-variant-numeric:tabular-nums}
+.emi-opt small{font-size:11px;color:var(--muted);font-weight:600}
+.emi-opt[aria-checked="true"]{border-color:var(--acc);background:var(--tint);box-shadow:0 0 18px var(--glow);color:var(--acc)}
+.emi-opt[aria-checked="true"] b{color:var(--acc)}
+.emi-opt:focus-visible{outline:2px solid #8fd8ff;outline-offset:2px}
+.emi-opt:only-child{cursor:default}
+.emi-opt.pop b{animation:pop .5s var(--ease)}
+.terms{padding:11px 13px 10px;border-radius:14px;background:rgba(255,180,80,.05);border:1px solid rgba(255,200,110,.22);font-size:12.5px;color:#c9ccd6}
+.terms-h{font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f3dc9a;margin-bottom:5px}
+.terms-plan{margin-bottom:6px;line-height:1.4;color:#e6e7ec}
+.terms-plan b{color:#fff;font-weight:800}
+.terms ol{padding-left:18px;display:flex;flex-direction:column;gap:2px;line-height:1.35}
+.agree{display:flex;align-items:center;gap:9px;margin-top:9px;cursor:pointer;font-weight:700;font-size:13.5px;color:#fff;user-select:none}
+.agree input{position:absolute;opacity:0;pointer-events:none}
+.agree .box{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;transition:all .2s;color:var(--btn-ink)}
+.agree .box svg{width:15px;height:15px}
+.agree .box path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s ease-out}
+.agree input:checked + .box{background:var(--grad);border-color:transparent;box-shadow:0 0 14px var(--glow)}
+.agree input:checked + .box path{stroke-dashoffset:0}
+.agree input:focus-visible + .box{outline:2px solid #8fd8ff;outline-offset:2px}
+.terms.invalid{border-color:rgba(255,110,110,.85);box-shadow:0 0 0 4px rgba(255,90,90,.12);animation:shake .35s}
+.terms .err{margin-left:31px}
+.pay.locked{filter:grayscale(.65) brightness(.7);box-shadow:none;cursor:not-allowed}
+.pay.locked::after{display:none}
+.pay.locked:hover{transform:none}
 
 .success{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:18px 4px 6px}
 .success[hidden],#formView[hidden]{display:none}
@@ -464,6 +517,9 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
   .reg{order:0;font-size:clamp(9px,2.5vw,11.5px)}
   .now{order:1;font-size:clamp(22px,6.6vw,34px)}
   .save{order:2;font-size:clamp(8.5px,2.3vw,10.5px);padding:1px 7px}
+  .pnow{display:contents}
+  .emi-note{order:3;font-size:clamp(8.5px,2.35vw,10.5px);white-space:normal;line-height:1.25;margin-top:1px}
+  .have{margin-top:-2px;font-size:clamp(9px,2.5vw,11px);padding:1px 4px}
   .trow{gap:2px 6px;font-size:clamp(8.5px,2.35vw,10.5px)}
   .trow svg{width:10px;height:10px}
   .trow .dot,.trow .t3{display:none}
@@ -486,7 +542,7 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
   .c-body{min-height:auto}
 }
 /* short laptop screens: scale the cards down a little so they still fit one screen */
-@media (min-width: 900px) and (max-height: 900px){ :root{--u:clamp(9px, min(1vw, 1.55vh), 16px)} }
+@media (min-width: 900px) and (max-height: 900px){ :root{--u:clamp(9px, min(1vw, 1.45vh), 16px)} }
 @media (min-width: 900px) and (max-height: 760px){ .eyebrow{display:none} }
 @media (min-width: 900px) and (max-height: 640px){ .bi span{display:none} .save{display:none} }
 /* phone landscape / very short windows: content can't fit one screen, so let the page scroll */
@@ -513,7 +569,13 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
   .field input{height:54px}
   .seg span{height:54px}
   .apply{height:54px;min-width:84px;padding:0 14px}
-  .sum{padding:10px 12px;font-size:13.5px}
+  .sum{padding:10px 12px;font-size:13.5px;gap:5px}
+  .seg span{height:50px}
+  .seg legend{margin-bottom:6px}
+  .emi-opt{height:50px;padding:0 12px;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px}
+  .emi-opt span{flex-direction:row;align-items:baseline;gap:6px;font-size:12.5px}
+  .emi-opt b{font-size:15px}
+  .terms{padding:10px 12px 9px;font-size:12px}
 }
 
 /* ---------- Reduced motion ---------- */
@@ -536,7 +598,7 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
       <img src="assets/logo.png" alt="TechTycoon logo" width="76" height="76" fetchpriority="high">
       <h1><span class="tt">TechTycoon</span> <span class="cm">Community Memberships</span></h1>
     </div>
-    <div class="off" aria-label="70 percent off">70% OFF</div>
+    <div class="off" aria-label="Up to 80 percent off">UP TO 80% OFF</div>
   </header>
   <p class="eyebrow">Choose your membership</p>
 
@@ -573,11 +635,12 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
         </div>
         <div class="foot">
           <div class="price">
-            <div class="pmeta"><p class="reg">Regular price <s>₹1,00,000</s></p><span class="save">You save ₹70,000</span></div>
-            <p class="now">₹<span data-count="30000">30,000</span></p>
+            <div class="pmeta"><p class="reg">Actual price <s>₹1,00,000</s></p><span class="save">You save ₹60,000</span></div>
+            <div class="pnow"><p class="now">₹<span data-count="40000">40,000</span></p><p class="emi-note">or <b>₹2,000/month</b> EMI with coupon</p></div>
           </div>
           <p class="trow"><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment</span><i class="dot"></i><span><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Instant access</span><i class="dot t3"></i><span class="t3"><svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.5-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg>WhatsApp support</span></p>
-          <button class="btn btn--silver" type="button" data-open="silver"><span>REGISTER SILVER</span><span class="sep">—</span><span class="bp">₹30,000</span><span class="arrow">→</span></button>
+          <button class="btn btn--silver" type="button" data-open="silver"><span>REGISTER SILVER</span><span class="sep">—</span><span class="bp">₹40,000</span><span class="arrow">→</span></button>
+          <button class="have" type="button" data-coupon="silver">Have a coupon? <u>Apply code</u></button>
         </div>
       </article>
     </div>
@@ -615,11 +678,12 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
         </div>
         <div class="foot">
           <div class="price">
-            <div class="pmeta"><p class="reg">Regular price <s>₹1,50,000</s></p><span class="save">You save ₹80,000</span></div>
-            <p class="now">₹<span data-count="70000">70,000</span></p>
+            <div class="pmeta"><p class="reg">Actual price <s>₹1,50,000</s></p><span class="save">You save ₹70,000</span></div>
+            <div class="pnow"><p class="now">₹<span data-count="80000">80,000</span></p><p class="emi-note">or <b>₹2,000/month</b> EMI with coupon</p></div>
           </div>
           <p class="trow"><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment</span><i class="dot"></i><span><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Instant access</span><i class="dot t3"></i><span class="t3"><svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.5-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg>WhatsApp support</span></p>
-          <button class="btn btn--gold" type="button" data-open="gold"><span>REGISTER GOLD</span><span class="sep">—</span><span class="bp">₹70,000</span><span class="arrow">→</span></button>
+          <button class="btn btn--gold" type="button" data-open="gold"><span>REGISTER GOLD</span><span class="sep">—</span><span class="bp">₹80,000</span><span class="arrow">→</span></button>
+          <button class="have" type="button" data-coupon="gold">Have a coupon? <u>Apply code</u></button>
         </div>
       </article>
     </div>
@@ -639,8 +703,8 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
         <div class="m-coin" id="mCoin" aria-hidden="true"></div>
         <div>
           <p class="m-eyebrow">You're registering for</p>
-          <h3 class="m-title" id="mTitle"><span class="pl" id="mPlan">Gold Membership</span> <span style="white-space:nowrap">— <span id="mPrice">₹70,000</span></span></h3>
-          <p class="m-meta">Regular <s id="mReg">₹1,50,000</s><span class="m-off" id="mOff">53% OFF</span></p>
+          <h3 class="m-title" id="mTitle"><span class="pl" id="mPlan">Gold Membership</span> <span style="white-space:nowrap">— <s class="m-was" id="mWas" hidden>₹80,000</s> <span id="mPrice">₹80,000</span></span></h3>
+          <p class="m-meta">Actual <s id="mReg">₹1,50,000</s><span class="m-off" id="mOff">47% OFF</span><span class="m-hint" id="mHint">Coupon saves ₹40,000 more</span></p>
           <p class="m-term" id="mTerm">Lifetime access (minimum 7 years)</p>
         </div>
       </div>
@@ -671,8 +735,8 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
         <fieldset class="seg">
           <legend>Membership</legend>
           <div class="seg-row">
-            <label><input type="radio" name="plan" value="silver"><span>SILVER<small>₹30,000 · 1 year</small></span></label>
-            <label><input type="radio" name="plan" value="gold" checked><span>GOLD<small>₹70,000 · Lifetime</small></span></label>
+            <label><input type="radio" name="plan" value="silver"><span>SILVER<small id="segSilver">₹40,000 · 1 year</small></span></label>
+            <label><input type="radio" name="plan" value="gold" checked><span>GOLD<small id="segGold">₹80,000 · Lifetime</small></span></label>
           </div>
         </fieldset>
         <div class="coupon" id="couponBox">
@@ -685,13 +749,37 @@ a.pay{display:grid;place-items:center;text-decoration:none}a.pay[hidden]{display
           </div>
           <p class="coupon-msg" id="coupon-msg" role="status" aria-live="polite"></p>
         </div>
-        <div class="sum" id="sum" aria-live="polite">
-          <div class="sum-row"><span>Regular price</span><s id="sumReg">₹1,50,000</s></div>
-          <div class="sum-row" id="sumOfferRow"><span>Offer price</span><span id="sumOffer">₹70,000</span></div>
-          <div class="sum-row" id="sumCouponRow" hidden><span>Coupon <b id="sumCode">AIANTONY</b></span><span class="sum-disc" id="sumDisc">−₹35,000</span></div>
-          <div class="sum-row sum-total"><span>Total payable</span><span id="sumTotal">₹70,000</span></div>
+        <fieldset class="seg seg--pay">
+          <legend>Payment</legend>
+          <div class="seg-row">
+            <label><input type="radio" name="paymode" value="full" checked><span>PAY FULL<small id="segFull">₹80,000 one-time</small></span></label>
+            <label><input type="radio" name="paymode" value="emi"><span>EMI<small id="segEmi">from ₹3,666.67/month</small></span></label>
+          </div>
+        </fieldset>
+        <div class="emi" id="emiBox" hidden>
+          <div class="emi-months" id="emiMonths" role="radiogroup" aria-label="EMI duration"></div>
         </div>
-        <button class="pay" type="submit" id="pay"><span id="payText">Register &amp; Pay ₹70,000</span></button>
+        <div class="sum" id="sum" aria-live="polite">
+          <div class="sum-row" id="sumRegRow"><span>Actual price</span><s id="sumReg">₹1,50,000</s></div>
+          <div class="sum-row" id="sumOfferRow"><span>Offer price</span><span id="sumOffer">₹80,000</span></div>
+          <div class="sum-row" id="sumCouponRow" hidden><span>Coupon <b id="sumCode">AIANTONY</b></span><span class="sum-disc" id="sumDisc">−₹40,000</span></div>
+          <div class="sum-row" id="sumEmiRow" hidden><span id="sumEmiLbl">EMI · 24 monthly instalments</span><span id="sumEmi">₹3,666.67/month</span></div>
+          <div class="sum-row" id="sumFullRow" hidden><span>Full payment price</span><span id="sumFull">₹20,000</span></div>
+          <div class="sum-row sum-total"><span id="sumTotalLbl">Total payable</span><span id="sumTotal">₹80,000</span></div>
+          <p class="sum-note">No hidden charges</p>
+        </div>
+        <div class="terms" id="terms" hidden>
+          <p class="terms-h">EMI terms &amp; conditions</p>
+          <p class="terms-plan" id="termsPlan"></p>
+          <ol>
+            <li>No refund if you stop in between.</li>
+            <li>All access will be cut if EMI is stopped.</li>
+            <li>If payment is not made within 30 days after the due date, portal access will be closed.</li>
+          </ol>
+          <label class="agree"><input type="checkbox" id="agree" name="agree"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>I agree to the EMI terms &amp; conditions</span></label>
+          <small class="err" id="agree-err"></small>
+        </div>
+        <button class="pay" type="submit" id="pay"><span id="payText">Register &amp; Pay ₹80,000</span></button>
         <p class="trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l7 3v6c0 4.5-3 7.9-7 9-4-1.1-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>100% private · Confirmed on WhatsApp</p>
       </form>
     </div>
@@ -729,14 +817,30 @@ const CONFIG = { endpoint: "https://script.google.com/macros/s/AKfycbwv2poRtlK6e
    verifies the payment with Razorpay before confirming it. Without an endpoint the page falls back
    to the old local-only registration (no payment). */
 
+/* reg = actual price (always struck through), offer = price without a coupon. emi = allowed EMI durations in months.
+   emiTotals = EMI total per duration without a coupon (else the offer price); emiPaise = instalment rounded to the paisa, not up to the rupee. */
 const PLANS = {
-  gold:   { name: "Gold Membership",   short: "Gold",   reg: 150000, offer: 70000, term: "Lifetime access (minimum 7 years)" },
-  silver: { name: "Silver Membership", short: "Silver", reg: 100000, offer: 30000, term: "1 year membership" }
+  gold:   { name: "Gold Membership",   short: "Gold",   reg: 150000, offer: 80000, term: "Lifetime access (minimum 7 years)", tag: "Lifetime", emi: [12, 24],
+            emiTotals: { 12: 84000, 24: 88000 }, emiPaise: true },
+  silver: { name: "Silver Membership", short: "Silver", reg: 100000, offer: 40000, term: "1 year membership",               tag: "1 year",   emi: [12],
+            emiTotals: { 12: 44000 }, emiPaise: true }
 };
 /* Display copy of the coupon prices, used only when no endpoint is configured. The server keeps the real list. */
-const LOCAL_COUPONS = { AIANTONY: { silver: 15000, gold: 35000 } };
+const LOCAL_COUPONS = { AIANTONY: { silver: 20000, gold: 40000, emiTotals: { silver: { 12: 24000 }, gold: { 12: 44400, 24: 48000 } } } };
+const localPrices = code => {
+  const r = LOCAL_COUPONS[code]; if (!r) return null;
+  const out = {}; Object.keys(PLANS).forEach(k => { if (r[k] != null) out[k] = r[k]; });
+  return Object.keys(out).length ? out : null;
+};
+/* the applied coupon code is remembered so a refresh keeps the price; it is re-checked with the server on load */
+const COUPON_KEY = "tt_cm_coupon";
+const store = { get: () => { try { return localStorage.getItem(COUPON_KEY) || ""; } catch { return ""; } },
+  set: v => { try { v ? localStorage.setItem(COUPON_KEY, v) : localStorage.removeItem(COUPON_KEY); } catch {} } };
+/* monthly EMI = total ÷ months, rounded up to the next rupee,
+   or to the paisa for a plan with emiPaise (Gold ₹88,000 ÷ 24 → ₹3,666.67, Silver ₹44,000 ÷ 12 → ₹3,666.67) */
+const monthly = (total, months, key) => (key && PLANS[key].emiPaise) ? Math.round(total / months * 100) / 100 : Math.ceil(total / months);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const inr = n => "₹" + n.toLocaleString("en-IN");
+const inr = n => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const $ = id => document.getElementById(id);
 
 /* ---------- Coins ---------- */
@@ -848,13 +952,13 @@ document.querySelectorAll(".card").forEach(card => {
 
 /* ---------- Price count-up ---------- */
 document.querySelectorAll("[data-count]").forEach(el => {
-  const target = +el.dataset.count;
+  const target = () => +el.dataset.count;
   if (reduce) return;
   el.textContent = "0";
   const start = performance.now() + 1250, dur = 1400;
   const step = now => {
     const p = Math.min(1, Math.max(0, (now - start) / dur)), e = 1 - Math.pow(1 - p, 3);
-    el.textContent = Math.round(target * e).toLocaleString("en-IN");
+    el.textContent = Math.round(target() * e).toLocaleString("en-IN");
     if (p < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -887,19 +991,106 @@ const fields = { name: form.name, phone: form.phone, email: form.email };
 let opener = null, current = "gold";
 
 /* coupon state: prices per plan once a coupon has been accepted */
-let coupon = { code: "", prices: null };
-const payable = () => coupon.prices ? coupon.prices[current] : PLANS[current].offer;
+let coupon = { code: "", prices: null, emi: {} };   // emi: { plan: { months: EMI total } } when the coupon sets one
+const priceOf = key => coupon.prices && coupon.prices[key] != null ? coupon.prices[key] : PLANS[key].offer;
+const payable = () => priceOf(current);
+
+/* payment mode: "full" or "emi"; months = chosen EMI duration */
+let pay = { mode: "full", months: 12 };
+const isEmi = () => pay.mode === "emi";
+/* EMI total: the coupon's own EMI price for this plan and duration if it sets one (Silver + AIANTONY: ₹24,000),
+   otherwise the payable price. Full payment always uses payable(). */
+const emiTotalFor = (key, months) => {
+  if (coupon.prices && coupon.prices[key] != null) return (coupon.emi && coupon.emi[key] && +coupon.emi[key][months]) || priceOf(key);
+  return (PLANS[key].emiTotals && +PLANS[key].emiTotals[months]) || priceOf(key);   // no coupon: the plan's own EMI totals (Gold ₹84,000 / ₹88,000)
+};
+const monthlyFor = (key, months) => monthly(emiTotalFor(key, months), months, key);
+const emiTotal = () => emiTotalFor(current, pay.months);
+const emiMonthly = () => monthlyFor(current, pay.months);
+const lowestMonthly = key => Math.min(...PLANS[key].emi.map(m => monthlyFor(key, m)));
+/* the chosen payment option survives a refresh (the EMI terms must still be agreed again) */
+const PAY_KEY = "tt_cm_pay";
+const savePay = () => { try { localStorage.setItem(PAY_KEY, JSON.stringify(pay)); } catch {} };
+const loadPay = () => { try { const v = JSON.parse(localStorage.getItem(PAY_KEY) || "null"); if (v && (v.mode === "full" || v.mode === "emi") && +v.months > 0) return { mode: v.mode, months: +v.months }; } catch {} return { mode: "full", months: 12 }; };
+const agreeBox = () => $("agree");
+
+/* count a number shown in an element from its current value to a new one */
+const shown = new WeakMap();
+function countTo(el, to, fmt, animate){
+  const from = shown.has(el) ? shown.get(el) : to; shown.set(el, to);
+  if (el._raf) cancelAnimationFrame(el._raf);
+  if (!animate || reduce || from === to) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 900;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(k < 1 ? Math.round(from + (to - from) * e) : to);
+    if (k < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+const perMonth = n => inr(n) + "/month";
+
+function renderEmiOptions(){
+  const p = PLANS[current];
+  if (!p.emi.includes(pay.months)) pay.months = p.emi[0];
+  $("emiMonths").innerHTML = p.emi.map(m =>
+    `<button type="button" class="emi-opt" role="radio" data-months="${m}" aria-checked="${m === pay.months}"${p.emi.length === 1 ? ' tabindex="-1"' : ""}>
+      <span>${m} months<small data-emi-total="${m}"></small></span><b data-emi="${m}"></b></button>`).join("");
+  $("emiMonths").querySelectorAll(".emi-opt").forEach(b => b.addEventListener("click", () => {
+    pay.months = +b.dataset.months; savePay();
+    $("emiMonths").querySelectorAll(".emi-opt").forEach(o => o.setAttribute("aria-checked", o === b));
+    renderPrice(false);
+  }));
+}
+function renderPay(animate){
+  const amt = payable(), p = PLANS[current];
+  $("emiBox").hidden = !isEmi(); $("terms").hidden = !isEmi();
+  $("emiMonths").querySelectorAll("[data-emi]").forEach(b => countTo(b, monthlyFor(current, +b.dataset.emi), perMonth, animate));
+  $("emiMonths").querySelectorAll("[data-emi-total]").forEach(t => countTo(t, emiTotalFor(current, +t.dataset.emiTotal), n => "Total " + inr(n), animate));
+  countTo($("segFull"), amt, n => inr(n) + " one-time", animate);
+  if (p.emi.length === 1) countTo($("segEmi"), monthlyFor(current, p.emi[0]), n => `${perMonth(n)} × ${p.emi[0]}`, animate);
+  else countTo($("segEmi"), lowestMonthly(current), n => "from " + perMonth(n), animate);
+  $("sumEmiRow").hidden = !isEmi();
+  const et = emiTotal(), differs = isEmi() && et !== amt;
+  $("sumFullRow").hidden = !differs; $("sumFull").textContent = inr(amt);
+  if (isEmi()) {
+    $("sumEmiLbl").textContent = `EMI · ${pay.months} monthly instalments`; countTo($("sumEmi"), emiMonthly(), perMonth, animate);
+    $("termsPlan").innerHTML = `You pay <b>${inr(emiMonthly())}/month for ${pay.months} months</b>, a total of <b>${inr(et)}</b>` +
+      (differs ? ` (full payment is ${inr(amt)})` : "") + `. Today you pay the first instalment of <b>${inr(emiMonthly())}</b>; the rest are due monthly.`;
+  }
+  updateLock();
+}
+/* EMI: Register stays locked until the terms are agreed */
+function updateLock(){
+  const locked = isEmi() && !agreeBox().checked;
+  $("pay").classList.toggle("locked", locked);
+  $("pay").setAttribute("aria-disabled", locked);
+  if (!locked) { $("terms").classList.remove("invalid"); $("agree-err").textContent = ""; }
+  $("payText").textContent = isEmi()
+    ? (locked ? "Agree to EMI terms to register" : `Register · ${inr(emiMonthly())}/month × ${pay.months}`)
+    : "Register & Pay " + inr(payable());
+}
 
 function renderPrice(flash){
-  const p = PLANS[current], amt = payable(), off = Math.round((1 - amt / p.reg) * 100);
-  $("mPrice").textContent = inr(amt); $("mReg").textContent = inr(p.reg); $("mOff").textContent = off + "% OFF";
+  const p = PLANS[current], amt = payable(), on = !!coupon.prices, off = Math.round((1 - amt / p.reg) * 100);
+  const animate = !!flash;
+  countTo($("mPrice"), amt, inr, animate);
+  $("mReg").textContent = inr(p.reg);
+  $("mOff").textContent = off + "% OFF";
+  $("mHint").hidden = on; $("mHint").textContent = "Coupon saves " + inr(p.offer - ((localPrices("AIANTONY") || {})[current] || p.offer)) + " more";
   $("sumReg").textContent = inr(p.reg); $("sumOffer").textContent = inr(p.offer);
-  $("sumOfferRow").classList.toggle("struck", !!coupon.prices);
-  $("sumCouponRow").hidden = !coupon.prices;
-  if (coupon.prices) { $("sumCode").textContent = coupon.code; $("sumDisc").textContent = "−" + inr(p.offer - amt); }
-  $("sumTotal").textContent = inr(amt);
-  $("payText").textContent = "Register & Pay " + inr(amt);
-  if (coupon.prices) couponMsg(true, `Coupon ${coupon.code} applied: you save ${inr(p.offer - amt)} on ${p.short}.`);
+  $("sumOfferRow").classList.toggle("struck", on);
+  $("sumCouponRow").hidden = !on;
+  if (on) { $("sumCode").textContent = coupon.code; $("sumDisc").textContent = "−" + inr(p.offer - amt); }
+  countTo($("sumTotal"), isEmi() ? emiTotal() : amt, inr, animate);
+  $("sumTotalLbl").textContent = isEmi() ? "Total payable (EMI)" : "Total payable";
+  countTo($("segSilver"), priceOf("silver"), n => inr(n) + " · " + PLANS.silver.tag, animate);
+  countTo($("segGold"), priceOf("gold"), n => inr(n) + " · " + PLANS.gold.tag, animate);
+  $("mWas").hidden = amt === p.offer; $("mWas").textContent = inr(p.offer);
+  if (on) couponMsg(amt < p.offer, amt < p.offer
+    ? "Coupon applied successfully!"
+    : `Coupon ${coupon.code} doesn\u2019t apply to ${p.name}.`);
+  renderPay(animate);
   if (flash && !reduce) { const t = $("sum").querySelector(".sum-total"); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); }
 }
 function setPlan(key){
@@ -908,16 +1099,21 @@ function setPlan(key){
   $("mPlan").textContent = p.name; $("mTerm").textContent = p.term;
   form.querySelector(`input[name=plan][value=${key}]`).checked = true;
   buildCoin($("mCoin"), key, false);
+  renderEmiOptions();
   renderPrice(false);
 }
-function openModal(key, from){
+function openModal(key, from, focusCoupon){
   opener = from || document.activeElement;
   resetForm(); setPlan(key);
   modal.classList.add("open"); modal.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
   const touch = matchMedia("(pointer: coarse)").matches;
+  if (focusCoupon) { setTimeout(() => { couponInput.focus({ preventScroll: true }); couponInput.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); }, 360); return; }
   setTimeout(() => (touch ? sheet : fields.name).focus({ preventScroll: true }), touch ? 0 : 320);
 }
+document.querySelectorAll("[data-coupon]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openModal(b.dataset.coupon, b, true); }));
+form.querySelectorAll("input[name=paymode]").forEach(r => r.addEventListener("change", () => { pay.mode = r.value; savePay(); renderPrice(false); }));
+$("agree").addEventListener("change", updateLock);
 function closeModal(){
   if (!modal.classList.contains("open")) return;
   closeCC(false);
@@ -1391,24 +1587,55 @@ function couponMsg(ok, text){
   couponInput.setAttribute("aria-invalid", ok === false);
   $("coupon-msg").textContent = text || "";
 }
-function clearCoupon(){ coupon = { code: "", prices: null }; couponMsg(null, ""); applyBtn.textContent = "Apply"; }
-async function applyCoupon(){
+function clearCoupon(){ coupon = { code: "", prices: null, emi: {} }; store.set(""); renderCards(); couponMsg(null, ""); applyBtn.textContent = "Apply"; applyBtn.disabled = false; applyBtn.classList.remove("is-applied"); }
+let applying = null;   // the check in progress, so a double click doesn't start a second one
+function applyCoupon(silent){ return applying || (applying = doApplyCoupon(silent === true).finally(() => { applying = null; })); }
+async function doApplyCoupon(silent){
   const code = couponInput.value.trim().toUpperCase();
   if (!code) { couponMsg(false, "Enter a coupon code to apply."); couponInput.focus(); return false; }
+  // the same coupon can't be applied twice; prices always come from the offer price, so nothing stacks
+  if (coupon.prices && coupon.code === code) { couponMsg(true, `Coupon ${code} is already applied.`); return true; }
   applyBtn.disabled = true; applyBtn.textContent = "…";
-  let prices = null, error = "That coupon code isn't valid. Please check it and try again.";
+  let prices = null, emiTotals = {}, error = "That coupon code isn't valid. Please check it and try again.";
   try {
     if (CONFIG.endpoint) {
       const res = await api({ action: "validateCoupon", coupon: code });
-      if (res && res.valid && res.prices) prices = { silver: +res.prices.silver, gold: +res.prices.gold };
+      if (res && res.valid && res.prices) {   // only the plans the server prices; others keep their offer price
+        prices = {};
+        Object.keys(PLANS).forEach(k => { if (res.prices[k] != null && isFinite(+res.prices[k])) prices[k] = +res.prices[k]; });
+        if (!Object.keys(prices).length) prices = null;
+        emiTotals = res.emiTotals || {};
+      }
       else if (res && res.message) error = res.message;
-    } else if (LOCAL_COUPONS[code]) prices = { ...LOCAL_COUPONS[code] };
+    } else { prices = localPrices(code); emiTotals = (LOCAL_COUPONS[code] || {}).emiTotals || {}; }
   } catch (err) { console.error(err); error = "Couldn't check the coupon right now. Please try again."; }
   applyBtn.disabled = false;
-  if (prices) { coupon = { code, prices }; couponInput.value = code; applyBtn.textContent = "Applied"; renderPrice(true); return true; }
-  coupon = { code: "", prices: null }; applyBtn.textContent = "Apply"; renderPrice(false); couponMsg(false, error);
+  if (prices) {
+    const fresh = coupon.code !== code;
+    coupon = { code, prices, emi: emiTotals }; store.set(code); couponInput.value = code; applyBtn.textContent = "Applied ✓"; applyBtn.disabled = true; applyBtn.classList.add("is-applied");
+    renderPrice(!silent); renderCards();
+    if (fresh && !silent) confetti(current);
+    return true;
+  }
+  if (silent) { clearCoupon(); couponInput.value = ""; renderPrice(false); return false; }   // a stored code that's no longer valid is dropped quietly
+  coupon = { code: "", prices: null, emi: {} }; store.set(""); renderCards(); applyBtn.textContent = "Apply"; renderPrice(false); couponMsg(false, error);
   return false;
 }
+/* cards show the coupon price once one is applied (offer price struck through), otherwise the offer price */
+const CARD_DEFAULT = {};
+function renderCards(){
+  document.querySelectorAll(".card[data-plan]").forEach(card => {
+    const k = card.dataset.plan, p = PLANS[k], amt = priceOf(k), on = amt !== p.offer;
+    const reg = card.querySelector(".reg"), save = card.querySelector(".save"), emi = card.querySelector(".emi-note");
+    if (!CARD_DEFAULT[k]) CARD_DEFAULT[k] = { reg: reg.innerHTML, save: save.innerHTML, emi: emi.innerHTML };
+    reg.innerHTML = on ? `Offer price <s>${inr(p.offer)}</s>` : CARD_DEFAULT[k].reg;
+    save.innerHTML = on ? `Coupon <b>${coupon.code}</b> applied ✓` : CARD_DEFAULT[k].save;
+    emi.innerHTML = on ? `or <b>${perMonth(lowestMonthly(k))}</b> EMI` : CARD_DEFAULT[k].emi;
+    const n = card.querySelector("[data-count]"); n.dataset.count = amt; n.textContent = amt.toLocaleString("en-IN");
+    card.querySelector(".bp").textContent = inr(amt);
+  });
+}
+if (store.get()) { couponInput.value = store.get(); applyCoupon(true); }
 applyBtn.addEventListener("click", applyCoupon);
 couponInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } });
 couponInput.addEventListener("input", () => {
@@ -1419,7 +1646,9 @@ couponInput.addEventListener("input", () => {
 function resetForm(){
   form.reset();
   Object.keys(fields).forEach(k => { fields[k].parentElement.classList.remove("invalid"); fields[k].removeAttribute("aria-invalid"); $(k + "-err").textContent = ""; });
-  clearCoupon(); applyBtn.disabled = false;
+  if (coupon.prices) { couponInput.value = coupon.code; applyBtn.textContent = "Applied ✓"; applyBtn.disabled = true; applyBtn.classList.add("is-applied"); }
+  else clearCoupon();
+  pay = loadPay(); form.querySelector(`input[name=paymode][value=${pay.mode}]`).checked = true; $("terms").classList.remove("invalid"); $("agree-err").textContent = "";
   closeCC(false); setCountry(DEFAULT_COUNTRY, { revalidate: false });
   $("formView").hidden = false; $("success").hidden = true; $("success").classList.remove("show"); $("confetti").innerHTML = "";
 }
@@ -1439,7 +1668,7 @@ function openCheckout(order, data){
       name: "TechTycoon", description: order.description || PLANS[data.plan].name,
       image: new URL(LOGO, location.href).href,
       prefill: { name: data.name, email: data.email, contact: data.phone },
-      notes: { ref_id: order.orderId, product_key: "community_membership", plan: data.plan, coupon: order.couponCode || "" },
+      notes: { ref_id: order.orderId, product_key: "community_membership", plan: data.plan, coupon: order.couponCode || "", payment_mode: order.paymentMode || "full" },
       theme: { color: data.plan === "gold" ? "#e0a52a" : "#9aa6b6" },
       handler: resp => resolve({ status: "paid", resp }),
       modal: { ondismiss: () => resolve({ status: "dismissed" }), confirm_close: true }
@@ -1465,13 +1694,23 @@ form.addEventListener("submit", async e => {
   if (bad.length) { fields[bad[0]].focus(); return; }
   // a code typed but not applied yet is applied now; an invalid one stops the submit
   if (couponInput.value.trim() && !coupon.prices && !(await applyCoupon())) { couponInput.focus(); return; }
+  // EMI needs the terms agreed first
+  if (isEmi() && !agreeBox().checked) {
+    const t = $("terms"); t.classList.remove("invalid"); void t.offsetWidth; t.classList.add("invalid");
+    $("agree-err").textContent = "Please tick “I agree” to continue with EMI.";
+    t.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); agreeBox().focus({ preventScroll: true });
+    return;
+  }
+  const emi = isEmi() ? { months: pay.months, monthly: emiMonthly(), total: emiTotal() } : null;
   const p = PLANS[current], plan = current, first = fields.name.value.trim().split(" ")[0];
   // phone stays the full international number (e.g. +919876543210) as before; the country fields are sent alongside it
   const data = { name: fields.name.value.trim(), phone: fullPhone(), email: fields.email.value.trim(),
     countryCode: "+" + country.dial, country: country.iso, countryName: country.name, phoneNational: nationalOf(fields.phone.value),
-    plan, coupon: coupon.code, page: location.href };
+    plan, coupon: coupon.code, page: location.href,
+    paymentMode: emi ? "emi" : "full", emiMonths: emi ? emi.months : 0, emiMonthly: emi ? emi.monthly : 0,
+    emiTermsAccepted: !!emi, total: emi ? emi.total : payable() };
   const btn = $("pay"); btn.disabled = true; applyBtn.disabled = true;
-  const done = (msg) => { btn.disabled = false; applyBtn.disabled = false; if (msg) { $("payText").textContent = msg; setTimeout(() => renderPrice(false), 2800); } else renderPrice(false); };
+  const done = (msg) => { btn.disabled = false; applyBtn.disabled = !!coupon.prices; if (msg) { $("payText").textContent = msg; setTimeout(() => renderPrice(false), 2800); } else renderPrice(false); };
 
   if (!CONFIG.endpoint) {   // no backend configured: keep the original local-only registration
     $("payText").textContent = "Registering…";
@@ -1479,7 +1718,9 @@ form.addEventListener("submit", async e => {
     try { const all = JSON.parse(localStorage.getItem("tt_registrations") || "[]"); all.push(local); localStorage.setItem("tt_registrations", JSON.stringify(all)); } catch {}
     const link = CONFIG.paymentLinks[plan];
     $("payLink").hidden = !link; if (link) $("payLink").href = link;
-    showSuccess(`Thanks, ${first}! Your ${p.name} (${inr(payable())}) is reserved. We'll message you on WhatsApp at ${data.phone} to complete enrolment.`);
+    showSuccess(emi
+      ? `Thanks, ${first}! Your ${p.name} on EMI (${inr(emi.monthly)}/month × ${emi.months} months, total ${inr(emi.total)}) is reserved. We'll message you on WhatsApp at ${data.phone} to set up your EMI.`
+      : `Thanks, ${first}! Your ${p.name} (${inr(payable())}) is reserved. We'll message you on WhatsApp at ${data.phone} to complete enrolment.`);
     return done();
   }
 
@@ -1487,14 +1728,24 @@ form.addEventListener("submit", async e => {
   let order;
   try {
     order = await api({ action: "createOrder", ...data });
+    if (order && order.duplicate) {   // already paid for this membership with the same WhatsApp number + email
+      $("phone-err").textContent = order.message; done("Already registered"); return;
+    }
     if (!order || !order.success) throw new Error((order && (order.message || order.error)) || "Order failed");
     await loadRazorpay();
   } catch (err) { console.error(err); return done("Couldn't start payment — tap to retry"); }
 
+  // EMI: Checkout opens only when the server confirms an EMI order for the first monthly instalment.
+  // A backend without EMI support would return the full amount, so the EMI request is saved for the team instead.
+  if (emi && (order.paymentMode !== "emi" || +order.amount > emi.monthly)) {
+    done();
+    showSuccess(`Thanks, ${first}! Your ${p.name} EMI request (${inr(emi.monthly)}/month × ${emi.months} months, total ${inr(emi.total)}) is registered. Our team will message you on WhatsApp at ${data.phone} to start your EMI.`);
+    return;
+  }
   // the server's amount is final; if it differs from what the form showed, show the server's
   if (order.couponCode !== coupon.code) { if (!order.couponCode) clearCoupon(); }
-  if (+order.amount !== payable()) $("sumTotal").textContent = inr(+order.amount);
-  $("payText").textContent = "Complete payment of " + inr(+order.amount) + "…";
+  if (!emi && +order.amount !== payable()) $("sumTotal").textContent = inr(+order.amount);
+  $("payText").textContent = (emi ? "Pay first EMI of " : "Complete payment of ") + inr(+order.amount) + "…";
 
   const result = await openCheckout(order, data);
   if (result.status !== "paid") return done("Payment cancelled — tap to try again");
@@ -1510,7 +1761,9 @@ form.addEventListener("submit", async e => {
     $("payLink").href = waUrl;
     $("payLink").textContent = "Join WhatsApp Community Group →";
     $("payLink").hidden = false;
-    showSuccess(`Payment received, ${first}! Your ${p.name} (${inr(+verified.amount || +order.amount)}) is confirmed. Payment ID: ${payId}. Join our WhatsApp group below or check your email.`);
+    showSuccess(emi
+      ? `Payment received, ${first}! Your first EMI of ${inr(+verified.amount || +order.amount)} for ${p.name} is confirmed (${emi.months} months, total ${inr(emi.total)}). Payment ID: ${payId}. Join our WhatsApp group below or check your email.`
+      : `Payment received, ${first}! Your ${p.name} (${inr(+verified.amount || +order.amount)}) is confirmed. Payment ID: ${payId}. Join our WhatsApp group below or check your email.`);
   } else {
     showSuccess(`Thanks, ${first}! We received your payment (ID: ${payId}) and are confirming it. Our team will message you on WhatsApp at ${data.phone} shortly. Please keep this payment ID for reference.`);
   }
