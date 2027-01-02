@@ -1728,6 +1728,9 @@ form.addEventListener("submit", async e => {
   let order;
   try {
     order = await api({ action: "createOrder", ...data });
+    if (order && order.duplicate) {   // already paid for this membership with the same WhatsApp number + email
+      $("phone-err").textContent = order.message; done("Already registered"); return;
+    }
     if (!order || !order.success) throw new Error((order && (order.message || order.error)) || "Order failed");
     await loadRazorpay();
   } catch (err) { console.error(err); return done("Couldn't start payment — tap to retry"); }

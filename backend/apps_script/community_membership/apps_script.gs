@@ -67,6 +67,7 @@ const REG_HEADERS = [
 /* "Amount Payable" = what Checkout charges now (full price, or the first EMI instalment).
    "Total Commitment" = full price, or the EMI total (e.g. ₹24,000 for Silver EMI with AIANTONY). */
 const COL = { REF: 2, PLAN: 6, AMOUNT: 11, STATUS: 12, PAYMENT_ID: 13, PAID_AT: 14, NOTES: 15 };
+const DUPLICATE_MESSAGE = "You are already registered for this membership. Check your WhatsApp for details.";
 
 // ---------------------------------------------------------------------------
 // Pricing
@@ -228,6 +229,7 @@ function createOrder(body) {
   const pricing = resolvePricing(body.plan, body.coupon);
   const pay = resolvePayment(pricing, body);
   const keyId = requiredProp("RAZORPAY_KEY_ID");   // fail before saving anything if payments aren't configured
+  if (isAlreadyRegistered(phone, email, pricing.planName)) return { success: false, duplicate: true, message: DUPLICATE_MESSAGE };
   const ref = REF_PREFIX + Utilities.getUuid().replace(/-/g, "").substring(0, 16);
 
   sheet(SHEET_REG, REG_HEADERS).appendRow([
@@ -255,6 +257,21 @@ function createOrder(body) {
     description: pricing.planName + (pricing.couponCode ? " (coupon " + pricing.couponCode + ")" : "") +
       (pay.mode === "emi" ? " · EMI 1 of " + pay.months : "")
   };
+}
+
+/** True when a PAID registration already exists for the same WhatsApp number + email + membership.
+ *  Unpaid rows (cancelled or failed payments) don't count, so the person can try again. */
+function isAlreadyRegistered(phone, email, planName) {
+  const sh = spreadsheet().getSheetByName(SHEET_REG);
+  if (!sh || sh.getLastRow() < 2) return false;
+  const rows = sh.getDataRange().getValues();
+  const p = String(phone).replace(/^'/, ""), e = String(email).trim().toLowerCase();
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (String(r[COL.STATUS - 1]) === "PAID" && String(r[COL.PLAN - 1]) === planName &&
+        String(r[4]).replace(/^'/, "") === p && String(r[3]).trim().toLowerCase() === e) return true;
+  }
+  return false;
 }
 
 function verifyPayment(body) {

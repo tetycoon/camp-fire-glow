@@ -224,6 +224,27 @@ describe("community membership: payment verification", () => {
     expect(regRows()[1][11]).toBe("MISMATCH");
   });
 
+  it("refuses a second registration for the same membership once the first is PAID", () => {
+    const { post, regRows, pay } = createSandbox();
+    const DUP = "You are already registered for this membership. Check your WhatsApp for details.";
+    // an unpaid attempt does not block a retry
+    post({ action: "createOrder", ...person, plan: "silver" });
+    const first = post({ action: "createOrder", ...person, plan: "silver" });
+    expect(first.success).toBe(true);
+    pay("pay_first", first.orderId, 40000);
+    expect(post({ action: "verifyPayment", orderId: first.orderId, razorpay_payment_id: "pay_first" }).success).toBe(true);
+    const rowsBefore = regRows().length;
+    // same WhatsApp number + email + membership (email case and phone format don't matter)
+    for (const again of [{ ...person }, { ...person, email: "TEST@Example.com", phone: "9876543210" }, { ...person, coupon: "AIANTONY", paymentMode: "emi", emiMonths: 12, emiTermsAccepted: true }]) {
+      expect(post({ action: "createOrder", ...again, plan: "silver" })).toMatchObject({ success: false, duplicate: true, message: DUP });
+    }
+    expect(regRows()).toHaveLength(rowsBefore);
+    // a different membership, or a different email / number, is allowed
+    expect(post({ action: "createOrder", ...person, plan: "gold" }).success).toBe(true);
+    expect(post({ action: "createOrder", ...person, plan: "silver", email: "other@example.com" }).success).toBe(true);
+    expect(post({ action: "createOrder", ...person, plan: "silver", phone: "+919812345678" }).success).toBe(true);
+  });
+
   it("does not let one payment confirm two registrations", () => {
     const { post, pay } = createSandbox();
     const a = post({ action: "createOrder", ...person, plan: "silver" });
